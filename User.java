@@ -9,7 +9,7 @@ public class User {
     private int age;
     private String sex;
     private String sexOrientation;
-    List<Booking> bookings;
+    List<TestResult> testResults;
     
 
     public User(String name, String username, String email, String password, int age, String sex, String sexOrientation) {
@@ -20,7 +20,7 @@ public class User {
         this.age = age;
         this.sex = sex;
         this.sexOrientation = sexOrientation;
-        this.bookings = new ArrayList<>();
+        this.testResults = new ArrayList<>();
     }
 
     public String getName() {
@@ -92,11 +92,11 @@ public class User {
         return true;
     }
 
-    public void addBooking(Booking booking) {
-        this.bookings.add(booking);
+    public void addTestResult(TestResult testResults) {
+        this.testResults.add(testResults);
     }
 
-    public List<Booking> getBookings() {
-        return bookings;
+    public List<TestResult> getTestResults() {
+        return testResults;
     }
 }

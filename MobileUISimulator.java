@@ -1,7 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
@@ -14,11 +14,18 @@ public class MobileUISimulator {
     public static void main(String[] args) {
         // Create some dummy data
         User user = new User("John Doe", "JDoe", "jdoe@gmail.com", "12345678", 29, "Male", "Straight");
-        user.addBooking(new Booking(1, "HIV", LocalDateTime.now().plusDays(1), "in-person"));
-        user.addBooking(new Booking(2, "Chlamydia", LocalDateTime.now().plusHours(2), "in-person"));
-        user.addBooking(new Booking(3, "Gonorrhea", LocalDateTime.now().plusDays(2), "in-person"));
-        // Add more data for different months to test grouping
-        user.addBooking(new Booking(4, "Syphilis", LocalDateTime.now().plusMonths(1), "in-person"));
+        // September data
+        user.addTestResult(new TestResult(1, "HIV", "available", LocalDate.of(2025, 9, 10)));
+        user.addTestResult(new TestResult(2, "Chlamydia", "available", LocalDate.of(2025, 9, 15)));
+        user.addTestResult(new TestResult(3, "Gonorrhea", "available", LocalDate.of(2025, 9, 20)));
+        
+        // October data
+        user.addTestResult(new TestResult(4, "Syphilis", "available", LocalDate.of(2025, 10, 5)));
+        user.addTestResult(new TestResult(5, "Hepatitis B", "available", LocalDate.of(2025, 10, 12)));
+        
+        // November data
+        user.addTestResult(new TestResult(6, "Hepatitis C", "available", LocalDate.of(2025, 11, 1)));
+
 
         // Run UI
         SwingUtilities.invokeLater(() -> createAndShowGUI(user));
@@ -71,19 +78,19 @@ public class MobileUISimulator {
         contentPanel.setBackground(Color.WHITE);
         contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        List<Booking> bookings = user.getBookings();
+        List<TestResult> testResults = user.getTestResults();
         // Sort bookings by date
-        bookings.sort(Comparator.comparing(Booking::getLocalDateTime));
+        testResults.sort(Comparator.comparing(TestResult::getLocalDate));
 
         // Group by Month
-        Map<Month, List<Booking>> bookingsByMonth = bookings.stream()
-                .collect(Collectors.groupingBy(b -> b.getLocalDateTime().getMonth()));
+        Map<Month, List<TestResult>> testResultsByMonth = testResults.stream()
+                .collect(Collectors.groupingBy(b -> b.getLocalDate().getMonth()));
         
         // We want to iterate in chronological order, so we iterate through the sorted list and check if month changes
-        if (!bookings.isEmpty()) {
+        if (!testResults.isEmpty()) {
             Month currentMonth = null;
-            for (Booking booking : bookings) {
-                Month month = booking.getLocalDateTime().getMonth();
+            for (TestResult testResult : testResults) {
+                Month month = testResult.getLocalDate().getMonth();
                 if (currentMonth != month) {
                     currentMonth = month;
                     // Add Month Header
@@ -95,8 +102,8 @@ public class MobileUISimulator {
                     contentPanel.add(Box.createRigidArea(new Dimension(0, 10)));
                 }
                 
-                // Add Booking Item
-                JPanel itemPanel = createBookingItem(booking);
+                // Add TestResult Item
+                JPanel itemPanel = createTestResultItem(testResult);
                 contentPanel.add(itemPanel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 5)));
             }
@@ -142,7 +149,7 @@ public class MobileUISimulator {
         }
     }
 
-    private static JPanel createBookingItem(Booking booking) {
+    private static JPanel createTestResultItem(TestResult testResult) {
         JPanel panel = new JPanel();
         panel.setLayout(new FlowLayout(FlowLayout.LEFT));
         panel.setBackground(Color.WHITE);
@@ -152,8 +159,8 @@ public class MobileUISimulator {
         JLabel bullet = new JLabel("• ");
         bullet.setForeground(Color.GRAY);
         
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-        JLabel dateLabel = new JLabel(booking.getLocalDateTime().format(formatter));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        JLabel dateLabel = new JLabel(testResult.getLocalDate().format(formatter));
         dateLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         dateLabel.setForeground(Color.GRAY);
 
