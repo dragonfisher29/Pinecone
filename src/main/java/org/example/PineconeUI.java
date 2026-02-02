@@ -1,3 +1,5 @@
+package org.example;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -9,6 +11,11 @@ import java.util.List;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import javax.imageio.ImageIO;
+
+// to run ->
+// mvn exec:java "-Dexec.mainClass=org.example.PineconeUI"
+
+// TODO : 1. Bookings and Results -> Book an appointment, My appointments, Book a home test kit. 2. Settings
 
 public class PineconeUI {
     private JFrame frame;
@@ -24,7 +31,7 @@ public class PineconeUI {
     private static final String TEST_RESULTS_PAGE = "testResults";
     private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
     
-    // Article data
+    // org.example.Article data
     private Article currentArticle;
 
     public static void main(String[] args) {
@@ -98,7 +105,7 @@ public class PineconeUI {
         JPanel iconsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
         iconsPanel.setOpaque(false);
         
-        // Notification icon
+        // org.example.Notification icon
         JButton notifButton = createIconButtonWithImage("bell.png", "🔔", 28);
         notifButton.setToolTipText("Notifications");
         
@@ -131,9 +138,9 @@ public class PineconeUI {
         scrollContent.add(articlesTitle);
         scrollContent.add(Box.createRigidArea(new Dimension(0, 15)));
 
-        // Article items
+        // org.example.Article items
         Article article1 = new Article(
-            "Article 1", 
+            "org.example.Article 1",
             "Short Read", 
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendre",
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl.\n\nProin vel nisl nec nisl aliquam aliquam. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor.\n\nSed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Proin vel nisl nec nisl aliquam aliquam. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor.",
@@ -142,7 +149,7 @@ public class PineconeUI {
         );
         
         Article article2 = new Article(
-            "Article 2", 
+            "org.example.Article 2",
             "Long Read", 
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendre",
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl.\n\nProin vel nisl nec nisl aliquam aliquam. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor.\n\nSed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Proin vel nisl nec nisl aliquam aliquam. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor.\n\nVivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Proin vel nisl nec nisl aliquam aliquam.",
@@ -291,7 +298,7 @@ public class PineconeUI {
         articleDetailPanel.setBackground(Color.WHITE);
 
         // Header
-        JPanel header = createHeader("Article", true, null);
+        JPanel header = createHeader("org.example.Article", true, null);
         articleDetailPanel.add(header, BorderLayout.NORTH);
 
         // Scrollable content area
@@ -382,7 +389,7 @@ public class PineconeUI {
         settingsList.setBackground(Color.WHITE);
         settingsList.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
 
-        String[] settings = {"Profile", "Appearance", "Notifications", "Account", "My Data", "Privacy"};
+        String[] settings = {"Profile", "org.example.Appearance", "Notifications", "Account", "My Data", "org.example.Privacy"};
         String[] icons = {"profile.png", "appearance.png", "bell.png", "account.png", "data.png", "privacy.png"};
         String[] fallbackEmojis = {"👤", "🎨", "🔔", "👤", "📊", "🔒"};
 

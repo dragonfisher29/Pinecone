@@ -1,6 +1,5 @@
-// Sam Lockie
+package org.example;// Sam Lockie
 
-import java.sql.Time;
 import java.util.Date;
 
 public class Appointment

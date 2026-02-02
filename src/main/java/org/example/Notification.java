@@ -1,4 +1,4 @@
-// Sam Lockie
+package org.example;// Sam Lockie
 
 public class Notification
 {
