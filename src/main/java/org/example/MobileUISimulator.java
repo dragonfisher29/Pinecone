@@ -119,7 +119,7 @@ public class MobileUISimulator {
 
         // Bottom Navigation Bar (Simulation) - Optional, maybe remove to match screenshot? 
         // Screenshot doesn't show bottom nav, but I'll keep it simple or remove if user wants strict match.
-        // User said "displayed like this" pointing to the content area. I'll keep the bottom nav but maybe simplify it or leave as is.
+        // org.example.User said "displayed like this" pointing to the content area. I'll keep the bottom nav but maybe simplify it or leave as is.
         // I will leave it as is for now as it wasn't explicitly asked to be removed.
         JPanel bottomNav = new JPanel();
         bottomNav.setBackground(new Color(240, 240, 240));
