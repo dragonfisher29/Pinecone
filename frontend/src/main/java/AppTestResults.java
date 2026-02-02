@@ -27,7 +27,8 @@ public class AppTestResults {
         System.out.println("Mock Clinic");
         System.out.println("+44 01234 56789");
     }
-    /*public void show(Stage stage) {
+
+    public void show(Stage stage) {
         VBox layout = new VBox(10);
         layout.setStyle("-fx-padding: 20;");
         Label title = new Label("Blood Test – Cholesterol");
@@ -73,5 +74,5 @@ public class AppTestResults {
         stage.setTitle("Test Result Details");
         stage.show();
     }
-    } */
+    }
 }
