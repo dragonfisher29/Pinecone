@@ -4,8 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/src/main/java/AppTestResults.java" afterDir="false" />
+    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="Probably broken other things but maven works">
+      <change beforePath="$PROJECT_DIR$/.idea/pinecone.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/pinecone.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.idea/jarRepositories.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/AppTestResults.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/AppTestResults.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Appearance.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Appearance.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Appointment.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Appointment.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -40,22 +46,26 @@
     "Application.MobileUISimulator.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "dev",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/Users/tatendamashaya/Desktop/pinecone/pinecone",
+    "last_opened_file_path": "/Users/samlockie/Documents/Coding Projects/Pinecone/pinecone",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.0",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
-        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.23654.189" />
+        <option value="bundled-js-predefined-d6986cc7102b-822845ee3bb5-JavaScript-IU-243.23654.189" />
       </set>
     </attachedChunks>
   </component>
@@ -69,10 +79,24 @@
       <updated>1769704939353</updated>
       <workItem from="1769704940520" duration="1770000" />
       <workItem from="1770029307159" duration="2768000" />
+      <workItem from="1770036142076" duration="600000" />
     </task>
+    <task id="LOCAL-00001" summary="Probably broken other things but maven works">
+      <option name="closed" value="true" />
+      <created>1770036272949</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1770036272949</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Probably broken other things but maven works" />
+    <option name="LAST_COMMIT_MESSAGE" value="Probably broken other things but maven works" />
   </component>
 </project>
