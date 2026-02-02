@@ -1,3 +1,5 @@
+package org.example;
+
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;

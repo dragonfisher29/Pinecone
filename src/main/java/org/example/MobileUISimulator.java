@@ -1,3 +1,4 @@
+package org.example;
 
 import javax.swing.*;
 import java.awt.*;
@@ -103,7 +104,7 @@ public class MobileUISimulator {
                     contentPanel.add(Box.createRigidArea(new Dimension(0, 10)));
                 }
                 
-                // Add TestResult Item
+                // Add org.example.TestResult Item
                 JPanel itemPanel = createTestResultItem(testResult);
                 contentPanel.add(itemPanel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 5)));

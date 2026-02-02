@@ -42,7 +42,7 @@
             <!-- Usage: mvn clean javafx:run -->
             <id>default-cli</id>
             <configuration>
-              <mainClass>main.java.org.example.PineconeApp</mainClass>
+              <mainClass>org.example.PineconeApp</mainClass>
             </configuration>
           </execution>
         </executions>

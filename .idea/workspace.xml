@@ -4,14 +4,23 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="Probably broken other things but maven works">
+    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="fixed package imports">
       <change beforePath="$PROJECT_DIR$/.idea/pinecone.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/pinecone.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.idea/jarRepositories.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/AppTestResults.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/AppTestResults.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/Appearance.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Appearance.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/Appointment.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Appointment.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/AppTestResults.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AppTestResults.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Appearance.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Appearance.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Appointment.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Appointment.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Article.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Article.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Booking.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Booking.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/CustomNotification.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/CustomNotification.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/MobileUISimulator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/MobileUISimulator.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Notification.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Notification.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Privacy.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Privacy.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/TestResult.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/TestResult.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/PineconeApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/PineconeApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AppTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AppTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -33,6 +42,10 @@
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1
 }</component>
@@ -44,7 +57,11 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Application.MobileUISimulator.executor": "Run",
+    "Application.PineconeApp.executor": "Run",
+    "JUnit.AppTest.executor": "Run",
+    "Maven.pinecone [org.openjfx:javafx-maven-plugin:0.0.6:run].executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "dev",
@@ -61,6 +78,11 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="org.example" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
