@@ -22,6 +22,10 @@ public class PineconeUI {
     private static final String SETTINGS_PAGE = "settings";
     private static final String APPOINTMENTS_PAGE = "appointments";
     private static final String TEST_RESULTS_PAGE = "testResults";
+    private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
+    
+    // Article data
+    private Article currentArticle;
 
     public static void main(String[] args) {
         // Create sample user data
@@ -61,6 +65,7 @@ public class PineconeUI {
         contentPanel.add(createSettingsPage(), SETTINGS_PAGE);
         contentPanel.add(createAppointmentsPage(), APPOINTMENTS_PAGE);
         contentPanel.add(createTestResultsPage(), TEST_RESULTS_PAGE);
+        contentPanel.add(createArticleDetailPage(), ARTICLE_DETAIL_PAGE);
         
         frame.add(contentPanel, BorderLayout.CENTER);
         
@@ -127,12 +132,28 @@ public class PineconeUI {
         scrollContent.add(Box.createRigidArea(new Dimension(0, 15)));
 
         // Article items
-        scrollContent.add(createArticleItem("Article 1", "Short Read", 
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendre"));
+        Article article1 = new Article(
+            "Article 1", 
+            "Short Read", 
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendre",
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl.\n\nProin vel nisl nec nisl aliquam aliquam. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor.\n\nSed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Proin vel nisl nec nisl aliquam aliquam. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor.",
+            "Dr. Jane Smith",
+            "January 15, 2026"
+        );
+        
+        Article article2 = new Article(
+            "Article 2", 
+            "Long Read", 
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendre",
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl.\n\nProin vel nisl nec nisl aliquam aliquam. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor.\n\nSed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Proin vel nisl nec nisl aliquam aliquam. Vivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor.\n\nVivamus sit amet diam molestie, accumsan purus vitae, hendrerit dolor. Sed euismod, nisl nec ultricies lacinia, nunc nisl aliquam nisl, nec aliquam nisl nisl sit amet nisl. Proin vel nisl nec nisl aliquam aliquam.",
+            "Dr. John Doe",
+            "January 20, 2026"
+        );
+        
+        scrollContent.add(createArticleItem(article1));
         scrollContent.add(Box.createRigidArea(new Dimension(0, 15)));
         
-        scrollContent.add(createArticleItem("Article 2", "Long Read", 
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie, accumsan purus vitae, hendre"));
+        scrollContent.add(createArticleItem(article2));
         scrollContent.add(Box.createRigidArea(new Dimension(0, 30)));
 
         // Search information button
@@ -205,22 +226,23 @@ public class PineconeUI {
         return panel;
     }
 
-    private JPanel createArticleItem(String title, String readType, String description) {
+    private JPanel createArticleItem(Article article) {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBackground(Color.WHITE);
         panel.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.setMaximumSize(new Dimension(335, 100));
+        panel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         // Title and badge
         JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         titlePanel.setBackground(Color.WHITE);
         titlePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel titleLabel = new JLabel(title + "  ");
+        JLabel titleLabel = new JLabel(article.getTitle() + "  ");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 16));
 
-        JLabel badge = new JLabel(readType);
+        JLabel badge = new JLabel(article.getReadType());
         badge.setFont(new Font("Arial", Font.PLAIN, 11));
         badge.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(Color.GRAY, 1, true),
@@ -231,7 +253,7 @@ public class PineconeUI {
         titlePanel.add(badge);
 
         // Description
-        JTextArea descArea = new JTextArea(description);
+        JTextArea descArea = new JTextArea(article.getShortDescription());
         descArea.setFont(new Font("Arial", Font.PLAIN, 12));
         descArea.setLineWrap(true);
         descArea.setWrapStyleWord(true);
@@ -242,8 +264,107 @@ public class PineconeUI {
         panel.add(titlePanel);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
         panel.add(descArea);
+        
+        // Add click listener to navigate to article detail
+        panel.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                currentArticle = article;
+                updateArticleDetailPage();
+                navigateTo(ARTICLE_DETAIL_PAGE);
+            }
+        });
 
         return panel;
+    }
+
+    // ==================== ARTICLE DETAIL PAGE ====================
+    private JPanel articleDetailPanel;
+    private JLabel articleDetailTitle;
+    private JLabel articleDetailBadge;
+    private JLabel articleDetailAuthor;
+    private JLabel articleDetailDate;
+    private JTextArea articleDetailContent;
+    
+    private JPanel createArticleDetailPage() {
+        articleDetailPanel = new JPanel(new BorderLayout());
+        articleDetailPanel.setBackground(Color.WHITE);
+
+        // Header
+        JPanel header = createHeader("Article", true, null);
+        articleDetailPanel.add(header, BorderLayout.NORTH);
+
+        // Scrollable content area
+        JPanel scrollContent = new JPanel();
+        scrollContent.setLayout(new BoxLayout(scrollContent, BoxLayout.Y_AXIS));
+        scrollContent.setBackground(Color.WHITE);
+        scrollContent.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        // Title and badge container
+        JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        titlePanel.setBackground(Color.WHITE);
+        titlePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        articleDetailTitle = new JLabel();
+        articleDetailTitle.setFont(new Font("Arial", Font.BOLD, 24));
+
+        articleDetailBadge = new JLabel();
+        articleDetailBadge.setFont(new Font("Arial", Font.PLAIN, 11));
+        articleDetailBadge.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(Color.GRAY, 1, true),
+            BorderFactory.createEmptyBorder(2, 8, 2, 8)
+        ));
+
+        titlePanel.add(articleDetailTitle);
+        titlePanel.add(Box.createRigidArea(new Dimension(10, 0)));
+        titlePanel.add(articleDetailBadge);
+
+        scrollContent.add(titlePanel);
+        scrollContent.add(Box.createRigidArea(new Dimension(0, 15)));
+
+        // Author and date
+        articleDetailAuthor = new JLabel();
+        articleDetailAuthor.setFont(new Font("Arial", Font.ITALIC, 14));
+        articleDetailAuthor.setForeground(Color.GRAY);
+        articleDetailAuthor.setAlignmentX(Component.LEFT_ALIGNMENT);
+        scrollContent.add(articleDetailAuthor);
+        scrollContent.add(Box.createRigidArea(new Dimension(0, 5)));
+
+        articleDetailDate = new JLabel();
+        articleDetailDate.setFont(new Font("Arial", Font.PLAIN, 12));
+        articleDetailDate.setForeground(Color.GRAY);
+        articleDetailDate.setAlignmentX(Component.LEFT_ALIGNMENT);
+        scrollContent.add(articleDetailDate);
+        scrollContent.add(Box.createRigidArea(new Dimension(0, 20)));
+
+        // Content
+        articleDetailContent = new JTextArea();
+        articleDetailContent.setFont(new Font("Arial", Font.PLAIN, 14));
+        articleDetailContent.setLineWrap(true);
+        articleDetailContent.setWrapStyleWord(true);
+        articleDetailContent.setEditable(false);
+        articleDetailContent.setBackground(Color.WHITE);
+        articleDetailContent.setAlignmentX(Component.LEFT_ALIGNMENT);
+        scrollContent.add(articleDetailContent);
+
+        JScrollPane scrollPane = new JScrollPane(scrollContent);
+        scrollPane.setBorder(null);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+
+        articleDetailPanel.add(scrollPane, BorderLayout.CENTER);
+
+        return articleDetailPanel;
+    }
+    
+    private void updateArticleDetailPage() {
+        if (currentArticle != null) {
+            articleDetailTitle.setText(currentArticle.getTitle() + "  ");
+            articleDetailBadge.setText(currentArticle.getReadType());
+            articleDetailAuthor.setText("By " + currentArticle.getAuthor());
+            articleDetailDate.setText(currentArticle.getDate());
+            articleDetailContent.setText(currentArticle.getFullContent());
+        }
     }
 
     // ==================== SETTINGS PAGE ====================
