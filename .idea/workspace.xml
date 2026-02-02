@@ -4,44 +4,37 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fbe36549-25c0-463d-8945-801259acc584" name="Changes" comment="maven">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/MobileUISimulator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MobileUISimulator.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/TestResult.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/TestResult.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/User.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AppTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AppTest.java" afterDir="false" />
+    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="Probably broken other things but maven works">
+      <change beforePath="$PROJECT_DIR$/.idea/pinecone.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/pinecone.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.idea/jarRepositories.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/AppTestResults.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/AppTestResults.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Appearance.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Appearance.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/Appointment.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Appointment.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitLabMergeRequestFiltersHistory">{
-  &quot;lastFilter&quot;: {
-    &quot;state&quot;: &quot;OPENED&quot;,
-    &quot;assignee&quot;: {
-      &quot;type&quot;: &quot;org.jetbrains.plugins.gitlab.mergerequest.ui.filters.GitLabMergeRequestsFiltersValue.MergeRequestsMemberFilterValue.MergeRequestsAssigneeFilterValue&quot;,
-      &quot;username&quot;: &quot;nspk1g24&quot;,
-      &quot;fullname&quot;: &quot;Nadthawuth Ketnukkunn&quot;
-    }
-  }
-}</component>
-  <component name="GitLabMergeRequestsSettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;first&quot;: &quot;https://git.soton.ac.uk/sddp18/pinecone.git&quot;,
-    &quot;second&quot;: &quot;4f8c916d-11db-4033-906d-8a8d6f994512&quot;
-  }
-}</component>
-  <component name="McpProjectServerCommands">
-    <commands />
-    <urls />
-  </component>
   <component name="ProjectColorInfo">{
-  &quot;customColor&quot;: &quot;&quot;,
-  &quot;associatedIndex&quot;: 2
+  &quot;associatedIndex&quot;: 1
 }</component>
   <component name="ProjectId" id="38wGuUjKXuPiuvzRuNl9g35ozZh" />
   <component name="ProjectViewState">
@@ -51,73 +44,59 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Application.MobileUISimulator.executor": "Run",
-    "Maven. [org.apache.maven.plugins:maven-archetype-plugin:RELEASE:generate].executor": "Run",
-    "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "dev",
     "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/samlockie/Documents/Coding Projects/Pinecone/pinecone",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.0",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-  <component name="RecentsManager">
-    <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\naomi\OneDrive\Documents\uni\year1\COMP1322\pinecone\src" />
-      <recent name="C:\Users\naomi\OneDrive\Documents\uni\year1\COMP1322\pinecone\src\main\java" />
-    </key>
-  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-2fc7cc6b9a17-intellij.indexing.shared.core-IU-253.30387.90" />
-        <option value="bundled-js-predefined-d6986cc7102b-9b0f141eb926-JavaScript-IU-253.30387.90" />
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.23654.189" />
+        <option value="bundled-js-predefined-d6986cc7102b-822845ee3bb5-JavaScript-IU-243.23654.189" />
       </set>
     </attachedChunks>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="fbe36549-25c0-463d-8945-801259acc584" name="Changes" comment="" />
-      <created>1769703445711</created>
+      <changelist id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="" />
+      <created>1769704939353</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1769703445711</updated>
-      <workItem from="1769703447112" duration="308000" />
-      <workItem from="1769720886854" duration="448000" />
-      <workItem from="1769721359602" duration="314000" />
+      <updated>1769704939353</updated>
+      <workItem from="1769704940520" duration="1770000" />
+      <workItem from="1770029307159" duration="2768000" />
+      <workItem from="1770036142076" duration="600000" />
     </task>
-    <task id="LOCAL-00001" summary="maven">
+    <task id="LOCAL-00001" summary="Probably broken other things but maven works">
       <option name="closed" value="true" />
-      <created>1769703621883</created>
+      <created>1770036272949</created>
       <option name="number" value="00001" />
       <option name="presentableId" value="LOCAL-00001" />
       <option name="project" value="LOCAL" />
-      <updated>1769703621883</updated>
+      <updated>1770036272949</updated>
     </task>
-    <task id="LOCAL-00002" summary="maven">
-      <option name="closed" value="true" />
-      <created>1769703641246</created>
-      <option name="number" value="00002" />
-      <option name="presentableId" value="LOCAL-00002" />
-      <option name="project" value="LOCAL" />
-      <updated>1769703641246</updated>
-    </task>
-    <option name="localTasksCounter" value="3" />
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="maven" />
-    <option name="LAST_COMMIT_MESSAGE" value="maven" />
+    <MESSAGE value="Probably broken other things but maven works" />
+    <option name="LAST_COMMIT_MESSAGE" value="Probably broken other things but maven works" />
   </component>
 </project>
