@@ -1,0 +1,7 @@
+type, patient name, patient surname, date, time
+appointment, john, doe, 12/03/2026,14:00
+appointment ,sarah,smith,15/02/2026,09:25
+
+type,test type,address,result,date of result
+test,hiv,"32, patient road",waiting,waiting
+test,chlamydia ,"the house, the road",positive,13/10/2025
