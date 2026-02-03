@@ -60,7 +60,7 @@
             <!-- Usage: mvn clean javafx:run -->
             <id>default-cli</id>
             <configuration>
-              <mainClass>org.example.MobileUISimulator</mainClass>
+              <mainClass>org.example.PineconeUI</mainClass>
             </configuration>
           </execution>
         </executions>
