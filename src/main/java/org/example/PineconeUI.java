@@ -25,6 +25,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.control.OverrunStyle;
 
 // to run: type in command line
 // mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
@@ -166,7 +168,7 @@ public class PineconeUI extends Application {
         articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
         content.getChildren().add(articlesTitle);
         
-        Article article1 = new Article(
+        /*Article article1 = new Article(
             "Article 1", "Short Read", 
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.",
             "Full content for Article 1...", "Dr. Jane Smith", "January 15, 2026"
@@ -179,7 +181,13 @@ public class PineconeUI extends Application {
         );
         
         content.getChildren().add(createArticleItem(article1));
-        content.getChildren().add(createArticleItem(article2));
+        content.getChildren().add(createArticleItem(article2)); */
+
+        //Articles with content from ArticleLibrary
+        for (Article article : ArticleLibrary.getAllArticles()) {
+            content.getChildren().add(createArticleItem(article));
+        }
+
         
         // Search Button
         Button searchBtn = createStyledButton("menu.png", "☰", "Search information", Color.rgb(230, 230, 235));
@@ -269,16 +277,20 @@ public class PineconeUI extends Application {
         content.setMaxWidth(Double.MAX_VALUE);
 
         //Title
-        HBox titleBox = new HBox(10);
-        titleBox.setAlignment(Pos.CENTER_LEFT);
-        titleBox.setMaxWidth(Double.MAX_VALUE);
+        HBox titleRow = new HBox(10);
+        titleRow.setAlignment(Pos.TOP_LEFT);
+        titleRow.setMaxWidth(Double.MAX_VALUE);
 
         Label title = new Label(currentArticle.getTitle());
         title.setFont(Font.font("Arial", FontWeight.BOLD, 30));
         title.setWrapText(true);
+        title.setMaxWidth(Double.MAX_VALUE);
+
         HBox.setHgrow(title, Priority.ALWAYS);
 
         Label badge = new Label(currentArticle.getReadType());
+        badge.setMinWidth(Region.USE_PREF_SIZE);
+        badge.setMaxWidth(Region.USE_PREF_SIZE);
         badge.setStyle(
                 "-fx-border-color: #BDBDBD;" +
                         "-fx-border-radius: 999;" +
@@ -286,7 +298,7 @@ public class PineconeUI extends Application {
                         "-fx-padding: 4 12;" +
                         "-fx-text-fill: #555555;"
         );
-        titleBox.getChildren().addAll(title, badge);
+        titleRow.getChildren().addAll(title, badge);
 
         //bibliography and date
         Label author = new Label("By " + currentArticle.getAuthor());
@@ -298,23 +310,30 @@ public class PineconeUI extends Application {
 
         //divider
         Separator sep = new Separator();
-        sep.setStyle("--fx-padding: 6 0 6 0;");
 
         //Article body
         Label body = new Label(currentArticle.getFullContent());
         body.setWrapText(true);
         body.setFont(Font.font("Arial", 15));
         body.setTextFill(Color.web("#222222"));
-        body.setLineSpacing(3);
+        body.setMaxWidth(Double.MAX_VALUE);
 
-        content.getChildren().addAll(titleBox, author, date, sep, body);
+        body.setTextOverrun(OverrunStyle.CLIP);
+        body.setMinHeight(Region.USE_PREF_SIZE);
+        body.setMaxHeight(Double.MAX_VALUE);
 
+        content.getChildren().addAll(titleRow, author, date, sep, body);
+
+        //scroll pane
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
 
+        body.prefWidthProperty().bind(
+                scrollPane.widthProperty().subtract(45)
+        );
         page.setCenter(scrollPane);
         return page;
     }
