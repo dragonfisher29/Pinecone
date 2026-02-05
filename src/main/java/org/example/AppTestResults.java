@@ -1,5 +1,6 @@
 package org.example;
 
+import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
@@ -7,7 +8,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 
-public class AppTestResults {
+public class AppTestResults extends Application {
     public void showConsolePreview() {
         System.out.println("Blood Test – Cholesterol");
         System.out.println("--------------------------------");
@@ -26,6 +27,9 @@ public class AppTestResults {
         System.out.println("Mock Clinic");
         System.out.println("+44 01234 56789");
     }
+
+    private Stage primaryStage;
+
 
     public void show(Stage stage) {
         VBox layout = new VBox(10);
@@ -73,4 +77,11 @@ public class AppTestResults {
         stage.setTitle("Test Result Details");
         stage.show();
     }
+
+    @Override
+    public void start(Stage stage) throws Exception {
+        primaryStage = stage;
+        show(primaryStage);
+
     }
+}
