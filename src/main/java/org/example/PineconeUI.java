@@ -421,7 +421,7 @@ public class PineconeUI extends Application {
         BorderPane page = new BorderPane();
         page.setStyle("-fx-background-color: white;");
         
-        // Custom header action to go back to Test Results instead of Welcome
+        //Header with back button
         HBox header = createHeader("Details", false);
         Button backBtn = createIconButton(null, "←", 24);
         backBtn.setOnAction(e -> navigateTo(TEST_RESULTS_PAGE));
@@ -472,6 +472,28 @@ public class PineconeUI extends Application {
         
         resultBox.getChildren().addAll(statusTitle, statusValue);
 
+        // text for meaning
+        String meaningMsg;
+        String nextMsg;
+
+        if (res.contains("waiting") || res.contains("pending")) {
+            meaningMsg = "Your result is still being processed by the clinic.";
+            nextMsg = "Check back later. If it takes too long, contact the clinic.";
+        } else if (res.contains("positive")){
+            meaningMsg = "This result may require follow up and further guidance.";
+            nextMsg = "Contact the clinic to discuss next steps and treatment options.";
+        } else if (res.contains("negative") || res.contains("normal")) {
+            meaningMsg = "Your result is within the expected or healthy range.";
+            nextMsg = "No action needed unless you have symptoms or concerns.";
+        } else if (res.contains("available")) {
+            meaningMsg = "Your result is available in the app.";
+            nextMsg = "Review it here or contact the clinic if you need clarification.";
+        } else {
+            meaningMsg = "Your result status is recorded in the system.";
+            nextMsg = "Contact the clinic if you need more information.";
+        }
+
+
         // Explanation box
         VBox meaningBox = new VBox(8);
         meaningBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
@@ -480,7 +502,7 @@ public class PineconeUI extends Application {
         meaningTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
         meaningTitle.setTextFill(Color.GRAY);
 
-        Label meaningText = new Label("Your result is currently marked as '" + currentTestResult.getResult() + "'. If your result is available, you can view it here or contact the clinic for details.");
+        Label meaningText = new Label(meaningMsg);
         meaningText.setWrapText(true);
 
         meaningBox.getChildren().addAll(meaningTitle, meaningText);
@@ -493,7 +515,7 @@ public class PineconeUI extends Application {
         nextTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
         nextTitle.setTextFill(Color.GRAY);
 
-        Label nextText = new Label("If you have concerns, contact the clinic. If your result is pending, check back later.");
+        Label nextText = new Label(nextMsg);
         nextText.setWrapText(true);
 
         nextStepsBox.getChildren().addAll(nextTitle, nextText);
