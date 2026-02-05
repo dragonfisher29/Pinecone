@@ -24,6 +24,7 @@ import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
+import javafx.scene.layout.Priority;
 
 // to run: type in command line
 // mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
@@ -263,35 +264,58 @@ public class PineconeUI extends Application {
         
         if (currentArticle == null) return page;
 
-        VBox content = new VBox(15);
+        VBox content = new VBox(14);
         content.setPadding(new Insets(20));
-        
+        content.setMaxWidth(Double.MAX_VALUE);
+
+        //Title
         HBox titleBox = new HBox(10);
         titleBox.setAlignment(Pos.CENTER_LEFT);
+        titleBox.setMaxWidth(Double.MAX_VALUE);
+
         Label title = new Label(currentArticle.getTitle());
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 30));
+        title.setWrapText(true);
+        HBox.setHgrow(title, Priority.ALWAYS);
+
         Label badge = new Label(currentArticle.getReadType());
-        badge.setStyle("-fx-border-color: grey; -fx-border-radius: 10; -fx-padding: 2 6;");
+        badge.setStyle(
+                "-fx-border-color: #BDBDBD;" +
+                        "-fx-border-radius: 999;" +
+                        "-fx-background-radius: 999;" +
+                        "-fx-padding: 4 12;" +
+                        "-fx-text-fill: #555555;"
+        );
         titleBox.getChildren().addAll(title, badge);
-        
+
+        //bibliography and date
         Label author = new Label("By " + currentArticle.getAuthor());
         author.setFont(Font.font("Arial", javafx.scene.text.FontPosture.ITALIC, 14));
         author.setTextFill(Color.GRAY);
         
         Label date = new Label(currentArticle.getDate());
         date.setTextFill(Color.GRAY);
-        
-        Text fullContent = new Text(currentArticle.getFullContent());
-        fullContent.setWrappingWidth(335);
-        fullContent.setFont(Font.font("Arial", 14));
-        
-        content.getChildren().addAll(titleBox, author, date, fullContent);
-        
+
+        //divider
+        Separator sep = new Separator();
+        sep.setStyle("--fx-padding: 6 0 6 0;");
+
+        //Article body
+        Label body = new Label(currentArticle.getFullContent());
+        body.setWrapText(true);
+        body.setFont(Font.font("Arial", 15));
+        body.setTextFill(Color.web("#222222"));
+        body.setLineSpacing(3);
+
+        content.getChildren().addAll(titleBox, author, date, sep, body);
+
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+
         page.setCenter(scrollPane);
-        
         return page;
     }
 
