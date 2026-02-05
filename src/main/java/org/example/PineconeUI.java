@@ -24,7 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 
-// to run:
+// to run: type in command line
 // mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
 
 public class PineconeUI extends Application {
@@ -41,8 +41,10 @@ public class PineconeUI extends Application {
     private static final String APPOINTMENTS_PAGE = "appointments";
     private static final String TEST_RESULTS_PAGE = "testResults";
     private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
+    private static final String TEST_RESULT_DETAIL_PAGE = "testResultDetail";
     
     private Article currentArticle;
+    private TestResult currentTestResult;
 
     // Constructor for JavaFX (no-args required)
     public PineconeUI() {
@@ -110,6 +112,9 @@ public class PineconeUI extends Application {
                 break;
             case ARTICLE_DETAIL_PAGE:
                 page = createArticleDetailPage();
+                break;
+            case TEST_RESULT_DETAIL_PAGE:
+                page = createTestResultDetailPage();
                 break;
         }
         
@@ -367,13 +372,37 @@ public class PineconeUI extends Application {
                 content.getChildren().add(monthLabel);
             }
             
-            HBox item = new HBox(10);
+            HBox item = new HBox(15);
             item.setAlignment(Pos.CENTER_LEFT);
+            item.setPadding(new Insets(10, 5, 10, 5));
+            item.setStyle("-fx-cursor: hand; -fx-background-color: transparent;");
+            item.setOnMouseClicked(e -> {
+                currentTestResult = result;
+                navigateTo(TEST_RESULT_DETAIL_PAGE);
+            });
+            
             Label bullet = new Label("•");
             bullet.setTextFill(Color.GRAY);
-            Label date = new Label(result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-            date.setTextFill(Color.GRAY);
-            item.getChildren().addAll(bullet, date);
+            bullet.setFont(Font.font(20));
+            
+            VBox info = new VBox(4);
+            Label typeLabel = new Label(result.getTestType());
+            typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+            
+            Label dateLabel = new Label(result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            dateLabel.setTextFill(Color.GRAY);
+            dateLabel.setFont(Font.font("Arial", 12));
+            
+            info.getChildren().addAll(typeLabel, dateLabel);
+            
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            
+            Label arrow = new Label("›");
+            arrow.setTextFill(Color.GRAY);
+            arrow.setFont(Font.font(24));
+            
+            item.getChildren().addAll(bullet, info, spacer, arrow);
             content.getChildren().add(item);
         }
         
@@ -382,6 +411,63 @@ public class PineconeUI extends Application {
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
         page.setCenter(scrollPane);
         
+        return page;
+    }
+
+    // ==================== TEST RESULT DETAIL PAGE ====================
+    private Node createTestResultDetailPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        // Custom header action to go back to Test Results instead of Welcome
+        HBox header = createHeader("Test Detail", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(TEST_RESULTS_PAGE));
+        // Insert back button at index 0
+        header.getChildren().add(0, backBtn);
+        
+        page.setTop(header);
+        
+        if (currentTestResult == null) return page;
+        
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+        
+        // Test Type
+        Label typeLabel = new Label(currentTestResult.getTestType());
+        typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        
+        // Date
+        Label dateLabel = new Label("Date: " + currentTestResult.getLocalDate().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
+        dateLabel.setFont(Font.font("Arial", 16));
+        dateLabel.setTextFill(Color.GRAY);
+        
+        // Result Status
+        VBox resultBox = new VBox(10);
+        resultBox.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 20; -fx-background-radius: 10;");
+        
+        Label statusTitle = new Label("Result");
+        statusTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        statusTitle.setTextFill(Color.GRAY);
+        
+        Label statusValue = new Label(currentTestResult.getResult());
+        statusValue.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        
+        // Simple color coding logic
+        String res = currentTestResult.getResult().toLowerCase();
+        if (res.contains("negative") || res.contains("normal")) {
+            statusValue.setTextFill(Color.GREEN);
+        } else if (res.contains("positive")) {
+            statusValue.setTextFill(Color.RED);
+        } else {
+             statusValue.setTextFill(Color.DARKBLUE);
+        }
+        
+        resultBox.getChildren().addAll(statusTitle, statusValue);
+        
+        content.getChildren().addAll(typeLabel, dateLabel, resultBox);
+        
+        page.setCenter(content);
         return page;
     }
 
