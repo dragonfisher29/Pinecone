@@ -17,6 +17,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
+import javafx.scene.control.ScrollPane;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.Month;
@@ -45,6 +46,7 @@ public class PineconeUI extends Application {
     
     private Article currentArticle;
     private TestResult currentTestResult;
+    private AppTestResults.ClinicTest currentClinicTest;
 
     // Constructor for JavaFX (no-args required)
     public PineconeUI() {
@@ -420,14 +422,19 @@ public class PineconeUI extends Application {
         page.setStyle("-fx-background-color: white;");
         
         // Custom header action to go back to Test Results instead of Welcome
-        HBox header = createHeader("Test Detail", false);
+        HBox header = createHeader("Details", false);
         Button backBtn = createIconButton(null, "←", 24);
         backBtn.setOnAction(e -> navigateTo(TEST_RESULTS_PAGE));
-        // Insert back button at index 0
         header.getChildren().add(0, backBtn);
-        
         page.setTop(header);
-        
+
+        //if mockClinic test chosen
+        if (currentClinicTest != null) {
+            page.setCenter(new AppTestResults(currentClinicTest).getView());
+            return page;
+        }
+
+        //else use local results
         if (currentTestResult == null) return page;
         
         VBox content = new VBox(20);
@@ -464,10 +471,60 @@ public class PineconeUI extends Application {
         }
         
         resultBox.getChildren().addAll(statusTitle, statusValue);
-        
-        content.getChildren().addAll(typeLabel, dateLabel, resultBox);
-        
-        page.setCenter(content);
+
+        // Explanation box
+        VBox meaningBox = new VBox(8);
+        meaningBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label meaningTitle = new Label("What this means");
+        meaningTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        meaningTitle.setTextFill(Color.GRAY);
+
+        Label meaningText = new Label("Your result is currently marked as '" + currentTestResult.getResult() + "'. If your result is available, you can view it here or contact the clinic for details.");
+        meaningText.setWrapText(true);
+
+        meaningBox.getChildren().addAll(meaningTitle, meaningText);
+
+        //guidance box
+        VBox nextStepsBox = new VBox(8);
+        nextStepsBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label nextTitle = new Label("What to do next");
+        nextTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        nextTitle.setTextFill(Color.GRAY);
+
+        Label nextText = new Label("If you have concerns, contact the clinic. If your result is pending, check back later.");
+        nextText.setWrapText(true);
+
+        nextStepsBox.getChildren().addAll(nextTitle, nextText);
+
+        //contact info box
+        VBox contactBox = new VBox(8);
+        contactBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label contactTitle = new Label("Contact");
+        contactTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        contactTitle.setTextFill(Color.GRAY);
+
+        Label contactText = new Label("Mock Clinic\n+44 01234 56789");
+        contactText.setWrapText(true);
+
+        contactBox.getChildren().addAll(contactTitle, contactText);
+
+        content.getChildren().addAll(
+                typeLabel,
+                dateLabel,
+                resultBox,
+                meaningBox,
+                nextStepsBox,
+                contactBox
+        );
+
+        //page scroll
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
         return page;
     }
 
