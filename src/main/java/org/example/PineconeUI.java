@@ -19,8 +19,10 @@ import javafx.stage.Stage;
 
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -34,14 +36,21 @@ public class PineconeUI extends Application {
     private StackPane contentArea;
     
     private final User currentUser;
+    private final List<Article> articles = new ArrayList<>();
     
     // Page identifiers
     private static final String WELCOME_PAGE = "welcome";
     private static final String SETTINGS_PAGE = "settings";
-    private static final String APPOINTMENTS_PAGE = "appointments";
+    private static final String BOOKINGS_AND_RESULTS_PAGE = "bookingsAndResults";
     private static final String TEST_RESULTS_PAGE = "testResults";
     private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
     private static final String TEST_RESULT_DETAIL_PAGE = "testResultDetail";
+    private static final String HOME_TEST_KIT_PAGE = "homeTestKit";
+    private static final String MY_KIT_ORDERS_PAGE = "myKitOrders";
+    
+    // Dummy Data
+    private static final String[] SETTINGS_ITEMS = {"Profile", "Appearance", "Notifications", "Account", "My Data", "Privacy"};
+    private static final String[] SETTINGS_EMOJIS = {"👤", "🎨", "🔔", "👤", "📊", "🔒"};
     
     private Article currentArticle;
     private TestResult currentTestResult;
@@ -52,12 +61,24 @@ public class PineconeUI extends Application {
         this.currentUser = new User("John Doe", "JDoe", "jdoe@gmail.com", "12345678", 29, "Male", "Straight");
         
         // Add test results
-        currentUser.addTestResult(new TestResult(1, "HIV", "available", LocalDate.of(2025, 9, 10)));
-        currentUser.addTestResult(new TestResult(2, "Chlamydia", "available", LocalDate.of(2025, 9, 15)));
-        currentUser.addTestResult(new TestResult(3, "Gonorrhea", "available", LocalDate.of(2025, 9, 20)));
-        currentUser.addTestResult(new TestResult(4, "Syphilis", "available", LocalDate.of(2025, 10, 5)));
-        currentUser.addTestResult(new TestResult(5, "Hepatitis B", "available", LocalDate.of(2025, 10, 12)));
-        currentUser.addTestResult(new TestResult(6, "Hepatitis C", "available", LocalDate.of(2025, 11, 1)));
+        currentUser.addTestResult(new TestResult(1, "HIV", "Negative", LocalDate.of(2025, 9, 10)));
+        currentUser.addTestResult(new TestResult(2, "Chlamydia", "Negative", LocalDate.of(2025, 9, 15)));
+        currentUser.addTestResult(new TestResult(3, "Gonorrhea", "Negative", LocalDate.of(2025, 9, 20)));
+        currentUser.addTestResult(new TestResult(4, "Syphilis", "Negative", LocalDate.of(2025, 10, 5)));
+        currentUser.addTestResult(new TestResult(5, "Hepatitis B", "Negative", LocalDate.of(2025, 10, 12)));
+        currentUser.addTestResult(new TestResult(6, "Hepatitis C", "Negative", LocalDate.of(2025, 11, 1)));
+        
+        // Add sample articles
+        articles.add(new Article(
+            "Article 1", "Short Read", 
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.",
+            "Full content for Article 1...", "Dr. Jane Smith", "January 15, 2026"
+        ));
+        articles.add(new Article(
+            "Article 2", "Long Read", 
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.",
+            "Full content for Article 2...", "Dr. John Doe", "January 20, 2026"
+        ));
     }
 
     // Constructor for direct usage if needed (though Application.launch creates its own instance)
@@ -104,8 +125,8 @@ public class PineconeUI extends Application {
             case SETTINGS_PAGE:
                 page = createSettingsPage();
                 break;
-            case APPOINTMENTS_PAGE:
-                page = createAppointmentsPage();
+            case BOOKINGS_AND_RESULTS_PAGE:
+                page = createBookingsAndResultsPage();
                 break;
             case TEST_RESULTS_PAGE:
                 page = createTestResultsPage();
@@ -115,6 +136,12 @@ public class PineconeUI extends Application {
                 break;
             case TEST_RESULT_DETAIL_PAGE:
                 page = createTestResultDetailPage();
+                break;
+            case HOME_TEST_KIT_PAGE:
+                page = createHomeTestKitPage();
+                break;
+            case MY_KIT_ORDERS_PAGE:
+                page = createMyKitOrdersPage();
                 break;
         }
         
@@ -163,20 +190,9 @@ public class PineconeUI extends Application {
         articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
         content.getChildren().add(articlesTitle);
         
-        Article article1 = new Article(
-            "Article 1", "Short Read", 
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.",
-            "Full content for Article 1...", "Dr. Jane Smith", "January 15, 2026"
-        );
-        
-        Article article2 = new Article(
-            "Article 2", "Long Read", 
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.",
-            "Full content for Article 2...", "Dr. John Doe", "January 20, 2026"
-        );
-        
-        content.getChildren().add(createArticleItem(article1));
-        content.getChildren().add(createArticleItem(article2));
+        for (Article article : articles) {
+            content.getChildren().add(createArticleItem(article));
+        }
         
         // Search Button
         Button searchBtn = createStyledButton("menu.png", "☰", "Search information", Color.rgb(230, 230, 235));
@@ -184,7 +200,7 @@ public class PineconeUI extends Application {
         
         // Bookings Button
         Button bookingsBtn = createStyledButton("calendar.png", "📅", "Bookings and Results", Color.WHITE);
-        bookingsBtn.setOnAction(e -> navigateTo(APPOINTMENTS_PAGE));
+        bookingsBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
         content.getChildren().add(bookingsBtn);
 
         ScrollPane scrollPane = new ScrollPane(content);
@@ -300,12 +316,10 @@ public class PineconeUI extends Application {
         page.setTop(createHeader("Settings", true));
         
         VBox list = new VBox();
-        String[] items = {"Profile", "Appearance", "Notifications", "Account", "My Data", "Privacy"};
-        String[] emojis = {"👤", "🎨", "🔔", "👤", "📊", "🔒"};
         
-        for (int i = 0; i < items.length; i++) {
-            list.getChildren().add(createListItem(null, emojis[i], items[i]));
-            if (i < items.length - 1) list.getChildren().add(createDivider());
+        for (int i = 0; i < SETTINGS_ITEMS.length; i++) {
+            list.getChildren().add(createListItem(null, SETTINGS_EMOJIS[i], SETTINGS_ITEMS[i]));
+            if (i < SETTINGS_ITEMS.length - 1) list.getChildren().add(createDivider());
         }
         
         ScrollPane scrollPane = new ScrollPane(list);
@@ -316,11 +330,11 @@ public class PineconeUI extends Application {
         return page;
     }
 
-    // ==================== APPOINTMENTS PAGE ====================
-    private Node createAppointmentsPage() {
+    // ==================== BOOKINGS AND RESULTS PAGE ====================
+    private Node createBookingsAndResultsPage() {
         BorderPane page = new BorderPane();
         page.setStyle("-fx-background-color: white;");
-        page.setTop(createHeader("Appointments", true));
+        page.setTop(createHeader("Bookings and Results", true));
         
         VBox list = new VBox();
         
@@ -328,7 +342,15 @@ public class PineconeUI extends Application {
         list.getChildren().add(createDivider());
         list.getChildren().add(createListItem(null, "📁", "My appointments"));
         list.getChildren().add(createDivider());
-        list.getChildren().add(createListItem(null, "📅", "Book a home test kit"));
+        
+        HBox bookKitItem = createListItem(null, "📅", "Book a home test kit");
+        bookKitItem.setOnMouseClicked(e -> navigateTo(HOME_TEST_KIT_PAGE));
+        list.getChildren().add(bookKitItem);
+        list.getChildren().add(createDivider());
+
+        HBox myOrdersItem = createListItem(null, "📦", "My kit orders");
+        myOrdersItem.setOnMouseClicked(e -> navigateTo(MY_KIT_ORDERS_PAGE));
+        list.getChildren().add(myOrdersItem);
         list.getChildren().add(createDivider());
         
         HBox testResultsItem = createListItem(null, "📁", "My test results");
@@ -414,6 +436,144 @@ public class PineconeUI extends Application {
         return page;
     }
 
+    // ==================== HOME TEST KIT PAGE ====================
+    private Node createHomeTestKitPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        HBox header = createHeader("Order Test Kit", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+        
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+        
+        Text intro = new Text("Select the test kits you would like to order. They will be delivered to your registered address.");
+        intro.setWrappingWidth(335);
+        intro.setFont(Font.font("Arial", 14));
+        
+        VBox kitList = new VBox(10);
+        CheckBox kit1 = new CheckBox("General STI Kit (Chlamydia, Gonorrhea)");
+        kit1.setFont(Font.font("Arial", 16));
+        
+        CheckBox kit2 = new CheckBox("HIV Self-Test");
+        kit2.setFont(Font.font("Arial", 16));
+        
+        CheckBox kit3 = new CheckBox("Syphilis Test");
+        kit3.setFont(Font.font("Arial", 16));
+        
+        kitList.getChildren().addAll(kit1, kit2, kit3);
+        
+        VBox shippingInfo = new VBox(5);
+        Label shipTitle = new Label("Shipping Address:");
+        shipTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        TextArea addressField = new TextArea();
+        addressField.setPromptText("Enter your shipping address");
+        addressField.setPrefRowCount(3);
+        addressField.setWrapText(true);
+        addressField.setFont(Font.font("Arial", 14));
+        shippingInfo.getChildren().addAll(shipTitle, addressField);
+        
+        Button orderBtn = new Button("Place Order");
+        orderBtn.setMaxWidth(Double.MAX_VALUE);
+        orderBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 16px; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;");
+        orderBtn.setOnAction(e -> {
+            String addressStr = addressField.getText().trim();
+            if (!kit1.isSelected() && !kit2.isSelected() && !kit3.isSelected()) {
+                Alert alert = new Alert(Alert.AlertType.WARNING, "Please select at least one test kit.");
+                alert.showAndWait();
+            } else if (addressStr.isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.WARNING, "Please enter a shipping address.");
+                alert.showAndWait();
+            } else {
+                if (kit1.isSelected()) {
+                    currentUser.addBookingTestKit(new BookingTestKits(
+                        (int)(Math.random() * 10000), "General STI Kit", LocalDateTime.now(), "Home Kit", "Ordered", addressStr));
+                }
+                if (kit2.isSelected()) {
+                    currentUser.addBookingTestKit(new BookingTestKits(
+                        (int)(Math.random() * 10000), "HIV Self-Test", LocalDateTime.now(), "Home Kit", "Ordered", addressStr));
+                }
+                if (kit3.isSelected()) {
+                    currentUser.addBookingTestKit(new BookingTestKits(
+                        (int)(Math.random() * 10000), "Syphilis Test", LocalDateTime.now(), "Home Kit", "Ordered", addressStr));
+                }
+                
+                Alert alert = new Alert(Alert.AlertType.INFORMATION, "Order placed successfully! You can view it in My Kit Orders.");
+                alert.showAndWait();
+                navigateTo(BOOKINGS_AND_RESULTS_PAGE);
+            }
+        });
+        
+        content.getChildren().addAll(intro, kitList, new Separator(), shippingInfo, new Separator(), orderBtn);
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    // ==================== MY KIT ORDERS PAGE ====================
+    private Node createMyKitOrdersPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        HBox header = createHeader("My Kit Orders", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+        
+        VBox content = new VBox(15);
+        content.setPadding(new Insets(20));
+        
+        List<BookingTestKits> bookings = currentUser.getBookingTestKits();
+        if (bookings.isEmpty()) {
+            Label emptyLabel = new Label("No active orders.");
+            emptyLabel.setFont(Font.font("Arial", 16));
+            emptyLabel.setTextFill(Color.GRAY);
+            content.getChildren().add(emptyLabel);
+        } else {
+            // Sort by date (newest first)
+            bookings.sort((b1, b2) -> b2.getLocalDateTime().compareTo(b1.getLocalDateTime()));
+            
+            for (BookingTestKits booking : bookings) {
+                VBox card = new VBox(8);
+                card.setPadding(new Insets(15));
+                card.setStyle("-fx-background-color: white; -fx-border-color: #E0E0E0; -fx-border-radius: 8; -fx-background-radius: 8;");
+                
+                HBox topRow = new HBox();
+                Label nameLabel = new Label(booking.getKitName());
+                nameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                Region spacer = new Region();
+                HBox.setHgrow(spacer, Priority.ALWAYS);
+                Label statusLabel = new Label(booking.getStatus());
+                statusLabel.setStyle("-fx-text-fill: white; -fx-background-color: #2196F3; -fx-padding: 3 8; -fx-background-radius: 10; -fx-font-size: 12px;");
+                topRow.getChildren().addAll(nameLabel, spacer, statusLabel);
+                
+                Label dateLabel = new Label("Ordered on: " + booking.getDateString());
+                dateLabel.setTextFill(Color.GRAY);
+                
+                Label addrLabel = new Label("Ship to: " + booking.getAddress());
+                addrLabel.setTextFill(Color.GRAY);
+                
+                card.getChildren().addAll(topRow, dateLabel, addrLabel);
+                content.getChildren().add(card);
+            }
+        }
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
     // ==================== TEST RESULT DETAIL PAGE ====================
     private Node createTestResultDetailPage() {
         BorderPane page = new BorderPane();
@@ -444,30 +604,58 @@ public class PineconeUI extends Application {
         
         // Result Status
         VBox resultBox = new VBox(10);
-        resultBox.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 20; -fx-background-radius: 10;");
+        resultBox.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 20; -fx-background-radius: 10; -fx-border-color: #E0E0E0; -fx-border-radius: 10;");
         
-        Label statusTitle = new Label("Result");
+        Label statusTitle = new Label("Your Result");
         statusTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
         statusTitle.setTextFill(Color.GRAY);
         
         Label statusValue = new Label(currentTestResult.getResult());
-        statusValue.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        statusValue.setFont(Font.font("Arial", FontWeight.BOLD, 24));
         
-        // Simple color coding logic
+        // Color coding logic
         String res = currentTestResult.getResult().toLowerCase();
-        if (res.contains("negative") || res.contains("normal")) {
+        String interpretationText = "";
+        
+        if (res.contains("negative") || res.contains("normal") || res.contains("non-reactive")) {
             statusValue.setTextFill(Color.GREEN);
-        } else if (res.contains("positive")) {
+            interpretationText = "No infection was detected at the time of testing. It is recommended to continue regular screening.";
+        } else if (res.contains("positive") || res.contains("reactive")) {
             statusValue.setTextFill(Color.RED);
+            interpretationText = "The test result indicates a possible infection. Please schedule an appointment with a healthcare provider for confirmation and treatment.";
         } else {
              statusValue.setTextFill(Color.DARKBLUE);
+             interpretationText = "The result is available. Please consult with your doctor for a detailed explanation.";
         }
         
         resultBox.getChildren().addAll(statusTitle, statusValue);
         
-        content.getChildren().addAll(typeLabel, dateLabel, resultBox);
+        // Interpretation Section
+        VBox interpBox = new VBox(10);
+        Label interpTitle = new Label("What this means");
+        interpTitle.setFont(Font.font("Arial", FontWeight.BOLD, 18));
         
-        page.setCenter(content);
+        Text interpDesc = new Text(interpretationText);
+        interpDesc.setFont(Font.font("Arial", 14));
+        interpDesc.setWrappingWidth(335);
+        interpDesc.setFill(Color.DARKGRAY);
+        
+        interpBox.getChildren().addAll(interpTitle, interpDesc);
+        
+        // Actions
+        Button downloadBtn = createStyledButton("download.png", "⬇", "Download Official Report", Color.WHITE);
+        downloadBtn.setOnAction(e -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Downloading report... (This is a demo)");
+            alert.showAndWait();
+        });
+        
+        content.getChildren().addAll(typeLabel, dateLabel, resultBox, interpBox, new Separator(), downloadBtn);
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
         return page;
     }
 

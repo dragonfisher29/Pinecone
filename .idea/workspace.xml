@@ -4,11 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="edited PineconeUI.java from Swing to JavaFX">
+    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="deleted MobileUISimulator.java. Added Test Result Detail Page (clickable test results)">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Booking.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/BookingTestKits.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/MobileUISimulator.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/BookingTestKits.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/BookingTestKits.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/User.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -126,7 +126,9 @@
       <workItem from="1770036142076" duration="600000" />
       <workItem from="1770110319388" duration="123000" />
       <workItem from="1770134095020" duration="2592000" />
-      <workItem from="1770138358507" duration="740000" />
+      <workItem from="1770138358507" duration="2153000" />
+      <workItem from="1770292621380" duration="665000" />
+      <workItem from="1770464984576" duration="1424000" />
     </task>
     <task id="LOCAL-00001" summary="Probably broken other things but maven works">
       <option name="closed" value="true" />
@@ -168,7 +170,15 @@
       <option name="project" value="LOCAL" />
       <updated>1770135193433</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="deleted MobileUISimulator.java. Added Test Result Detail Page (clickable test results)">
+      <option name="closed" value="true" />
+      <created>1770139294345</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1770139294345</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -190,6 +200,7 @@
     <MESSAGE value="fixed some errors and added PineconeApp.java" />
     <MESSAGE value="deleted PineconeApp.java, replaced with PineconeUI.java" />
     <MESSAGE value="edited PineconeUI.java from Swing to JavaFX" />
-    <option name="LAST_COMMIT_MESSAGE" value="edited PineconeUI.java from Swing to JavaFX" />
+    <MESSAGE value="deleted MobileUISimulator.java. Added Test Result Detail Page (clickable test results)" />
+    <option name="LAST_COMMIT_MESSAGE" value="deleted MobileUISimulator.java. Added Test Result Detail Page (clickable test results)" />
   </component>
 </project>
