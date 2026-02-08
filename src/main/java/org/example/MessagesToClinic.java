@@ -7,10 +7,11 @@ import java.util.List;
 import com.opencsv.CSVReader;
 
 public class MessagesToClinic{
+    //getTestResults takes the patient id and optional file name. returns test type, result, date of result
+    //getTestWaiting takes the patient id and optional file name. returns test type, "waiting, waiting"
+    //getBookedAppointments takes the patient id and optional file name. returns dates and times
+    //getFreeAppointments takes optional file name. returns dates and times
 
-    public static void main(String[] args){
-        System.out.print(getFreeAppointments());
-    }
 
     // takes patient id, and file name
     // if no file name is provided, uses "mockClinicTests.csv" by default
@@ -67,7 +68,6 @@ public class MessagesToClinic{
             return errorMsg;
         }
     }
-
 
     public static List<String> getBookedAppointments (int patientId, String... fileNames){
         try {
