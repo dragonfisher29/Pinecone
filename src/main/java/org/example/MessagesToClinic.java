@@ -3,7 +3,8 @@ package org.example;
 import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.List;
-import com.opencsv.*;
+
+import com.opencsv.CSVReader;
 
 public class MessagesToClinic{
 
@@ -23,13 +24,15 @@ public class MessagesToClinic{
             }
             else {fileName = fileNames[0];}
 
+            CSVReader csvReader = new CSVReader(new FileReader(fileName));
+            csvReader.skip(1);
             List<String> results = new ArrayList<>();
-            CSVReader csvReader = new CSVReader(new FileReader(fileName).withSkipLines(1).build);
 
             String[] nextLine;
-            while ((nextLine = csvReader.readNext()) != null && patientId == Integer.parseInt(nextLine[0]) && !nextLine[3].equals("waiting")){
-                results.add(nextLine[1] + nextLine[3] + nextLine[4]);
-            }
+            while ((nextLine = csvReader.readNext()) != null){
+                if (patientId == Integer.parseInt(nextLine[0]) && !nextLine[3].equals("waiting ")){
+                    results.add(nextLine[1]+nextLine[3]+nextLine[4]);
+            } }
             return results;
         }
         catch(Exception e){
