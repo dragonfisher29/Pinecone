@@ -1,25 +1,36 @@
 package org.example;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class BookingTestKits {
-    private int bookingId ;
-    private String name ;
+    private int bookingId;
+    private String kitName;
     private LocalDateTime date;
-    private String type ;
+    private String type; // e.g. "Home Kit"
+    private String status; // e.g. "Processing", "Shipped", "Delivered"
+    private String address;
 
-    public BookingTestKits(int bookingId, String name, LocalDateTime date, String type) {
+    public BookingTestKits(int bookingId, String kitName, LocalDateTime date, String type, String status, String address) {
         this.bookingId = bookingId;
-        this.name = name;
+        this.kitName = kitName;
         this.date = date;
         this.type = type;
+        this.status = status;
+        this.address = address;
     }
 
-    public String getName() {
-        return name;
+    public int getBookingId() {
+        return bookingId;
     }
-    public String getDate(){
-        return (date.toString());
+
+    public String getKitName() {
+        return kitName;
+    }
+
+    // Returns formatted string for UI
+    public String getDateString() {
+        return date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
     }
     
     public LocalDateTime getLocalDateTime() {
@@ -28,5 +39,17 @@ public class BookingTestKits {
 
     public String getType() {
         return type;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getAddress() {
+        return address;
     }
 }
