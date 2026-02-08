@@ -10,7 +10,7 @@ public class MessagesToClinic{
     //getTestResults takes the patient id and optional file name. returns test type, result, date of result
     //getTestWaiting takes the patient id and optional file name. returns test type, "waiting, waiting"
     //getBookedAppointments takes the patient id and optional file name. returns dates and times
-    //getFreeAppointments takes optional file name. returns dates and times
+    //getFreeAppointments takes optional file name. returns dates and times.
 
 
     // takes patient id, and file name
