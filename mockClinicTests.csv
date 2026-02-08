@@ -1,0 +1,5 @@
+patient id , test type,address ,result ,date of result
+332, hiv ,"32, patient road" ,waiting ,waiting
+3423, chlamydia ,"the house, the road",positive ,"13/10/2025"
+332, chlamydia ,"the house, the road",positive ,"13/10/2025"
+2,a,b,c,d

@@ -8,25 +8,33 @@ import com.opencsv.*;
 public class MessagesToClinic{
 
     public static void main(String[] args){
-        System.out.print(testsFromClinic("mockClinic.csv"));
+        System.out.print(getTestResults(332, "mockClinicTests.csv"));
     }
 
-    public static List<String> testsFromClinic(String fileName){
+
+    // takes patient id, and file name
+    // if no file name is provided, uses "mockClinicTests.csv" by default
+    // returns tests with results for patient id given
+    public static List<String> getTestResults(int patientId, String... fileNames){
         try {
+            String fileName;
+            if (fileNames.length == 0){
+                fileName = ("mockClinicTests.csv");
+            }
+            else {fileName = fileNames[0];}
+
             List<String> results = new ArrayList<>();
-            FileReader fileReader = new FileReader(fileName);
-            CSVReader csvReader = new CSVReader(fileReader);
+            CSVReader csvReader = new CSVReader(new FileReader(fileName).withSkipLines(1).build);
+
             String[] nextLine;
-            while ((nextLine = csvReader.readNext()) != null){
-                if(nextLine[0].equals("test") && !nextLine[3].equals("waiting")){
-                    results.add(String.format("%s: %s, %s", nextLine[1], nextLine[3], nextLine[4]));
-                }
+            while ((nextLine = csvReader.readNext()) != null && patientId == Integer.parseInt(nextLine[0]) && !nextLine[3].equals("waiting")){
+                results.add(nextLine[1] + nextLine[3] + nextLine[4]);
             }
             return results;
         }
         catch(Exception e){
             List<String> errorMsg = new ArrayList<>();
-            errorMsg.add("tests not found");
+            errorMsg.add("tests not found: " + e);
             return errorMsg;
         }
     }
