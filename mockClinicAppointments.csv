@@ -1,3 +1,5 @@
-patientId, patient name, patient surname, date, time, extra
-patientId, john, doe, 12/03/2026,14:00, N/A
-patientId, sarah,smith,15/02/2026,09:25, N/A
+patientId, booked, patient name, patient surname, date, time, extra
+3, true, john, doe, 12/03/2026,14:00, N/A
+6, true, sarah,smith,15/02/2026,09:25, N/A
+0, false, ,,15/02/2026,10:25, N/A
+0, false, ,,15/02/2026,12:25, N/A

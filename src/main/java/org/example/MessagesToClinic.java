@@ -9,9 +9,8 @@ import com.opencsv.CSVReader;
 public class MessagesToClinic{
 
     public static void main(String[] args){
-        System.out.print(getTestResults(332, "mockClinicTests.csv"));
+        System.out.print(getFreeAppointments());
     }
-
 
     // takes patient id, and file name
     // if no file name is provided, uses "mockClinicTests.csv" by default
@@ -42,23 +41,83 @@ public class MessagesToClinic{
         }
     }
 
-
-    public static void readLine(String file){
+    //same as getTestResults but returns the ones that dont have results
+    public static List<String> getTestWaiting(int patientId, String... fileNames){
         try {
-            FileReader filereader = new FileReader(file);
-            CSVReader csvReader = new CSVReader(filereader);
-            String[] nextRecord;
-
-            // we are going to read data line by line
-            while ((nextRecord = csvReader.readNext()) != null) {
-                for (String cell : nextRecord) {
-                    System.out.print(cell + "\t");
-                }
-                System.out.println();
+            String fileName;
+            if (fileNames.length == 0){
+                fileName = ("mockClinicTests.csv");
             }
+            else {fileName = fileNames[0];}
+
+            CSVReader csvReader = new CSVReader(new FileReader(fileName));
+            csvReader.skip(1);
+            List<String> results = new ArrayList<>();
+
+            String[] nextLine;
+            while ((nextLine = csvReader.readNext()) != null){
+                if (patientId == Integer.parseInt(nextLine[0]) && nextLine[3].equals("waiting ")){
+                    results.add(nextLine[1]+nextLine[3]+nextLine[4]);
+                } }
+            return results;
         }
-        catch (Exception e) {
-            e.printStackTrace();
+        catch(Exception e){
+            List<String> errorMsg = new ArrayList<>();
+            errorMsg.add("tests not found: " + e);
+            return errorMsg;
+        }
+    }
+
+
+    public static List<String> getBookedAppointments (int patientId, String... fileNames){
+        try {
+            String fileName;
+            if (fileNames.length == 0){
+                fileName = ("mockClinicAppointments.csv");
+            }
+            else {fileName = fileNames[0];}
+
+            CSVReader csvReader = new CSVReader(new FileReader(fileName));
+            csvReader.skip(1);
+            List<String> results = new ArrayList<>();
+
+            String[] nextLine;
+            while ((nextLine = csvReader.readNext()) != null){
+                if (patientId == Integer.parseInt(nextLine[0])){
+                    results.add(nextLine[4]+" "+nextLine[5]);
+                } }
+            return results;
+        }
+        catch(Exception e){
+            List<String> errorMsg = new ArrayList<>();
+            errorMsg.add("appointments not found: " + e);
+            return errorMsg;
+        }
+    }
+
+    public static List<String> getFreeAppointments (String... fileNames){
+        try {
+            String fileName;
+            if (fileNames.length == 0){
+                fileName = ("mockClinicAppointments.csv");
+            }
+            else {fileName = fileNames[0];}
+
+            CSVReader csvReader = new CSVReader(new FileReader(fileName));
+            csvReader.skip(1);
+            List<String> results = new ArrayList<>();
+
+            String[] nextLine;
+            while ((nextLine = csvReader.readNext()) != null){
+                if (nextLine[0].equals("0")){
+                    results.add(nextLine[4]+" "+nextLine[5]);
+                } }
+            return results;
+        }
+        catch(Exception e){
+            List<String> errorMsg = new ArrayList<>();
+            errorMsg.add("appointments not found: " + e);
+            return errorMsg;
         }
     }
 
