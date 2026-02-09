@@ -20,10 +20,13 @@ import javafx.stage.Stage;
 import javafx.scene.control.ScrollPane;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.control.OverrunStyle;
@@ -38,9 +41,12 @@ public class PineconeUI extends Application {
     private StackPane contentArea;
     
     private final User currentUser;
+    private final List<Article> articles = new ArrayList<>();
+    private final List<Notification> notifications = new ArrayList<>();
     
     // Page identifiers
     private static final String WELCOME_PAGE = "welcome";
+    private static final String NOTIFICATIONS_PAGE = "notifications";
     private static final String SETTINGS_PAGE = "settings";
     private static final String APPOINTMENTS_PAGE = "appointments";
     private static final String TEST_RESULTS_PAGE = "testResults";
@@ -63,6 +69,17 @@ public class PineconeUI extends Application {
         currentUser.addTestResult(new TestResult(4, "Syphilis", "available", LocalDate.of(2025, 10, 5)));
         currentUser.addTestResult(new TestResult(5, "Hepatitis B", "available", LocalDate.of(2025, 10, 12)));
         currentUser.addTestResult(new TestResult(6, "Hepatitis C", "available", LocalDate.of(2025, 11, 1)));
+
+        // Add sample appointments
+        currentUser.addAppointment(new Appointment(1, "General Checkup", "Checkup", "Main Clinic", LocalDateTime.now().plusDays(1).withHour(9).withMinute(0)));
+        currentUser.addAppointment(new Appointment(2, "Sexual Health Screening", "Screening", "City Hospital", LocalDateTime.now().plusWeeks(1).withHour(14).withMinute(30)));
+        
+        initializeNotificationsFromAppointments();
+
+        // Add sample notifications
+        notifications.add(new Notification("Test Result Ready", "Your test result for Chlamydia is available.", "2 hours ago", true));
+        notifications.add(new Notification("Appointment Reminder", "You have an appointment tomorrow at 10:00 AM.", "Yesterday", false));
+        notifications.add(new Notification("New Article", "Check out the new article on sexual health.", "2 days ago", false));
     }
 
     // Constructor for direct usage if needed (though Application.launch creates its own instance)
@@ -106,6 +123,9 @@ public class PineconeUI extends Application {
             case WELCOME_PAGE:
                 page = createWelcomePage();
                 break;
+            case NOTIFICATIONS_PAGE:
+                page = createNotificationsPage();
+                break;
             case SETTINGS_PAGE:
                 page = createSettingsPage();
                 break;
@@ -129,6 +149,75 @@ public class PineconeUI extends Application {
         }
     }
 
+    // ==================== NOTIFICATIONS PAGE ====================
+    private Node createNotificationsPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        HBox header = createHeader("Notifications", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+        
+        VBox list = new VBox();
+        
+        // Notifications from list
+        for (int i = 0; i < notifications.size(); i++) {
+            list.getChildren().add(createNotificationView(notifications.get(i)));
+            if (i < notifications.size() - 1) {
+                list.getChildren().add(createDivider());
+            }
+        }
+        
+        ScrollPane scrollPane = new ScrollPane(list);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    private Node createNotificationView(Notification notification) {
+        VBox item = new VBox(5);
+        item.setPadding(new Insets(15));
+        // Light blue background for unread (using !isOpened as unread)
+        if (!notification.isOpened()) {
+             item.setStyle("-fx-background-color: #F0F8FF;");
+        } else {
+             item.setStyle("-fx-background-color: white;");
+        }
+        
+        HBox topRow = new HBox(10);
+        topRow.setAlignment(Pos.CENTER_LEFT);
+        
+        if (!notification.isOpened()) {
+            Label dot = new Label("●");
+            dot.setTextFill(Color.RED);
+            dot.setFont(Font.font(12));
+            topRow.getChildren().add(dot);
+        }
+        
+        Label titleLabel = new Label(notification.getTitle());
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        
+        Label timeLabel = new Label(notification.getTime());
+        timeLabel.setFont(Font.font("Arial", 12));
+        timeLabel.setTextFill(Color.GRAY);
+        
+        topRow.getChildren().addAll(titleLabel, spacer, timeLabel);
+        
+        Label msgLabel = new Label(notification.getContents());
+        msgLabel.setFont(Font.font("Arial", 14));
+        msgLabel.setWrapText(true);
+        
+        item.getChildren().addAll(topRow, msgLabel);
+        return item;
+    }
+
     // ==================== WELCOME PAGE ====================
     private Node createWelcomePage() {
         BorderPane page = new BorderPane();
@@ -148,6 +237,7 @@ public class PineconeUI extends Application {
         
         Button notifBtn = createIconButton("bell.png", "🔔", 24);
         notifBtn.setTooltip(new Tooltip("Notifications"));
+        notifBtn.setOnAction(e -> navigateTo(NOTIFICATIONS_PAGE));
         
         Button settingsBtn = createIconButton("settings.png", "⚙", 24);
         settingsBtn.setTooltip(new Tooltip("Settings"));
@@ -167,21 +257,6 @@ public class PineconeUI extends Application {
         Label articlesTitle = new Label("Personalised Articles");
         articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
         content.getChildren().add(articlesTitle);
-        
-        /*Article article1 = new Article(
-            "Article 1", "Short Read", 
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.",
-            "Full content for Article 1...", "Dr. Jane Smith", "January 15, 2026"
-        );
-        
-        Article article2 = new Article(
-            "Article 2", "Long Read", 
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.",
-            "Full content for Article 2...", "Dr. John Doe", "January 20, 2026"
-        );
-        
-        content.getChildren().add(createArticleItem(article1));
-        content.getChildren().add(createArticleItem(article2)); */
 
         //Articles with content from ArticleLibrary
         for (Article article : ArticleLibrary.getAllArticles()) {
@@ -774,5 +849,13 @@ public class PineconeUI extends Application {
             (int) (color.getRed() * 255),
             (int) (color.getGreen() * 255),
             (int) (color.getBlue() * 255));
+    }
+
+    private void initializeNotificationsFromAppointments() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM HH:mm");
+        for (Appointment appt : currentUser.getAppointments()) {
+            String content = "You have an appointment: " + appt.getTitle() + " at " + appt.getLocation() + " on " + appt.getDateTime().format(formatter);
+            notifications.add(new Notification("Appointment Reminder", content, "Upcoming", false));
+        }
     }
 }
