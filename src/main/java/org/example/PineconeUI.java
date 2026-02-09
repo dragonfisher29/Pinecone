@@ -182,7 +182,7 @@ public class PineconeUI extends Application {
         VBox item = new VBox(5);
         item.setPadding(new Insets(15));
         // Light blue background for unread (using !isOpened as unread)
-        if (!notification.isOpened()) {
+        if (!notification.getOpenStatus()) {
              item.setStyle("-fx-background-color: #F0F8FF;");
         } else {
              item.setStyle("-fx-background-color: white;");
@@ -191,7 +191,7 @@ public class PineconeUI extends Application {
         HBox topRow = new HBox(10);
         topRow.setAlignment(Pos.CENTER_LEFT);
         
-        if (!notification.isOpened()) {
+        if (!notification.getOpenStatus()) {
             Label dot = new Label("●");
             dot.setTextFill(Color.RED);
             dot.setFont(Font.font(12));

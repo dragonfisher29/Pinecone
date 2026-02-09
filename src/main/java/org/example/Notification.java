@@ -23,7 +23,6 @@ public class Notification
     public String getTitle() { return title; }
     public String getContents() { return contents; }
     public String getTime() { return time; }
-    public boolean isOpened() { return isOpened; }
 
     public boolean toggleIsOpened()
     {
@@ -37,7 +36,7 @@ public class Notification
         return true;
     }
 
-    public boolean getStatus()
+    public boolean getOpenStatus()
     {
         return this.isOpened;
     }

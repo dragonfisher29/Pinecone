@@ -4,14 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="Fixed, PineconeUI.java code">
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_02_02_2026,_12_10_[Changes]/shelved.patch" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_02_02_2026__12_10__Changes_.xml" beforeDir="false" />
+    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="added necessary skeleton for appointment notifications, including UI">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Appointment.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Appointment.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Notification.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Notification.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/User.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -135,7 +132,7 @@
       <workItem from="1770292621380" duration="665000" />
       <workItem from="1770464984576" duration="2616000" />
       <workItem from="1770624389937" duration="1157000" />
-      <workItem from="1770656463020" duration="3188000" />
+      <workItem from="1770656463020" duration="4580000" />
     </task>
     <task id="LOCAL-00001" summary="Probably broken other things but maven works">
       <option name="closed" value="true" />
@@ -209,7 +206,15 @@
       <option name="project" value="LOCAL" />
       <updated>1770640651998</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="added necessary skeleton for appointment notifications, including UI">
+      <option name="closed" value="true" />
+      <created>1770667386303</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1770667386303</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -234,6 +239,7 @@
     <MESSAGE value="deleted MobileUISimulator.java. Added Test Result Detail Page (clickable test results)" />
     <MESSAGE value="add functionality book test kit, fixed test result details UI, refractor dummy data to header, renamed APPOINTMENTS PAGE to BOOKING AND RESULTS PAGE" />
     <MESSAGE value="Fixed, PineconeUI.java code" />
-    <option name="LAST_COMMIT_MESSAGE" value="Fixed, PineconeUI.java code" />
+    <MESSAGE value="added necessary skeleton for appointment notifications, including UI" />
+    <option name="LAST_COMMIT_MESSAGE" value="added necessary skeleton for appointment notifications, including UI" />
   </component>
 </project>
