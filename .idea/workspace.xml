@@ -6,6 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="add functionality book test kit, fixed test result details UI, refractor dummy data to header, renamed APPOINTMENTS PAGE to BOOKING AND RESULTS PAGE">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -22,7 +23,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="main" />
+        <entry key="$PROJECT_DIR$" value="dev-Egor" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -98,6 +99,7 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.PineconeUI" />
         <item itemvalue="Application.PineconeUI" />
       </list>
     </recent_temporary>
