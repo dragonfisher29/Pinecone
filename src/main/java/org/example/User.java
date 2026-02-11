@@ -12,7 +12,7 @@ public class User {
     private String sex;
     private String sexOrientation;
     List<TestResult> testResults;
-    List<BookingTestKits> kitBookings;
+    List<OrderTestKits> kitBookings;
     List<Appointment> appointments;
     
 
@@ -106,11 +106,11 @@ public class User {
         return testResults;
     }
 
-    public void addBookingTestKit(BookingTestKits booking) {
+    public void addBookingTestKit(OrderTestKits booking) {
         this.kitBookings.add(booking);
     }
 
-    public List<BookingTestKits> getBookingTestKits() {
+    public List<OrderTestKits> getBookingTestKits() {
         return kitBookings;
     }
 

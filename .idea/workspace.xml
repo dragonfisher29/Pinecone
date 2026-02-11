@@ -4,11 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="added necessary skeleton for appointment notifications, including UI">
+    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="renamed appointmentId variable, renamed getOpenStatus method.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Appointment.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Appointment.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Notification.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Notification.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/BookingTestKits.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/OrderTestKits.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/User.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -29,7 +29,6 @@
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
-    <option name="UPDATE_TYPE" value="REBASE" />
   </component>
   <component name="GitLabMergeRequestFiltersHistory">{
   &quot;lastFilter&quot;: {
@@ -132,7 +131,9 @@
       <workItem from="1770292621380" duration="665000" />
       <workItem from="1770464984576" duration="2616000" />
       <workItem from="1770624389937" duration="1157000" />
-      <workItem from="1770656463020" duration="4580000" />
+      <workItem from="1770656463020" duration="5331000" />
+      <workItem from="1770739183737" duration="2846000" />
+      <workItem from="1770801910906" duration="2663000" />
     </task>
     <task id="LOCAL-00001" summary="Probably broken other things but maven works">
       <option name="closed" value="true" />
@@ -214,7 +215,15 @@
       <option name="project" value="LOCAL" />
       <updated>1770667386303</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="renamed appointmentId variable, renamed getOpenStatus method.">
+      <option name="closed" value="true" />
+      <created>1770668905473</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1770668905474</updated>
+    </task>
+    <option name="localTasksCounter" value="12" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -240,6 +249,7 @@
     <MESSAGE value="add functionality book test kit, fixed test result details UI, refractor dummy data to header, renamed APPOINTMENTS PAGE to BOOKING AND RESULTS PAGE" />
     <MESSAGE value="Fixed, PineconeUI.java code" />
     <MESSAGE value="added necessary skeleton for appointment notifications, including UI" />
-    <option name="LAST_COMMIT_MESSAGE" value="added necessary skeleton for appointment notifications, including UI" />
+    <MESSAGE value="renamed appointmentId variable, renamed getOpenStatus method." />
+    <option name="LAST_COMMIT_MESSAGE" value="renamed appointmentId variable, renamed getOpenStatus method." />
   </component>
 </project>

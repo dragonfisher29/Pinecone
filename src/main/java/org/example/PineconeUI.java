@@ -3,9 +3,7 @@ package org.example;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -26,7 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
+
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.control.OverrunStyle;
@@ -48,10 +46,12 @@ public class PineconeUI extends Application {
     private static final String WELCOME_PAGE = "welcome";
     private static final String NOTIFICATIONS_PAGE = "notifications";
     private static final String SETTINGS_PAGE = "settings";
-    private static final String APPOINTMENTS_PAGE = "appointments";
+    private static final String BOOKINGS_AND_RESULTS_PAGE = "bookingsAndResults";
     private static final String TEST_RESULTS_PAGE = "testResults";
     private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
     private static final String TEST_RESULT_DETAIL_PAGE = "testResultDetail";
+    private static final String HOME_TEST_KIT_PAGE = "homeTestKit";
+    private static final String HOME_KIT_HISTORY_PAGE = "homeKitHistory";
     
     private Article currentArticle;
     private TestResult currentTestResult;
@@ -129,8 +129,8 @@ public class PineconeUI extends Application {
             case SETTINGS_PAGE:
                 page = createSettingsPage();
                 break;
-            case APPOINTMENTS_PAGE:
-                page = createAppointmentsPage();
+            case BOOKINGS_AND_RESULTS_PAGE:
+                page = createBookingsAndResultsPage();
                 break;
             case TEST_RESULTS_PAGE:
                 page = createTestResultsPage();
@@ -140,6 +140,12 @@ public class PineconeUI extends Application {
                 break;
             case TEST_RESULT_DETAIL_PAGE:
                 page = createTestResultDetailPage();
+                break;
+            case HOME_TEST_KIT_PAGE:
+                page = createHomeTestKitPage();
+                break;
+            case HOME_KIT_HISTORY_PAGE:
+                page = createHomeKitHistoryPage();
                 break;
         }
         
@@ -190,7 +196,7 @@ public class PineconeUI extends Application {
         
         HBox topRow = new HBox(10);
         topRow.setAlignment(Pos.CENTER_LEFT);
-        
+            
         if (!notification.getOpenStatus()) {
             Label dot = new Label("●");
             dot.setTextFill(Color.RED);
@@ -270,7 +276,7 @@ public class PineconeUI extends Application {
         
         // Bookings Button
         Button bookingsBtn = createStyledButton("calendar.png", "📅", "Bookings and Results", Color.WHITE);
-        bookingsBtn.setOnAction(e -> navigateTo(APPOINTMENTS_PAGE));
+        bookingsBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
         content.getChildren().add(bookingsBtn);
 
         ScrollPane scrollPane = new ScrollPane(content);
@@ -436,11 +442,11 @@ public class PineconeUI extends Application {
         return page;
     }
 
-    // ==================== APPOINTMENTS PAGE ====================
-    private Node createAppointmentsPage() {
+    // ==================== BOOKINGS AND RESULTS PAGE ====================
+    private Node createBookingsAndResultsPage() {
         BorderPane page = new BorderPane();
         page.setStyle("-fx-background-color: white;");
-        page.setTop(createHeader("Appointments", true));
+        page.setTop(createHeader("Bookings and Results", true));
         
         VBox list = new VBox();
         
@@ -448,7 +454,10 @@ public class PineconeUI extends Application {
         list.getChildren().add(createDivider());
         list.getChildren().add(createListItem(null, "📁", "My appointments"));
         list.getChildren().add(createDivider());
-        list.getChildren().add(createListItem(null, "📅", "Book a home test kit"));
+        
+        HBox homeTestKitItem = createListItem(null, "📅", "Order home test kit");
+        homeTestKitItem.setOnMouseClicked(e -> navigateTo(HOME_TEST_KIT_PAGE));
+        list.getChildren().add(homeTestKitItem);
         list.getChildren().add(createDivider());
         
         HBox testResultsItem = createListItem(null, "📁", "My test results");
@@ -456,6 +465,163 @@ public class PineconeUI extends Application {
         list.getChildren().add(testResultsItem);
         
         ScrollPane scrollPane = new ScrollPane(list);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    // ==================== HOME TEST KIT PAGE ====================
+    private Node createHomeTestKitPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        // Header with back button
+        HBox header = createHeader("Order Home Kit", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        header.getChildren().add(0, backBtn);
+        
+        Button historyBtn = createIconButton(null, "🕒", 24);
+        historyBtn.setTooltip(new Tooltip("Order History"));
+        historyBtn.setOnAction(e -> navigateTo(HOME_KIT_HISTORY_PAGE));
+        header.getChildren().add(historyBtn);
+        
+        page.setTop(header);
+        
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+        
+        // Kit Selection
+        Label kitLabel = new Label("Select Test Kit:");
+        kitLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        
+        ComboBox<String> kitCombo = new ComboBox<>();
+        kitCombo.getItems().addAll(OrderTestKits.getAvailableKits());
+        kitCombo.setPromptText("Choose a kit...");
+        kitCombo.setMaxWidth(Double.MAX_VALUE);
+        kitCombo.setStyle("-fx-font-size: 14px; -fx-padding: 5;");
+        
+        // Shipping Address
+        Label addressLabel = new Label("Shipping Address:");
+        addressLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        
+        TextArea addressArea = new TextArea();
+        addressArea.setPromptText("Enter your full address...");
+        addressArea.setPrefRowCount(4);
+        addressArea.setWrapText(true);
+        addressArea.setStyle("-fx-font-size: 14px;");
+        
+        // Information Box
+        VBox infoBox = new VBox(10);
+        infoBox.setStyle("-fx-background-color: #F0F8FF; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: #ADD8E6; -fx-border-radius: 5;");
+        Label infoTitle = new Label("How it works");
+        infoTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        Label infoText = new Label("1. Order your discreetly packaged kit.\n2. Collect your samples at home.\n3. Return using the free postage label.\n4. Get results in this app within 3-5 days.");
+        infoText.setWrapText(true);
+        infoBox.getChildren().addAll(infoTitle, infoText);
+        
+        // Order Button
+        Button orderBtn = new Button("Order Now");
+        orderBtn.setMaxWidth(Double.MAX_VALUE);
+        orderBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 12; -fx-cursor: hand; -fx-background-radius: 5;");
+        
+        orderBtn.setOnAction(e -> {
+            String selectedKit = kitCombo.getValue();
+            String address = addressArea.getText();
+            
+            if (!OrderTestKits.validateOrder(selectedKit, address)) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Missing Information");
+                alert.setContentText("Please select a kit and enter your shipping address.");
+                alert.showAndWait();
+            } else {
+                // Create Booking
+                OrderTestKits booking = OrderTestKits.createOrder(currentUser, selectedKit, address);
+                currentUser.addBookingTestKit(booking);
+                
+                // Add Notification
+                notifications.add(0, new Notification("Order Confirmed", "Your order for " + selectedKit + " has been placed.", "Just now", true));
+                
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Success");
+                alert.setHeaderText("Order Placed");
+                alert.setContentText("Your test kit has been ordered successfully!");
+                alert.showAndWait();
+                
+                navigateTo(BOOKINGS_AND_RESULTS_PAGE);
+            }
+        });
+        
+        content.getChildren().addAll(kitLabel, kitCombo, addressLabel, addressArea, infoBox, orderBtn);
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    // ==================== HOME KIT HISTORY PAGE ====================
+    private Node createHomeKitHistoryPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        // Header with back button
+        HBox header = createHeader("Order History", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(HOME_TEST_KIT_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+        
+        VBox content = new VBox(0);
+        content.setPadding(new Insets(0));
+        
+        List<OrderTestKits> bookings = new ArrayList<>(currentUser.getBookingTestKits());
+        // Sort by date descending
+        bookings.sort((b1, b2) -> b2.getLocalDateTime().compareTo(b1.getLocalDateTime()));
+        
+        if (bookings.isEmpty()) {
+            Label emptyLabel = new Label("No past orders.");
+            emptyLabel.setPadding(new Insets(20));
+            emptyLabel.setFont(Font.font("Arial", 16));
+            emptyLabel.setTextFill(Color.GRAY);
+            content.getChildren().add(emptyLabel);
+        } else {
+            for (OrderTestKits booking : bookings) {
+                VBox item = new VBox(5);
+                item.setPadding(new Insets(15, 20, 15, 20));
+                
+                HBox topRow = new HBox(10);
+                topRow.setAlignment(Pos.CENTER_LEFT);
+                
+                Label nameLabel = new Label(booking.getKitName());
+                nameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                
+                Region spacer = new Region();
+                HBox.setHgrow(spacer, Priority.ALWAYS);
+                
+                Label dateLabel = new Label(booking.getDateString());
+                dateLabel.setFont(Font.font("Arial", 12));
+                dateLabel.setTextFill(Color.GRAY);
+                
+                topRow.getChildren().addAll(nameLabel, spacer, dateLabel);
+                
+                Label statusLabel = new Label("Status: " + booking.getStatus());
+                statusLabel.setFont(Font.font("Arial", 14));
+                statusLabel.setTextFill(Color.DARKBLUE);
+                
+                item.getChildren().addAll(topRow, statusLabel);
+                
+                content.getChildren().add(item);
+                content.getChildren().add(createDivider());
+            }
+        }
+        
+        ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
         page.setCenter(scrollPane);
@@ -477,6 +643,14 @@ public class PineconeUI extends Application {
         
         VBox content = new VBox(5);
         content.setPadding(new Insets(20));
+        
+        // Alert Text
+        Label alertLabel = new Label("Click on a test below to reveal your results.");
+        alertLabel.setTextFill(Color.RED);
+        alertLabel.setWrapText(true);
+        alertLabel.setMaxWidth(335); // Approx width for mobile view
+        alertLabel.setPadding(new Insets(0, 0, 10, 0));
+        content.getChildren().add(alertLabel);
         
         List<TestResult> results = currentUser.getTestResults();
         results.sort(Comparator.comparing(TestResult::getLocalDate));

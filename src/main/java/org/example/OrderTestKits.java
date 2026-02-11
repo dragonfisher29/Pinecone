@@ -2,17 +2,19 @@ package org.example;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.List;
 
-public class BookingTestKits {
-    private int bookingId;
+public class OrderTestKits {
+    private int orderId;
     private String kitName;
     private LocalDateTime date;
     private String type; // e.g. "Home Kit"
     private String status; // e.g. "Processing", "Shipped", "Delivered"
     private String address;
 
-    public BookingTestKits(int bookingId, String kitName, LocalDateTime date, String type, String status, String address) {
-        this.bookingId = bookingId;
+    public OrderTestKits(int orderId, String kitName, LocalDateTime date, String type, String status, String address) {
+        this.orderId = orderId;
         this.kitName = kitName;
         this.date = date;
         this.type = type;
@@ -20,8 +22,26 @@ public class BookingTestKits {
         this.address = address;
     }
 
-    public int getBookingId() {
-        return bookingId;
+    public static List<String> getAvailableKits() {
+        return Arrays.asList(
+            "Chlamydia & Gonorrhea Home Kit",
+            "HIV Home Test Kit",
+            "Syphilis Home Test Kit",
+            "Full Sexual Health Screen (4-in-1)"
+        );
+    }
+
+    public static boolean validateOrder(String kit, String address) {
+        return kit != null && address != null && !address.trim().isEmpty();
+    }
+
+    public static OrderTestKits createOrder(User user, String kitName, String address) {
+        int bookingId = user.getBookingTestKits().size() + 1001;
+        return new OrderTestKits(bookingId, kitName, LocalDateTime.now(), "Home Kit", "Processing", address);
+    }
+
+    public int getOrderId() {
+        return orderId;
     }
 
     public String getKitName() {
