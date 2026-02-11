@@ -1,0 +1,52 @@
+# Alternative docker-compose that uses local build
+# Use this if you want to build locally first
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pinecone-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pinecone_db
+      POSTGRES_USER: pinecone_user
+      POSTGRES_PASSWORD: pinecone_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pinecone-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pinecone_user -d pinecone_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    container_name: pinecone-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pinecone_db
+      SPRING_DATASOURCE_USERNAME: pinecone_user
+      SPRING_DATASOURCE_PASSWORD: pinecone_pass
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pinecone-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  pinecone-network:
+    driver: bridge
