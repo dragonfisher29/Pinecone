@@ -4,11 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="renamed appointmentId variable, renamed getOpenStatus method.">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/BookingTestKits.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/OrderTestKits.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/PineconeUI.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/User.java" afterDir="false" />
+    <list default="true" id="1c25db42-a559-4190-92f5-69efa3a5e55f" name="Changes" comment="OrderTestKits fixed in UI, added warning when revealing test result">
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -133,7 +130,7 @@
       <workItem from="1770624389937" duration="1157000" />
       <workItem from="1770656463020" duration="5331000" />
       <workItem from="1770739183737" duration="2846000" />
-      <workItem from="1770801910906" duration="2663000" />
+      <workItem from="1770801910906" duration="3022000" />
     </task>
     <task id="LOCAL-00001" summary="Probably broken other things but maven works">
       <option name="closed" value="true" />
@@ -223,7 +220,15 @@
       <option name="project" value="LOCAL" />
       <updated>1770668905474</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="OrderTestKits fixed in UI, added warning when revealing test result">
+      <option name="closed" value="true" />
+      <created>1770804665017</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1770804665017</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -250,6 +255,7 @@
     <MESSAGE value="Fixed, PineconeUI.java code" />
     <MESSAGE value="added necessary skeleton for appointment notifications, including UI" />
     <MESSAGE value="renamed appointmentId variable, renamed getOpenStatus method." />
-    <option name="LAST_COMMIT_MESSAGE" value="renamed appointmentId variable, renamed getOpenStatus method." />
+    <MESSAGE value="OrderTestKits fixed in UI, added warning when revealing test result" />
+    <option name="LAST_COMMIT_MESSAGE" value="OrderTestKits fixed in UI, added warning when revealing test result" />
   </component>
 </project>
