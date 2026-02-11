@@ -13,6 +13,7 @@ public class User {
     private String sexOrientation;
     List<TestResult> testResults;
     List<BookingTestKits> kitBookings;
+    List<Appointment> appointments;
     
 
     public User(String name, String username, String email, String password, int age, String sex, String sexOrientation) {
@@ -25,6 +26,7 @@ public class User {
         this.sexOrientation = sexOrientation;
         this.testResults = new ArrayList<>();
         this.kitBookings = new ArrayList<>();
+        this.appointments = new ArrayList<>();
     }
 
     public String getName() {
@@ -110,5 +112,13 @@ public class User {
 
     public List<BookingTestKits> getBookingTestKits() {
         return kitBookings;
+    }
+
+    public void addAppointment(Appointment appointment) {
+        this.appointments.add(appointment);
+    }
+
+    public List<Appointment> getAppointments() {
+        return appointments;
     }
 }
