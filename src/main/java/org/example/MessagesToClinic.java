@@ -16,9 +16,10 @@ public class MessagesToClinic{
     //getFreeAppointments takes optional file name. returns dates and times.
 
     //setTest takes patient id, test type, address to deliver to. writes this to the csv
+    //setBooking takes patientid, first name, surname, date, time. writes this to csv if the appointment exists and isnt already booked
 
     public static void main(String[] args) throws IOException {
-        System.out.println(setTest(18, "hep b", "the address, the address"));
+        System.out.println(getFreeAppointments());
     }
 
 
