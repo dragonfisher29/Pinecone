@@ -47,6 +47,7 @@ public class PineconeUI extends Application {
     private static final String NOTIFICATIONS_PAGE = "notifications";
     private static final String SETTINGS_PAGE = "settings";
     private static final String BOOKINGS_AND_RESULTS_PAGE = "bookingsAndResults";
+    private static final String BOOK_APPOINTMENT_PAGE = "bookAppointment";
     private static final String TEST_RESULTS_PAGE = "testResults";
     private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
     private static final String TEST_RESULT_DETAIL_PAGE = "testResultDetail";
@@ -132,6 +133,9 @@ public class PineconeUI extends Application {
             case BOOKINGS_AND_RESULTS_PAGE:
                 page = createBookingsAndResultsPage();
                 break;
+            case BOOK_APPOINTMENT_PAGE:
+                page = createBookAppointmentPage();
+                break;
             case TEST_RESULTS_PAGE:
                 page = createTestResultsPage();
                 break;
@@ -148,7 +152,7 @@ public class PineconeUI extends Application {
                 page = createHomeKitHistoryPage();
                 break;
         }
-        
+
         if (page != null) {
             contentArea.getChildren().clear();
             contentArea.getChildren().add(page);
@@ -447,28 +451,51 @@ public class PineconeUI extends Application {
         BorderPane page = new BorderPane();
         page.setStyle("-fx-background-color: white;");
         page.setTop(createHeader("Bookings and Results", true));
-        
+
         VBox list = new VBox();
-        
-        list.getChildren().add(createListItem(null, "📅", "Book an appointment"));
+
+        HBox bookAppointmentItem = createListItem(null, "📅", "Book an appointment");
+        bookAppointmentItem.setOnMouseClicked(e -> navigateTo(BOOK_APPOINTMENT_PAGE));
+        list.getChildren().add(bookAppointmentItem);
         list.getChildren().add(createDivider());
         list.getChildren().add(createListItem(null, "📁", "My appointments"));
         list.getChildren().add(createDivider());
-        
+
         HBox homeTestKitItem = createListItem(null, "📅", "Order home test kit");
         homeTestKitItem.setOnMouseClicked(e -> navigateTo(HOME_TEST_KIT_PAGE));
         list.getChildren().add(homeTestKitItem);
         list.getChildren().add(createDivider());
-        
+
         HBox testResultsItem = createListItem(null, "📁", "My test results");
         testResultsItem.setOnMouseClicked(e -> navigateTo(TEST_RESULTS_PAGE));
         list.getChildren().add(testResultsItem);
-        
+
         ScrollPane scrollPane = new ScrollPane(list);
         scrollPane.setFitToWidth(true);
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
         page.setCenter(scrollPane);
-        
+
+        return page;
+    }
+
+   // Book appointment
+    private Node createBookAppointmentPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+
+        // Header with back button
+        HBox header = createHeader("Book Appointment", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+
+        // Get the booking form from AppointmentBookingUI
+        ScrollPane scrollPane = new ScrollPane(AppointmentBookingUI.createBookingForm());
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+
         return page;
     }
 
