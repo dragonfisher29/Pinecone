@@ -56,7 +56,7 @@ public class AppTestResults {
                 tests.add(new ClinicTest(testType, address, result, date));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            return tests;
         }
 
         return tests;
