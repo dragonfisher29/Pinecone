@@ -487,7 +487,8 @@ public class PineconeUI extends Application {
         return page;
     }
 
-   // Book appointment
+
+    // ==================== BOOK AN APPOINTMENT PAGE ====================
     private Node createBookAppointmentPage() {
         BorderPane page = new BorderPane();
         page.setStyle("-fx-background-color: white;");
@@ -507,6 +508,7 @@ public class PineconeUI extends Application {
 
         return page;
     }
+    // ==================== MY APPOINTMENTS PAGE ====================
 
     // ==================== HOME TEST KIT PAGE ====================
     private Node createHomeTestKitPage() {

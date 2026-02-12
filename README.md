@@ -34,9 +34,11 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 
 ### Unfinished Features on the UI
 * Search Information is showing clickable, but does not do anything
-* The Advice section is is a placeholder for now
+* The Advice section is a placeholder for now
 * Basically everything in the settings page
 * The search button on the bottom tab
+* Booking and Results > My Appointments,not functional (,yet)
+* cant log in for now, UI uses a dummy user information
 
 ### Installation
 
