@@ -135,8 +135,9 @@ public class MessagesToClinic{
             }
 
             if (success) {
-                CSVWriter csvWriter = new CSVWriter(new FileWriter(fileName));
+                CSVWriter csvWriter = new CSVWriter(new FileWriter(fileName), ',', CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.NO_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
                 csvWriter.writeAll(writeRows);
+                csvWriter.close();
                 return "appointment booked";
             }
             else {return "appointment not available";}

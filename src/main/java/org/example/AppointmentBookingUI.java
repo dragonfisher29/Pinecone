@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import javafx.util.StringConverter;
 
 public class AppointmentBookingUI extends Application {
 
@@ -65,6 +66,26 @@ public class AppointmentBookingUI extends Application {
         Label dateLabel = new Label("Date:");
         DatePicker datePicker = new DatePicker();
         datePicker.setValue(LocalDate.now());
+
+        // Set British date format (dd/MM/yyyy)
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        datePicker.setConverter(new StringConverter<LocalDate>() {
+            @Override
+            public String toString(LocalDate date) {
+                if (date != null) {
+                    return dateFormatter.format(date);
+                }
+                return "";
+            }
+
+            @Override
+            public LocalDate fromString(String string) {
+                if (string != null && !string.isEmpty()) {
+                    return LocalDate.parse(string, dateFormatter);
+                }
+                return null;
+            }
+        });
 
         // Time Selection (Split into Hour/Minute for easier input)
         Label timeLabel = new Label("Time:");
@@ -123,8 +144,7 @@ public class AppointmentBookingUI extends Application {
                 LocalDateTime dateTime = LocalDateTime.of(date, time);
 
                 // Format date as dd/MM/yyyy for CSV
-                DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                String formattedDate = date.format(dateFormatter);
+                String formattedDate = dateFormatter.format(date);
 
                 // Format time as HH:mm for CSV
                 DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
@@ -159,6 +179,7 @@ public class AppointmentBookingUI extends Application {
                     locationInput.clear();
                     datePicker.setValue(LocalDate.now());
                 } else {
+                    // statusLabel.setText("Appointment not available");
                     statusLabel.setText(result);
                     statusLabel.setStyle("-fx-text-fill: #d32f2f;"); // Red
                 }
