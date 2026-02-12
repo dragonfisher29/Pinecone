@@ -40,7 +40,7 @@ public class AppointmentTest {
         Files.deleteIfExists(Paths.get(TEST_CSV_PATH));
     }
 
-    // ==================== APPOINTMENT CLASS TESTS ====================
+    // Appointment class tests
 
     /**
      * Test: Constructor and Getters
@@ -92,7 +92,7 @@ public class AppointmentTest {
         assertEquals(now, appt.getDateTime());
     }
 
-    // ==================== BOOKING SYSTEM TESTS ====================
+    // Booking System Tests
 
     /**
      * Test: Successful Booking
