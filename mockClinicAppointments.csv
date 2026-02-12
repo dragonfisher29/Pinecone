@@ -1,5 +1,10 @@
-patientId, booked, patient name, patient surname, date, time, extra
-3, true, john, doe, 12/03/2026,14:00, N/A
-6, true, sarah,smith,15/02/2026,09:25, N/A
-0, false, ,,15/02/2026,10:25, N/A
-0, false, ,,15/02/2026,12:25, N/A
+"patientId","booked","patient name","patient surname","date","time","extra"
+"3","booked","john","doe","12/02/2026","09:00","N/A"
+"1","booked","nisd","ndfionfd","12/02/2026","10:00",""
+"1","booked","Sam","Lockie","12/02/2026","11:00",""
+"0","available","","","12/02/2026","14:00","N/A"
+"0","available","","","13/02/2026","09:30","N/A"
+"0","available","","","13/02/2026","14:30","N/A"
+"6","booked","sarah","smith","15/02/2026","09:25","N/A"
+"0","available","","","15/02/2026","10:25","N/A"
+"0","available","","","1

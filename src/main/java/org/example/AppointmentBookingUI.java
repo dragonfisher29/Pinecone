@@ -15,29 +15,39 @@ import javafx.stage.Stage;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 public class AppointmentBookingUI extends Application {
 
-    @Override
-    public void start(Stage primaryStage) {
+    public static Node createBookingForm() {
         // 1. Main Layout Container
         VBox mainLayout = new VBox(20);
-        mainLayout.setPadding(new Insets(30));
-        mainLayout.setAlignment(Pos.CENTER);
-        mainLayout.setStyle("-fx-background-color: #f4f4f4;"); // Light grey background
+        mainLayout.setPadding(new Insets(20));
+        mainLayout.setAlignment(Pos.TOP_CENTER);
+        mainLayout.setStyle("-fx-background-color: white;");
 
         // 2. Header
         Label headerLabel = new Label("Book New Appointment");
-        headerLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        headerLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         headerLabel.setStyle("-fx-text-fill: #333333;");
 
         // 3. Form Grid
         GridPane formGrid = new GridPane();
         formGrid.setHgap(15);
         formGrid.setVgap(15);
-        formGrid.setAlignment(Pos.CENTER);
+        formGrid.setAlignment(Pos.TOP_CENTER);
 
         // --- Form Fields ---
+
+        // First Name
+        Label firstNameLabel = new Label("First Name:");
+        TextField firstNameInput = new TextField();
+        firstNameInput.setPromptText("Enter your first name");
+
+        // Last Name
+        Label lastNameLabel = new Label("Last Name:");
+        TextField lastNameInput = new TextField();
+        lastNameInput.setPromptText("Enter your last name");
 
         // Title
         Label titleLabel = new Label("Reason for appointment:");
@@ -48,7 +58,6 @@ public class AppointmentBookingUI extends Application {
         Label locationLabel = new Label("Location:");
         TextField locationInput = new TextField();
         locationInput.setPromptText("Choose location");
-            // Needs to be a list of all locations for appointments
 
         // Date Picker
         Label dateLabel = new Label("Date:");
@@ -66,31 +75,41 @@ public class AppointmentBookingUI extends Application {
         timeBox.setAlignment(Pos.CENTER_LEFT);
 
         // Add inputs to Grid (Column, Row)
-        formGrid.add(titleLabel, 0, 0);
-        formGrid.add(titleInput, 1, 0);
+        formGrid.add(firstNameLabel, 0, 0);
+        formGrid.add(firstNameInput, 1, 0);
 
-        formGrid.add(locationLabel, 0, 2);
-        formGrid.add(locationInput, 1, 2);
+        formGrid.add(lastNameLabel, 0, 1);
+        formGrid.add(lastNameInput, 1, 1);
 
-        formGrid.add(dateLabel, 0, 3);
-        formGrid.add(datePicker, 1, 3);
+        formGrid.add(titleLabel, 0, 2);
+        formGrid.add(titleInput, 1, 2);
 
-        formGrid.add(timeLabel, 0, 4);
-        formGrid.add(timeBox, 1, 4);
+        formGrid.add(locationLabel, 0, 3);
+        formGrid.add(locationInput, 1, 3);
+
+        formGrid.add(dateLabel, 0, 4);
+        formGrid.add(datePicker, 1, 4);
+
+        formGrid.add(timeLabel, 0, 5);
+        formGrid.add(timeBox, 1, 5);
 
         // 4. Action Area
         Button bookBtn = new Button("Book Appointment");
         bookBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;");
         bookBtn.setPadding(new Insets(10, 20, 10, 20));
+        bookBtn.setMaxWidth(Double.MAX_VALUE);
 
         Label statusLabel = new Label(""); // Feedback text
         statusLabel.setStyle("-fx-text-fill: #d32f2f;"); // Red for errors initially
+        statusLabel.setWrapText(true);
 
         // 5. Button Logic
         bookBtn.setOnAction(e -> {
             try {
                 // Validation
-                if(titleInput.getText().isEmpty() || locationInput.getText().isEmpty() || datePicker.getValue() == null) {
+                if(firstNameInput.getText().isEmpty() || lastNameInput.getText().isEmpty() ||
+                   titleInput.getText().isEmpty() || locationInput.getText().isEmpty() ||
+                   datePicker.getValue() == null) {
                     statusLabel.setText("Please fill in all fields");
                     statusLabel.setStyle("-fx-text-fill: #d32f2f;"); // Red
                     return;
@@ -101,8 +120,15 @@ public class AppointmentBookingUI extends Application {
                 LocalTime time = LocalTime.of(hourSpinner.getValue(), minuteSpinner.getValue());
                 LocalDateTime dateTime = LocalDateTime.of(date, time);
 
+                // Format date as dd/MM/yyyy for CSV
+                DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                String formattedDate = date.format(dateFormatter);
+
+                // Format time as HH:mm for CSV
+                DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
+                String formattedTime = time.format(timeFormatter);
+
                 // Create the object
-                // Need to send this to the mock clinic
                 Appointment newAppt = new Appointment(
                         1,
                         titleInput.getText(),
@@ -111,12 +137,29 @@ public class AppointmentBookingUI extends Application {
                         dateTime
                 );
 
-                // Success Feedback
-                statusLabel.setText("Success! Booked: " + newAppt.getTitle() + " on " + newAppt.getDateTime().toString());
-                statusLabel.setStyle("-fx-text-fill: #2e7d32;"); // Green
+                // Call setBooking to add to CSV
+                String result = MessagesToClinic.setBooking(
+                        1,
+                        firstNameInput.getText(),
+                        lastNameInput.getText(),
+                        formattedDate,
+                        formattedTime
+                );
 
-                // Clear form
-                 titleInput.clear();
+                // Display result feedback
+                if(result.equals("appointment booked")) {
+                    statusLabel.setText("Success! Appointment booked for " + firstNameInput.getText());
+                    statusLabel.setStyle("-fx-text-fill: #2e7d32;"); // Green
+                    // Clear form
+                    firstNameInput.clear();
+                    lastNameInput.clear();
+                    titleInput.clear();
+                    locationInput.clear();
+                    datePicker.setValue(LocalDate.now());
+                } else {
+                    statusLabel.setText(result);
+                    statusLabel.setStyle("-fx-text-fill: #d32f2f;"); // Red
+                }
 
             } catch (Exception ex) {
                 statusLabel.setText("Error creating appointment.");
@@ -127,8 +170,36 @@ public class AppointmentBookingUI extends Application {
         // Add everything to main layout
         mainLayout.getChildren().addAll(headerLabel, formGrid, bookBtn, statusLabel);
 
+        return mainLayout;
+    }
+
+    @Override
+    public void start(Stage primaryStage) {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+
+        HBox header = new HBox();
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.setPadding(new Insets(20));
+        header.setSpacing(10);
+
+        Button backBtn = new Button("←");
+        backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand;");
+        backBtn.setFont(Font.font(24));
+
+        Label titleLabel = new Label("Book Appointment");
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+
+        header.getChildren().addAll(backBtn, titleLabel);
+        page.setTop(header);
+
+        ScrollPane scrollPane = new ScrollPane(createBookingForm());
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+
         // 6. Stage Setup
-        Scene scene = new Scene(mainLayout, 450, 500);
+        Scene scene = new Scene(page, 450, 550);
         primaryStage.setTitle("Book Appointment");
         primaryStage.setScene(scene);
         primaryStage.show();
