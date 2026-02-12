@@ -3,6 +3,7 @@ target/
 
 # IDE files
 .idea/
+.idea/workspace.xml
 *.iml
 .vscode/
 *.swp

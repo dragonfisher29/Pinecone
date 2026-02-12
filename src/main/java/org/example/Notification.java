@@ -26,7 +26,7 @@ public class Notification
 
     public boolean toggleIsOpened()
     {
-        this.isOpened = !this.isOpened;
+        this.isOpened = true;
         return true;
     }
 
