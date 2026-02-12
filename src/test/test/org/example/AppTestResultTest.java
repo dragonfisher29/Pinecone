@@ -1,4 +1,4 @@
-/*package test.org.example;
+package test.org.example;
 
 import org.example.AppTestResults;
 import org.junit.Test;
@@ -59,4 +59,3 @@ public class AppTestResultTest {
         assertTrue(tests.isEmpty());
     }
 }
-*/
