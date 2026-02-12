@@ -1,4 +1,4 @@
-package test.org.example;
+package test.test.org.example;
 
 import org.example.Appointment;
 import org.example.MessagesToClinic;
