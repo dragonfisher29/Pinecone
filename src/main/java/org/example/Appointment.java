@@ -9,8 +9,6 @@ public class Appointment {
     private int appointmentId;
     private String type;
 
-    public Appointment() {}
-
     public Appointment(int id, String title, String type, String location, LocalDateTime dateTime) {
         this.appointmentId = id;
         this.title = title;
