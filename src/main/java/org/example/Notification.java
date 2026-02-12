@@ -7,12 +7,12 @@ public class Notification
     private String time;
     private boolean isOpened;
 
-    public Notification(String title, String contents, String time, boolean isOpened)
+    public Notification(String title, String contents, String time)
     {
         this.title = title;
         this.contents = contents;
         this.time = time;
-        this.isOpened = isOpened;
+        this.isOpened = false;
     }
 
     public Notification()

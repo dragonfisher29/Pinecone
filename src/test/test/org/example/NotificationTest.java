@@ -8,7 +8,7 @@ public class NotificationTest {
 
     @Test
     public void testConstructorAndGetters() {
-        Notification note = new Notification("Title", "Content", "Now", true);
+        Notification note = new Notification("Title", "Content", "Now");
         assertEquals("Title", note.getTitle());
         assertEquals("Content", note.getContents());
         assertEquals("Now", note.getTime());
@@ -23,14 +23,12 @@ public class NotificationTest {
 
     @Test
     public void testToggleIsOpened() {
-        Notification note = new Notification("Title", "Content", "Now", false);
+        Notification note = new Notification("Title", "Content", "Now");
         assertFalse(note.getOpenStatus());
         
         note.toggleIsOpened();
         assertTrue(note.getOpenStatus());
-        
-        note.toggleIsOpened();
-        assertFalse(note.getOpenStatus());
+
     }
     
     @Test

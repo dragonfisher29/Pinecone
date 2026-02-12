@@ -78,9 +78,9 @@ public class PineconeUI extends Application {
         initializeNotificationsFromAppointments();
 
         // Add sample notifications
-        notifications.add(new Notification("Test Result Ready", "Your test result for Chlamydia is available.", "2 hours ago", true));
-        notifications.add(new Notification("Appointment Reminder", "You have an appointment tomorrow at 10:00 AM.", "Yesterday", false));
-        notifications.add(new Notification("New Article", "Check out the new article on sexual health.", "2 days ago", false));
+        notifications.add(new Notification("Test Result Ready", "Your test result for Chlamydia is available.", "2 hours ago"));
+        notifications.add(new Notification("Appointment Reminder", "You have an appointment tomorrow at 10:00 AM.", "Yesterday"));
+        notifications.add(new Notification("New Article", "Check out the new article on sexual health.", "2 days ago"));
     }
 
     // Constructor for direct usage if needed (though Application.launch creates its own instance)
@@ -579,7 +579,7 @@ public class PineconeUI extends Application {
                 currentUser.addBookingTestKit(booking);
                 
                 // Add Notification
-                notifications.add(0, new Notification("Order Confirmed", "Your order for " + selectedKit + " has been placed.", "Just now", true));
+                notifications.add(0, new Notification("Order Confirmed", "Your order for " + selectedKit + " has been placed.", "Just now"));
                 
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setTitle("Success");
@@ -1065,7 +1065,7 @@ public class PineconeUI extends Application {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM HH:mm");
         for (Appointment appt : currentUser.getAppointments()) {
             String content = "You have an appointment: " + appt.getTitle() + " at " + appt.getLocation() + " on " + appt.getDateTime().format(formatter);
-            notifications.add(new Notification("Appointment Reminder", content, "Upcoming", false));
+            notifications.add(new Notification("Appointment Reminder", content, "Upcoming"));
         }
     }
 }
