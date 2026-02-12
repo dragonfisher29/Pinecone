@@ -59,7 +59,7 @@ public class AppTestResults {
             return tests;
         }
 
-        return tests;
+        return tests; //return empty tests
     }
 
     //the ui for the window
