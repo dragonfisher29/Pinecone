@@ -101,7 +101,7 @@ public class MessagesToClinic{
         try{
             String fileName;
             if (fileNames.length == 0){
-                fileName = ("mockClinicTests.csv");
+                fileName = ("mockClinicAppointments.csv");
             }
             else {fileName = fileNames[0];}
 
@@ -114,6 +114,12 @@ public class MessagesToClinic{
             String[] newEntry = {Integer.toString(patientId), "booked", firstname, surname, date, time,""};
             List<String[]> writeRows = new ArrayList<>();
             for (int i = 0; i < allRows.size(); i++){
+                // Skip header row
+                if (i == 0) {
+                    writeRows.add(allRows.get(i));
+                    continue;
+                }
+
                 if (allRows.get(i)[4].equals(date) && allRows.get(i)[5].equals(time)){
                     if (allRows.get(i)[1].equals("booked")){
                         return "appointment not available";
@@ -125,10 +131,13 @@ public class MessagesToClinic{
                 }
                 else{
                     writeRows.add(allRows.get(i));
-                }}
+                }
+            }
+
             if (success) {
-                CSVWriter csvWriter = new CSVWriter(new FileWriter(fileName));
+                CSVWriter csvWriter = new CSVWriter(new FileWriter(fileName), ',', CSVWriter.NO_QUOTE_CHARACTER, CSVWriter.NO_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
                 csvWriter.writeAll(writeRows);
+                csvWriter.close();
                 return "appointment booked";
             }
             else {return "appointment not available";}
