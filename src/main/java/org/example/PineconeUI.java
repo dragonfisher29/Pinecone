@@ -191,12 +191,21 @@ public class PineconeUI extends Application {
     private Node createNotificationView(Notification notification) {
         VBox item = new VBox(5);
         item.setPadding(new Insets(15));
+        item.setStyle("-fx-cursor: hand;");
+        
         // Light blue background for unread (using !isOpened as unread)
         if (!notification.getOpenStatus()) {
-             item.setStyle("-fx-background-color: #F0F8FF;");
+             item.setStyle(item.getStyle() + "-fx-background-color: #F0F8FF;");
         } else {
-             item.setStyle("-fx-background-color: white;");
+             item.setStyle(item.getStyle() + "-fx-background-color: white;");
         }
+        
+        item.setOnMouseClicked(e -> {
+            if (!notification.getOpenStatus()) {
+                notification.setOpened(true);
+                navigateTo(NOTIFICATIONS_PAGE); // Refresh to show read status
+            }
+        });
         
         HBox topRow = new HBox(10);
         topRow.setAlignment(Pos.CENTER_LEFT);

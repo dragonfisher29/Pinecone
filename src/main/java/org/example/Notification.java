@@ -30,6 +30,10 @@ public class Notification
         return true;
     }
 
+    public void setOpened(boolean isOpened) {
+        this.isOpened = isOpened;
+    }
+
     public boolean displayContents()
     {
         // Code to display contents of the notification to the user
