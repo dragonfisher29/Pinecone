@@ -85,7 +85,7 @@ public class MessagesToClinic{
             else {fileName = fileNames[0];}
 
             CSVWriter csvWriter = new CSVWriter(new FileWriter(fileName, true));
-            String[] newLine = {Integer.toString(patientId), testType , "'" + address + "'","waiting","waiting"};
+            String[] newLine = {Integer.toString(patientId), testType , "'" + address + "'","waiting ","waiting"};
             csvWriter.writeNext(newLine);
             csvWriter.close();
             String output = "test booked";

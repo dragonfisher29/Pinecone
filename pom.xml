@@ -61,6 +61,7 @@
   </dependencies>
 
   <build>
+    <testSourceDirectory>src/test/test</testSourceDirectory>
     <plugins>
       <plugin>
         <groupId>org.openjfx</groupId>
