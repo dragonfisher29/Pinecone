@@ -16,6 +16,7 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 
 ## Technology Stack
 
+### Frontend (JavaFX Desktop App)
 *   **Language**: Java 21
 *   **UI Framework**: JavaFX 21
 *   **Build Tool**: Maven
@@ -24,6 +25,15 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
     *   `javafx-controls`: GUI components.
     *   `opencsv`: For reading/writing CSV data (mock clinic integration).
     *   `batik`: For SVG handling.
+
+### Backend (REST API)
+*   **Language**: Java 21
+*   **Framework**: Spring Boot 3.2.2
+*   **Database**: PostgreSQL
+*   **Build Tool**: Maven
+*   **Testing**: JUnit 5, MockMvc
+
+📖 **[View Backend Documentation](backend/README.md)** - Complete API documentation, setup instructions, and testing guide.
 
 ## Prerequisites
 
@@ -53,31 +63,82 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 
 ### Running the Application
 
+#### Frontend (JavaFX UI)
+
 To compile and run the application using Maven:
 
 ```bash
 mvn clean javafx:run
 ```
 
+#### Backend (REST API)
+
+See the [Backend README](backend/README.md) for detailed setup instructions.
+
+Quick start:
+```bash
+# Start PostgreSQL
+docker start pinecone-postgres
+
+# Run the backend
+cd backend
+export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+mvn spring-boot:run
+```
+
+The API will be available at `http://localhost:8080`
+
 ### Running Tests
 
-To execute the unit tests:
+#### Frontend Tests
+To execute the frontend unit tests:
 
 ```bash
 mvn test
+```
+
+Run specific test:
+```bash
+mvn test -Dtest=MessagesToClinicTest
+```
+
+#### Backend Tests
+To execute the backend tests:
+
+```bash
+cd backend
+export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+mvn test
+```
+
+Run specific test:
+```bash
+mvn test -Dtest=UserControllerTest
 ```
 
 ## Project Structure
 
 The project follows the standard Maven directory layout:
 
+### Frontend (JavaFX)
 *   `src/main/java/org/example/`: Contains the source code.
     *   `PineconeUI.java`: The main application entry point and UI orchestration.
     *   `User.java`: Manages user data and state.
     *   `Notification.java`, `Appointment.java`, `TestResult.java`, `OrderTestKits.java`: Data models.
     *   `MessagesToClinic.java`: Handles mock communication with external clinic systems via CSV.
-*   `src/test/java/org/example/`: Contains JUnit test classes.
+*   `src/test/test/org/example/`: Contains JUnit test classes.
 *   `src/main/resources/`: Contains application resources (images, etc.).
+
+### Backend (Spring Boot REST API)
+*   `backend/`: Spring Boot backend application
+    *   `src/main/java/com/pinecone/`: Backend source code
+        *   `controller/`: REST API controllers
+        *   `service/`: Business logic layer
+        *   `repository/`: Data access layer
+        *   `entity/`: JPA entities
+    *   `src/test/java/com/pinecone/`: Backend test classes
+
+📖 **For detailed backend structure, see [Backend README](backend/README.md)**
 
 ## Authors
 
