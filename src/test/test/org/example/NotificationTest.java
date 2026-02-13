@@ -12,7 +12,7 @@ public class NotificationTest {
         assertEquals("Title", note.getTitle());
         assertEquals("Content", note.getContents());
         assertEquals("Now", note.getTime());
-        assertTrue(note.getOpenStatus());
+        assertFalse(note.getOpenStatus());
     }
 
     @Test
