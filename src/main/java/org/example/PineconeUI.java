@@ -1,21 +1,5 @@
 package org.example;
 
-import javafx.application.Application;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Node;
-import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
-import javafx.scene.text.Text;
-import javafx.stage.Stage;
-
-import javafx.scene.control.ScrollPane;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,9 +9,34 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.control.OverrunStyle;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
+import javafx.stage.Stage;
 
 // to run: type in command line
 // mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
@@ -440,10 +449,11 @@ public class PineconeUI extends Application {
         
         VBox list = new VBox();
         String[] items = {"Profile", "Appearance", "Notifications", "Account", "My Data", "Privacy"};
+        String[] icons = {"profile.png", "appearance.png", "bell.png", "profile.png", "data.png", "privacy.png"};
         String[] emojis = {"👤", "🎨", "🔔", "👤", "📊", "🔒"};
         
         for (int i = 0; i < items.length; i++) {
-            list.getChildren().add(createListItem(null, emojis[i], items[i]));
+            list.getChildren().add(createListItem(icons[i], emojis[i], items[i]));
             if (i < items.length - 1) list.getChildren().add(createDivider());
         }
         
@@ -463,19 +473,19 @@ public class PineconeUI extends Application {
 
         VBox list = new VBox();
 
-        HBox bookAppointmentItem = createListItem(null, "📅", "Book an appointment");
+        HBox bookAppointmentItem = createListItem("calendar.png", "📅", "Book an appointment");
         bookAppointmentItem.setOnMouseClicked(e -> navigateTo(BOOK_APPOINTMENT_PAGE));
         list.getChildren().add(bookAppointmentItem);
         list.getChildren().add(createDivider());
-        list.getChildren().add(createListItem(null, "📁", "My appointments"));
+        list.getChildren().add(createListItem("calendar.png", "📁", "My appointments"));
         list.getChildren().add(createDivider());
 
-        HBox homeTestKitItem = createListItem(null, "📅", "Order home test kit");
+        HBox homeTestKitItem = createListItem("calendar.png", "📅", "Order home test kit");
         homeTestKitItem.setOnMouseClicked(e -> navigateTo(HOME_TEST_KIT_PAGE));
         list.getChildren().add(homeTestKitItem);
         list.getChildren().add(createDivider());
 
-        HBox testResultsItem = createListItem(null, "📁", "My test results");
+        HBox testResultsItem = createListItem("search.png", "📁", "My test results");
         testResultsItem.setOnMouseClicked(e -> navigateTo(TEST_RESULTS_PAGE));
         list.getChildren().add(testResultsItem);
 
