@@ -1,0 +1,1083 @@
+package org.example;
+
+import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Month;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
+import javafx.stage.Stage;
+
+// to run: type in command line
+// mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
+
+public class PineconeUI extends Application {
+
+    private Stage primaryStage;
+    private BorderPane rootLayout;
+    private StackPane contentArea;
+    
+    private final User currentUser;
+    private final List<Article> articles = new ArrayList<>();
+    private final List<Notification> notifications = new ArrayList<>();
+    
+    // Page identifiers
+    private static final String WELCOME_PAGE = "welcome";
+    private static final String NOTIFICATIONS_PAGE = "notifications";
+    private static final String SETTINGS_PAGE = "settings";
+    private static final String BOOKINGS_AND_RESULTS_PAGE = "bookingsAndResults";
+    private static final String BOOK_APPOINTMENT_PAGE = "bookAppointment";
+    private static final String TEST_RESULTS_PAGE = "testResults";
+    private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
+    private static final String TEST_RESULT_DETAIL_PAGE = "testResultDetail";
+    private static final String HOME_TEST_KIT_PAGE = "homeTestKit";
+    private static final String HOME_KIT_HISTORY_PAGE = "homeKitHistory";
+    
+    private Article currentArticle;
+    private TestResult currentTestResult;
+    private AppTestResults.ClinicTest currentClinicTest;
+
+    // Constructor for JavaFX (no-args required)
+    public PineconeUI() {
+        // Create sample user data
+        this.currentUser = new User("John Doe", "JDoe", "jdoe@gmail.com", "12345678", 29, "Male", "Straight");
+        
+        // Add test results
+        currentUser.addTestResult(new TestResult(1, "HIV", "available", LocalDate.of(2025, 9, 10)));
+        currentUser.addTestResult(new TestResult(2, "Chlamydia", "available", LocalDate.of(2025, 9, 15)));
+        currentUser.addTestResult(new TestResult(3, "Gonorrhea", "available", LocalDate.of(2025, 9, 20)));
+        currentUser.addTestResult(new TestResult(4, "Syphilis", "available", LocalDate.of(2025, 10, 5)));
+        currentUser.addTestResult(new TestResult(5, "Hepatitis B", "available", LocalDate.of(2025, 10, 12)));
+        currentUser.addTestResult(new TestResult(6, "Hepatitis C", "available", LocalDate.of(2025, 11, 1)));
+
+        // Add sample appointments
+        currentUser.addAppointment(new Appointment(1, "General Checkup", "Checkup", "Main Clinic", LocalDateTime.now().plusDays(1).withHour(9).withMinute(0)));
+        currentUser.addAppointment(new Appointment(2, "Sexual Health Screening", "Screening", "City Hospital", LocalDateTime.now().plusWeeks(1).withHour(14).withMinute(30)));
+        
+        initializeNotificationsFromAppointments();
+
+        // Add sample notifications
+        notifications.add(new Notification("Test Result Ready", "Your test result for Chlamydia is available.", "2 hours ago"));
+        notifications.add(new Notification("Appointment Reminder", "You have an appointment tomorrow at 10:00 AM.", "Yesterday"));
+        notifications.add(new Notification("New Article", "Check out the new article on sexual health.", "2 days ago"));
+    }
+
+    // Constructor for direct usage if needed (though Application.launch creates its own instance)
+    public PineconeUI(User user) {
+        this.currentUser = user;
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+
+    @Override
+    public void start(Stage stage) {
+        this.primaryStage = stage;
+        stage.setTitle("Pinecone App");
+        
+        initializeUI();
+        
+        Scene scene = new Scene(rootLayout, 375, 667);
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    private void initializeUI() {
+        rootLayout = new BorderPane();
+        rootLayout.setStyle("-fx-background-color: white;");
+        
+        contentArea = new StackPane();
+        rootLayout.setCenter(contentArea);
+        
+        // Initial Page
+        navigateTo(WELCOME_PAGE);
+        
+        // Bottom Navigation
+        rootLayout.setBottom(createBottomNavigation());
+    }
+
+    private void navigateTo(String pageId) {
+        Node page = null;
+        switch (pageId) {
+            case WELCOME_PAGE:
+                page = createWelcomePage();
+                break;
+            case NOTIFICATIONS_PAGE:
+                page = createNotificationsPage();
+                break;
+            case SETTINGS_PAGE:
+                page = createSettingsPage();
+                break;
+            case BOOKINGS_AND_RESULTS_PAGE:
+                page = createBookingsAndResultsPage();
+                break;
+            case BOOK_APPOINTMENT_PAGE:
+                page = createBookAppointmentPage();
+                break;
+            case TEST_RESULTS_PAGE:
+                page = createTestResultsPage();
+                break;
+            case ARTICLE_DETAIL_PAGE:
+                page = createArticleDetailPage();
+                break;
+            case TEST_RESULT_DETAIL_PAGE:
+                page = createTestResultDetailPage();
+                break;
+            case HOME_TEST_KIT_PAGE:
+                page = createHomeTestKitPage();
+                break;
+            case HOME_KIT_HISTORY_PAGE:
+                page = createHomeKitHistoryPage();
+                break;
+        }
+
+        if (page != null) {
+            contentArea.getChildren().clear();
+            contentArea.getChildren().add(page);
+        }
+    }
+
+    // ==================== NOTIFICATIONS PAGE ====================
+    private Node createNotificationsPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        HBox header = createHeader("Notifications", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+        
+        VBox list = new VBox();
+        
+        // Notifications from list
+        for (int i = 0; i < notifications.size(); i++) {
+            list.getChildren().add(createNotificationView(notifications.get(i)));
+            if (i < notifications.size() - 1) {
+                list.getChildren().add(createDivider());
+            }
+        }
+        
+        ScrollPane scrollPane = new ScrollPane(list);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    private Node createNotificationView(Notification notification) {
+        VBox item = new VBox(5);
+        item.setPadding(new Insets(15));
+        item.setStyle("-fx-cursor: hand;");
+        
+        // Light blue background for unread (using !isOpened as unread)
+        if (!notification.getOpenStatus()) {
+             item.setStyle(item.getStyle() + "-fx-background-color: #F0F8FF;");
+        } else {
+             item.setStyle(item.getStyle() + "-fx-background-color: white;");
+        }
+        
+        item.setOnMouseClicked(e -> {
+            if (!notification.getOpenStatus()) {
+                notification.setOpened(true);
+                navigateTo(NOTIFICATIONS_PAGE); // Refresh to show read status
+            }
+        });
+        
+        HBox topRow = new HBox(10);
+        topRow.setAlignment(Pos.CENTER_LEFT);
+            
+        if (!notification.getOpenStatus()) {
+            Label dot = new Label("●");
+            dot.setTextFill(Color.RED);
+            dot.setFont(Font.font(12));
+            topRow.getChildren().add(dot);
+        }
+        
+        Label titleLabel = new Label(notification.getTitle());
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        
+        Label timeLabel = new Label(notification.getTime());
+        timeLabel.setFont(Font.font("Arial", 12));
+        timeLabel.setTextFill(Color.GRAY);
+        
+        topRow.getChildren().addAll(titleLabel, spacer, timeLabel);
+        
+        Label msgLabel = new Label(notification.getContents());
+        msgLabel.setFont(Font.font("Arial", 14));
+        msgLabel.setWrapText(true);
+        
+        item.getChildren().addAll(topRow, msgLabel);
+        return item;
+    }
+
+    // ==================== WELCOME PAGE ====================
+    private Node createWelcomePage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+
+        // Header
+        HBox header = new HBox();
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.setPadding(new Insets(20));
+        header.setSpacing(10);
+        
+        Label welcomeLabel = new Label("Welcome");
+        welcomeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 32));
+        
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        
+        Button notifBtn = createIconButton("bell.png", "🔔", 24);
+        notifBtn.setTooltip(new Tooltip("Notifications"));
+        notifBtn.setOnAction(e -> navigateTo(NOTIFICATIONS_PAGE));
+        
+        Button settingsBtn = createIconButton("settings.png", "⚙", 24);
+        settingsBtn.setTooltip(new Tooltip("Settings"));
+        settingsBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+        
+        header.getChildren().addAll(welcomeLabel, spacer, notifBtn, settingsBtn);
+        page.setTop(header);
+
+        // Content
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(10, 20, 20, 20));
+        
+        // Advice Section
+        content.getChildren().add(createAdvicePanel());
+        
+        // Personalised Articles
+        Label articlesTitle = new Label("Personalised Articles");
+        articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        content.getChildren().add(articlesTitle);
+
+        //Articles with content from ArticleLibrary
+        for (Article article : ArticleLibrary.getAllArticles()) {
+            content.getChildren().add(createArticleItem(article));
+        }
+
+        
+        // Search Button
+        Button searchBtn = createStyledButton("menu.png", "☰", "Search information", Color.rgb(230, 230, 235));
+        content.getChildren().add(searchBtn);
+        
+        // Bookings Button
+        Button bookingsBtn = createStyledButton("calendar.png", "📅", "Bookings and Results", Color.WHITE);
+        bookingsBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        content.getChildren().add(bookingsBtn);
+
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    private Node createAdvicePanel() {
+        HBox panel = new HBox(15);
+        panel.setAlignment(Pos.CENTER_LEFT);
+        panel.setPadding(new Insets(10, 0, 10, 0));
+        
+        StackPane imagePlaceholder = new StackPane();
+        imagePlaceholder.setPrefSize(100, 100);
+        imagePlaceholder.setMinSize(100, 100);
+        imagePlaceholder.setStyle("-fx-border-color: black; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-color: white;");
+        Label imgLabel = new Label("🖼");
+        imgLabel.setFont(Font.font(40));
+        imagePlaceholder.getChildren().add(imgLabel);
+        
+        VBox textPanel = new VBox(5);
+        Label title = new Label("Advice");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        
+        Text desc = new Text("Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.");
+        desc.setWrappingWidth(200);
+        desc.setFont(Font.font("Arial", 12));
+        
+        textPanel.getChildren().addAll(title, desc);
+        panel.getChildren().addAll(imagePlaceholder, textPanel);
+        
+        return panel;
+    }
+
+    private Node createArticleItem(Article article) {
+        VBox panel = new VBox(5);
+        panel.setPadding(new Insets(10));
+        panel.setStyle("-fx-background-color: white; -fx-cursor: hand;");
+        panel.setOnMouseClicked(e -> {
+            currentArticle = article;
+            navigateTo(ARTICLE_DETAIL_PAGE);
+        });
+
+        HBox header = new HBox(10);
+        header.setAlignment(Pos.CENTER_LEFT);
+        
+        Label title = new Label(article.getTitle());
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        
+        Label badge = new Label(article.getReadType());
+        badge.setFont(Font.font("Arial", 10));
+        badge.setPadding(new Insets(2, 6, 2, 6));
+        badge.setStyle("-fx-border-color: grey; -fx-border-radius: 10; -fx-text-fill: grey;");
+        
+        header.getChildren().addAll(title, badge);
+        
+        Text desc = new Text(article.getShortDescription());
+        desc.setWrappingWidth(300);
+        desc.setFont(Font.font("Arial", 12));
+        
+        panel.getChildren().addAll(header, desc);
+        return panel;
+    }
+
+    // ==================== ARTICLE DETAIL PAGE ====================
+    private Node createArticleDetailPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        page.setTop(createHeader("Article", true));
+        
+        if (currentArticle == null) return page;
+
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(20));
+        content.setMaxWidth(Double.MAX_VALUE);
+
+        //Title
+        HBox titleRow = new HBox(10);
+        titleRow.setAlignment(Pos.TOP_LEFT);
+        titleRow.setMaxWidth(Double.MAX_VALUE);
+
+        Label title = new Label(currentArticle.getTitle());
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 30));
+        title.setWrapText(true);
+        title.setMaxWidth(Double.MAX_VALUE);
+
+        HBox.setHgrow(title, Priority.ALWAYS);
+
+        Label badge = new Label(currentArticle.getReadType());
+        badge.setMinWidth(Region.USE_PREF_SIZE);
+        badge.setMaxWidth(Region.USE_PREF_SIZE);
+        badge.setStyle(
+                "-fx-border-color: #BDBDBD;" +
+                        "-fx-border-radius: 999;" +
+                        "-fx-background-radius: 999;" +
+                        "-fx-padding: 4 12;" +
+                        "-fx-text-fill: #555555;"
+        );
+        titleRow.getChildren().addAll(title, badge);
+
+        //bibliography and date
+        Label author = new Label("By " + currentArticle.getAuthor());
+        author.setFont(Font.font("Arial", javafx.scene.text.FontPosture.ITALIC, 14));
+        author.setTextFill(Color.GRAY);
+        
+        Label date = new Label(currentArticle.getDate());
+        date.setTextFill(Color.GRAY);
+
+        //divider
+        Separator sep = new Separator();
+
+        //Article body
+        Label body = new Label(currentArticle.getFullContent());
+        body.setWrapText(true);
+        body.setFont(Font.font("Arial", 15));
+        body.setTextFill(Color.web("#222222"));
+        body.setMaxWidth(Double.MAX_VALUE);
+
+        body.setTextOverrun(OverrunStyle.CLIP);
+        body.setMinHeight(Region.USE_PREF_SIZE);
+        body.setMaxHeight(Double.MAX_VALUE);
+
+        content.getChildren().addAll(titleRow, author, date, sep, body);
+
+        //scroll pane
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+
+        body.prefWidthProperty().bind(
+                scrollPane.widthProperty().subtract(45)
+        );
+        page.setCenter(scrollPane);
+        return page;
+    }
+
+    // ==================== SETTINGS PAGE ====================
+    private Node createSettingsPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        page.setTop(createHeader("Settings", true));
+        
+        VBox list = new VBox();
+        String[] items = {"Profile", "Appearance", "Notifications", "Account", "My Data", "Privacy"};
+        String[] icons = {"profile.png", "appearance.png", "bell.png", "profile.png", "data.png", "privacy.png"};
+        String[] emojis = {"👤", "🎨", "🔔", "👤", "📊", "🔒"};
+        
+        for (int i = 0; i < items.length; i++) {
+            list.getChildren().add(createListItem(icons[i], emojis[i], items[i]));
+            if (i < items.length - 1) list.getChildren().add(createDivider());
+        }
+        
+        ScrollPane scrollPane = new ScrollPane(list);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    // ==================== BOOKINGS AND RESULTS PAGE ====================
+    private Node createBookingsAndResultsPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        page.setTop(createHeader("Bookings and Results", true));
+
+        VBox list = new VBox();
+
+        HBox bookAppointmentItem = createListItem("calendar.png", "📅", "Book an appointment");
+        bookAppointmentItem.setOnMouseClicked(e -> navigateTo(BOOK_APPOINTMENT_PAGE));
+        list.getChildren().add(bookAppointmentItem);
+        list.getChildren().add(createDivider());
+        list.getChildren().add(createListItem("calendar.png", "📁", "My appointments"));
+        list.getChildren().add(createDivider());
+
+        HBox homeTestKitItem = createListItem("calendar.png", "📅", "Order home test kit");
+        homeTestKitItem.setOnMouseClicked(e -> navigateTo(HOME_TEST_KIT_PAGE));
+        list.getChildren().add(homeTestKitItem);
+        list.getChildren().add(createDivider());
+
+        HBox testResultsItem = createListItem("search.png", "📁", "My test results");
+        testResultsItem.setOnMouseClicked(e -> navigateTo(TEST_RESULTS_PAGE));
+        list.getChildren().add(testResultsItem);
+
+        ScrollPane scrollPane = new ScrollPane(list);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+
+        return page;
+    }
+
+
+    // ==================== BOOK AN APPOINTMENT PAGE ====================
+    private Node createBookAppointmentPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+
+        // Header with back button
+        HBox header = createHeader("Book Appointment", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+
+        // Get the booking form from AppointmentBookingUI
+        ScrollPane scrollPane = new ScrollPane(AppointmentBookingUI.createBookingForm());
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+
+        return page;
+    }
+    // ==================== MY APPOINTMENTS PAGE ====================
+
+    // ==================== HOME TEST KIT PAGE ====================
+    private Node createHomeTestKitPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        // Header with back button
+        HBox header = createHeader("Order Home Kit", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        header.getChildren().add(0, backBtn);
+        
+        Button historyBtn = createIconButton(null, "🕒", 24);
+        historyBtn.setTooltip(new Tooltip("Order History"));
+        historyBtn.setOnAction(e -> navigateTo(HOME_KIT_HISTORY_PAGE));
+        header.getChildren().add(historyBtn);
+        
+        page.setTop(header);
+        
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+        
+        // Kit Selection
+        Label kitLabel = new Label("Select Test Kit:");
+        kitLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        
+        ComboBox<String> kitCombo = new ComboBox<>();
+        kitCombo.getItems().addAll(OrderTestKits.getAvailableKits());
+        kitCombo.setPromptText("Choose a kit...");
+        kitCombo.setMaxWidth(Double.MAX_VALUE);
+        kitCombo.setStyle("-fx-font-size: 14px; -fx-padding: 5;");
+        
+        // Shipping Address
+        Label addressLabel = new Label("Shipping Address:");
+        addressLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        
+        TextArea addressArea = new TextArea();
+        addressArea.setPromptText("Enter your full address...");
+        addressArea.setPrefRowCount(4);
+        addressArea.setWrapText(true);
+        addressArea.setStyle("-fx-font-size: 14px;");
+        
+        // Information Box
+        VBox infoBox = new VBox(10);
+        infoBox.setStyle("-fx-background-color: #F0F8FF; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: #ADD8E6; -fx-border-radius: 5;");
+        Label infoTitle = new Label("How it works");
+        infoTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        Label infoText = new Label("1. Order your discreetly packaged kit.\n2. Collect your samples at home.\n3. Return using the free postage label.\n4. Get results in this app within 3-5 days.");
+        infoText.setWrapText(true);
+        infoBox.getChildren().addAll(infoTitle, infoText);
+        
+        // Order Button
+        Button orderBtn = new Button("Order Now");
+        orderBtn.setMaxWidth(Double.MAX_VALUE);
+        orderBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 12; -fx-cursor: hand; -fx-background-radius: 5;");
+        
+        orderBtn.setOnAction(e -> {
+            String selectedKit = kitCombo.getValue();
+            String address = addressArea.getText();
+            
+            if (!OrderTestKits.validateOrder(selectedKit, address)) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Missing Information");
+                alert.setContentText("Please select a kit and enter your shipping address.");
+                alert.showAndWait();
+            } else {
+                // Create Booking
+                OrderTestKits booking = OrderTestKits.createOrder(currentUser, selectedKit, address);
+                currentUser.addBookingTestKit(booking);
+                
+                // Add Notification
+                notifications.add(0, new Notification("Order Confirmed", "Your order for " + selectedKit + " has been placed.", "Just now"));
+                
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Success");
+                alert.setHeaderText("Order Placed");
+                alert.setContentText("Your test kit has been ordered successfully!");
+                alert.showAndWait();
+                
+                navigateTo(BOOKINGS_AND_RESULTS_PAGE);
+            }
+        });
+        
+        content.getChildren().addAll(kitLabel, kitCombo, addressLabel, addressArea, infoBox, orderBtn);
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    // ==================== HOME KIT HISTORY PAGE ====================
+    private Node createHomeKitHistoryPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        // Header with back button
+        HBox header = createHeader("Order History", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(HOME_TEST_KIT_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+        
+        VBox content = new VBox(0);
+        content.setPadding(new Insets(0));
+        
+        List<OrderTestKits> bookings = new ArrayList<>(currentUser.getBookingTestKits());
+        // Sort by date descending
+        bookings.sort((b1, b2) -> b2.getLocalDateTime().compareTo(b1.getLocalDateTime()));
+        
+        if (bookings.isEmpty()) {
+            Label emptyLabel = new Label("No past orders.");
+            emptyLabel.setPadding(new Insets(20));
+            emptyLabel.setFont(Font.font("Arial", 16));
+            emptyLabel.setTextFill(Color.GRAY);
+            content.getChildren().add(emptyLabel);
+        } else {
+            for (OrderTestKits booking : bookings) {
+                VBox item = new VBox(5);
+                item.setPadding(new Insets(15, 20, 15, 20));
+                
+                HBox topRow = new HBox(10);
+                topRow.setAlignment(Pos.CENTER_LEFT);
+                
+                Label nameLabel = new Label(booking.getKitName());
+                nameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                
+                Region spacer = new Region();
+                HBox.setHgrow(spacer, Priority.ALWAYS);
+                
+                Label dateLabel = new Label(booking.getDateString());
+                dateLabel.setFont(Font.font("Arial", 12));
+                dateLabel.setTextFill(Color.GRAY);
+                
+                topRow.getChildren().addAll(nameLabel, spacer, dateLabel);
+                
+                Label statusLabel = new Label("Status: " + booking.getStatus());
+                statusLabel.setFont(Font.font("Arial", 14));
+                statusLabel.setTextFill(Color.DARKBLUE);
+                
+                item.getChildren().addAll(topRow, statusLabel);
+                
+                content.getChildren().add(item);
+                content.getChildren().add(createDivider());
+            }
+        }
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    // ==================== TEST RESULTS PAGE ====================
+    private Node createTestResultsPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        HBox header = createHeader("Test Results", true);
+        Button editBtn = createIconButton("edit.png", "✎", 20);
+        Button delBtn = createIconButton("delete.png", "🗑", 20);
+        HBox icons = new HBox(10, editBtn, delBtn);
+        header.getChildren().add(icons);
+        page.setTop(header);
+        
+        VBox content = new VBox(5);
+        content.setPadding(new Insets(20));
+        
+        // Alert Text
+        Label alertLabel = new Label("Click on a test below to reveal your results.");
+        alertLabel.setTextFill(Color.RED);
+        alertLabel.setWrapText(true);
+        alertLabel.setMaxWidth(335); // Approx width for mobile view
+        alertLabel.setPadding(new Insets(0, 0, 10, 0));
+        content.getChildren().add(alertLabel);
+        
+        List<TestResult> results = currentUser.getTestResults();
+        results.sort(Comparator.comparing(TestResult::getLocalDate));
+        
+        Month currentMonth = null;
+        for (TestResult result : results) {
+            Month month = result.getLocalDate().getMonth();
+            if (currentMonth != month) {
+                currentMonth = month;
+                Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
+                monthLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                monthLabel.setPadding(new Insets(15, 0, 5, 0));
+                content.getChildren().add(monthLabel);
+            }
+            
+            HBox item = new HBox(15);
+            item.setAlignment(Pos.CENTER_LEFT);
+            item.setPadding(new Insets(10, 5, 10, 5));
+            item.setStyle("-fx-cursor: hand; -fx-background-color: transparent;");
+            item.setOnMouseClicked(e -> {
+                currentTestResult = result;
+                navigateTo(TEST_RESULT_DETAIL_PAGE);
+            });
+            
+            Label bullet = new Label("•");
+            bullet.setTextFill(Color.GRAY);
+            bullet.setFont(Font.font(20));
+            
+            VBox info = new VBox(4);
+            Label typeLabel = new Label(result.getTestType());
+            typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+            
+            Label dateLabel = new Label(result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            dateLabel.setTextFill(Color.GRAY);
+            dateLabel.setFont(Font.font("Arial", 12));
+            
+            info.getChildren().addAll(typeLabel, dateLabel);
+            
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            
+            Label arrow = new Label("›");
+            arrow.setTextFill(Color.GRAY);
+            arrow.setFont(Font.font(24));
+            
+            item.getChildren().addAll(bullet, info, spacer, arrow);
+            content.getChildren().add(item);
+        }
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+
+    // ==================== TEST RESULT DETAIL PAGE ====================
+    private Node createTestResultDetailPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        //Header with back button
+        HBox header = createHeader("Details", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(TEST_RESULTS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+
+        //if mockClinic test chosen
+        if (currentClinicTest != null) {
+            page.setCenter(new AppTestResults(currentClinicTest).getView());
+            return page;
+        }
+
+        //else use local results
+        if (currentTestResult == null) return page;
+        
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+        
+        // Test Type
+        Label typeLabel = new Label(currentTestResult.getTestType());
+        typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        
+        // Date
+        Label dateLabel = new Label("Date: " + currentTestResult.getLocalDate().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
+        dateLabel.setFont(Font.font("Arial", 16));
+        dateLabel.setTextFill(Color.GRAY);
+        
+        // Result Status
+        VBox resultBox = new VBox(10);
+        resultBox.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 20; -fx-background-radius: 10;");
+        
+        Label statusTitle = new Label("Result");
+        statusTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        statusTitle.setTextFill(Color.GRAY);
+        
+        Label statusValue = new Label(currentTestResult.getResult());
+        statusValue.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        
+        // Simple color coding logic
+        String res = currentTestResult.getResult().toLowerCase();
+        if (res.contains("negative") || res.contains("normal")) {
+            statusValue.setTextFill(Color.GREEN);
+        } else if (res.contains("positive")) {
+            statusValue.setTextFill(Color.RED);
+        } else {
+             statusValue.setTextFill(Color.DARKBLUE);
+        }
+        
+        resultBox.getChildren().addAll(statusTitle, statusValue);
+
+        // text for meaning
+        String meaningMsg;
+        String nextMsg;
+
+        if (res.contains("waiting") || res.contains("pending")) {
+            meaningMsg = "Your result is still being processed by the clinic.";
+            nextMsg = "Check back later. If it takes too long, contact the clinic.";
+        } else if (res.contains("positive")){
+            meaningMsg = "This result may require follow up and further guidance.";
+            nextMsg = "Contact the clinic to discuss next steps and treatment options.";
+        } else if (res.contains("negative") || res.contains("normal")) {
+            meaningMsg = "Your result is within the expected or healthy range.";
+            nextMsg = "No action needed unless you have symptoms or concerns.";
+        } else if (res.contains("available")) {
+            meaningMsg = "Your result is available in the app.";
+            nextMsg = "Review it here or contact the clinic if you need clarification.";
+        } else {
+            meaningMsg = "Your result status is recorded in the system.";
+            nextMsg = "Contact the clinic if you need more information.";
+        }
+
+
+        // Explanation box
+        VBox meaningBox = new VBox(8);
+        meaningBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label meaningTitle = new Label("What this means");
+        meaningTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        meaningTitle.setTextFill(Color.GRAY);
+
+        Label meaningText = new Label(meaningMsg);
+        meaningText.setWrapText(true);
+
+        meaningBox.getChildren().addAll(meaningTitle, meaningText);
+
+        //guidance box
+        VBox nextStepsBox = new VBox(8);
+        nextStepsBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label nextTitle = new Label("What to do next");
+        nextTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        nextTitle.setTextFill(Color.GRAY);
+
+        Label nextText = new Label(nextMsg);
+        nextText.setWrapText(true);
+
+        nextStepsBox.getChildren().addAll(nextTitle, nextText);
+
+        //contact info box
+        VBox contactBox = new VBox(8);
+        contactBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label contactTitle = new Label("Contact");
+        contactTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        contactTitle.setTextFill(Color.GRAY);
+
+        Label contactText = new Label("Mock Clinic\n+44 01234 56789");
+        contactText.setWrapText(true);
+
+        contactBox.getChildren().addAll(contactTitle, contactText);
+
+        content.getChildren().addAll(
+                typeLabel,
+                dateLabel,
+                resultBox,
+                meaningBox,
+                nextStepsBox,
+                contactBox
+        );
+
+        //page scroll
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        return page;
+    }
+
+    // ==================== HELPERS ====================
+    
+    private HBox createHeader(String title, boolean showBack) {
+        HBox header = new HBox();
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.setPadding(new Insets(20));
+        header.setSpacing(10);
+        
+        if (showBack) {
+            Button backBtn = createIconButton(null, "←", 24);
+            backBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
+            header.getChildren().add(backBtn);
+        }
+        
+        Label titleLabel = new Label(title);
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        
+        header.getChildren().addAll(titleLabel, spacer);
+        return header;
+    }
+    
+    private Button createIconButton(String iconName, String fallbackEmoji, int size) {
+        Button btn = new Button();
+        btn.setStyle("-fx-background-color: transparent; -fx-cursor: hand;");
+        
+        Node graphic = null;
+        if (iconName != null) {
+            try (InputStream is = getClass().getResourceAsStream("/icons/" + iconName)) {
+                if (is != null) {
+                    ImageView iv = new ImageView(new Image(is));
+                    iv.setFitWidth(size);
+                    iv.setFitHeight(size);
+                    graphic = iv;
+                }
+            } catch (Exception e) {
+                // Ignore
+            }
+        }
+        
+        if (graphic == null) {
+            Label label = new Label(fallbackEmoji);
+            label.setFont(Font.font(size));
+            graphic = label;
+        }
+        
+        btn.setGraphic(graphic);
+        return btn;
+    }
+    
+    private Button createStyledButton(String iconName, String fallbackEmoji, String text, Color bgColor) {
+        Button btn = new Button(text);
+        btn.setMaxWidth(Double.MAX_VALUE);
+        btn.setAlignment(Pos.CENTER_LEFT);
+        btn.setPadding(new Insets(12, 15, 12, 15));
+        
+        String hexColor = toHexString(bgColor);
+        btn.setStyle("-fx-background-color: " + hexColor + "; -fx-border-color: #C8C8C8; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 16px;");
+        
+        Node graphic = null;
+        if (iconName != null) {
+             try (InputStream is = getClass().getResourceAsStream("/icons/" + iconName)) {
+                if (is != null) {
+                    ImageView iv = new ImageView(new Image(is));
+                    iv.setFitWidth(20);
+                    iv.setFitHeight(20);
+                    graphic = iv;
+                }
+            } catch (Exception e) { }
+        }
+        if (graphic == null) {
+            Label l = new Label(fallbackEmoji);
+            l.setFont(Font.font(16));
+            graphic = l;
+        }
+        btn.setGraphic(graphic);
+        btn.setGraphicTextGap(10);
+        
+        return btn;
+    }
+    
+    private HBox createListItem(String iconName, String fallbackEmoji, String text) {
+        HBox item = new HBox(15);
+        item.setAlignment(Pos.CENTER_LEFT);
+        item.setPadding(new Insets(15, 20, 15, 20));
+        item.setStyle("-fx-cursor: hand; -fx-background-color: white;");
+        
+        Node graphic = null;
+        if (iconName != null) {
+             try (InputStream is = getClass().getResourceAsStream("/icons/" + iconName)) {
+                if (is != null) {
+                    ImageView iv = new ImageView(new Image(is));
+                    iv.setFitWidth(20);
+                    iv.setFitHeight(20);
+                    graphic = iv;
+                }
+            } catch (Exception e) { }
+        }
+        if (graphic == null) {
+            Label l = new Label(fallbackEmoji);
+            l.setFont(Font.font(20));
+            graphic = l;
+        }
+        
+        Label textLabel = new Label(text);
+        textLabel.setFont(Font.font(16));
+        
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        
+        Label arrow = new Label("›");
+        arrow.setFont(Font.font(24));
+        arrow.setTextFill(Color.GRAY);
+        
+        item.getChildren().addAll(graphic, textLabel, spacer, arrow);
+        return item;
+    }
+    
+    private Region createDivider() {
+        Region div = new Region();
+        div.setStyle("-fx-background-color: #E6E6E6;");
+        div.setPrefHeight(1);
+        return div;
+    }
+    
+    private Node createBottomNavigation() {
+        HBox nav = new HBox();
+        nav.setAlignment(Pos.CENTER);
+        nav.setPadding(new Insets(10));
+        nav.setStyle("-fx-background-color: #FAFAFA; -fx-border-color: #DCDCDC; -fx-border-width: 1 0 0 0;");
+        
+        Button homeBtn = createNavButton("home.png", "🏠", "Home");
+        homeBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
+        
+        Button searchBtn = createNavButton("search.png", "🔍", "Search");
+        
+        Button profileBtn = createNavButton("profile.png", "👤", "Profile");
+        profileBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+        
+        Region s1 = new Region(); HBox.setHgrow(s1, Priority.ALWAYS);
+        Region s2 = new Region(); HBox.setHgrow(s2, Priority.ALWAYS);
+        
+        nav.getChildren().addAll(homeBtn, s1, searchBtn, s2, profileBtn);
+        return nav;
+    }
+    
+    private Button createNavButton(String iconName, String fallbackEmoji, String text) {
+        Button btn = new Button();
+        btn.setContentDisplay(ContentDisplay.TOP);
+        btn.setStyle("-fx-background-color: transparent; -fx-cursor: hand;");
+        
+        Node graphic = null;
+        if (iconName != null) {
+             try (InputStream is = getClass().getResourceAsStream("/icons/" + iconName)) {
+                if (is != null) {
+                    ImageView iv = new ImageView(new Image(is));
+                    iv.setFitWidth(24);
+                    iv.setFitHeight(24);
+                    graphic = iv;
+                }
+            } catch (Exception e) { }
+        }
+        if (graphic == null) {
+            Label l = new Label(fallbackEmoji);
+            l.setFont(Font.font(24));
+            graphic = l;
+        }
+        
+        btn.setGraphic(graphic);
+        btn.setText(text);
+        btn.setFont(Font.font(10));
+        return btn;
+    }
+    
+    private String toHexString(Color color) {
+        return String.format("#%02X%02X%02X",
+            (int) (color.getRed() * 255),
+            (int) (color.getGreen() * 255),
+            (int) (color.getBlue() * 255));
+    }
+
+    private void initializeNotificationsFromAppointments() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM HH:mm");
+        for (Appointment appt : currentUser.getAppointments()) {
+            String content = "You have an appointment: " + appt.getTitle() + " at " + appt.getLocation() + " on " + appt.getDateTime().format(formatter);
+            notifications.add(new Notification("Appointment Reminder", content, "Upcoming"));
+        }
+    }
+}

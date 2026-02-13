@@ -1,0 +1,76 @@
+package com.pinecone.controller;
+
+import com.pinecone.entity.Appointment;
+import com.pinecone.service.AppointmentService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/appointments")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
+public class AppointmentController {
+
+    private final AppointmentService appointmentService;
+
+    @GetMapping
+    public ResponseEntity<List<Appointment>> getAllAppointments() {
+        return ResponseEntity.ok(appointmentService.getAllAppointments());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Appointment> getAppointmentById(@PathVariable Long id) {
+        return appointmentService.getAppointmentById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Appointment>> getAppointmentsByUserId(@PathVariable Long userId) {
+        return ResponseEntity.ok(appointmentService.getAppointmentsByUserId(userId));
+    }
+
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<Appointment>> getAppointmentsByStatus(@PathVariable Appointment.AppointmentStatus status) {
+        return ResponseEntity.ok(appointmentService.getAppointmentsByStatus(status));
+    }
+
+    @PostMapping("/user/{userId}")
+    public ResponseEntity<Appointment> createAppointment(
+            @PathVariable Long userId,
+            @Valid @RequestBody Appointment appointment) {
+        try {
+            Appointment createdAppointment = appointmentService.createAppointment(userId, appointment);
+            return ResponseEntity.status(HttpStatus.CREATED).body(createdAppointment);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Appointment> updateAppointment(
+            @PathVariable Long id,
+            @Valid @RequestBody Appointment appointment) {
+        try {
+            Appointment updatedAppointment = appointmentService.updateAppointment(id, appointment);
+            return ResponseEntity.ok(updatedAppointment);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAppointment(@PathVariable Long id) {
+        try {
+            appointmentService.deleteAppointment(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+}
