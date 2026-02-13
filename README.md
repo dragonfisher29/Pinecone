@@ -68,7 +68,7 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 To compile and run the application using Maven:
 
 ```bash
-mvn clean javafx:run
+mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
 ```
 
 #### Backend (REST API)
