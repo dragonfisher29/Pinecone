@@ -37,63 +37,6 @@ public class ArticleService {
     }
     
     /**
-     * Get article by ID
-     */
-    @Transactional(readOnly = true)
-    public Optional<Article> getArticleById(Long id) {
-        log.debug("Fetching article with id: {}", id);
-        return articleRepository.findById(id);
-    }
-    
-    /**
-     * Get articles by read type
-     */
-    @Transactional(readOnly = true)
-    public List<Article> getArticlesByReadType(String readType) {
-        log.debug("Fetching articles with read type: {}", readType);
-        return articleRepository.findByReadType(readType);
-    }
-    
-    /**
-     * Get articles by author
-     */
-    @Transactional(readOnly = true)
-    public List<Article> getArticlesByAuthor(String author) {
-        log.debug("Fetching articles by author: {}", author);
-        return articleRepository.findByAuthor(author);
-    }
-    
-    /**
-     * Search articles by title
-     */
-    @Transactional(readOnly = true)
-    public List<Article> searchArticlesByTitle(String title) {
-        log.debug("Searching articles with title containing: {}", title);
-        return articleRepository.findByTitleContainingIgnoreCase(title);
-    }
-    
-    /**
-     * Get recent articles
-     */
-    @Transactional(readOnly = true)
-    public List<Article> getRecentArticles(Integer limit) {
-        log.debug("Fetching recent articles with limit: {}", limit);
-        if (limit != null && limit > 0) {
-            return articleRepository.findRecentArticlesWithLimit(limit);
-        }
-        return articleRepository.findRecentArticles();
-    }
-    
-    /**
-     * Get popular articles
-     */
-    @Transactional(readOnly = true)
-    public List<Article> getPopularArticles() {
-        log.debug("Fetching popular articles");
-        return articleRepository.findPopularArticles();
-    }
-    
-    /**
      * Create a new article
      */
     @Transactional
@@ -134,34 +77,6 @@ public class ArticleService {
                     Article updatedArticle = articleRepository.save(existingArticle);
                     log.info("Article updated successfully with id: {}", id);
                     return updatedArticle;
-                });
-    }
-    
-    /**
-     * Delete an article
-     */
-    @Transactional
-    public boolean deleteArticle(Long id) {
-        log.debug("Deleting article with id: {}", id);
-        return articleRepository.findById(id)
-                .map(article -> {
-                    articleRepository.delete(article);
-                    log.info("Article deleted successfully with id: {}", id);
-                    return true;
-                })
-                .orElse(false);
-    }
-    
-    /**
-     * Increment view count for an article
-     */
-    @Transactional
-    public void incrementViewCount(Long id) {
-        log.debug("Incrementing view count for article with id: {}", id);
-        articleRepository.findById(id)
-                .ifPresent(article -> {
-                    article.setViewCount(article.getViewCount() + 1);
-                    articleRepository.save(article);
                 });
     }
 }

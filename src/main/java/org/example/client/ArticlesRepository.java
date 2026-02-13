@@ -1,9 +1,9 @@
 package org.example.client;
 
-import org.example.Article;
-
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+
+import org.example.Article;
 
 /**
  * Repository for managing Article resources through the backend API.
@@ -52,46 +52,6 @@ public class ArticlesRepository extends BaseHttpClient {
     }
     
     /**
-     * Fetch a specific article by ID
-     * @param id The article ID
-     * @return The article with the specified ID
-     * @throws Exception if the request fails
-     */
-    public Article getArticleById(Long id) throws Exception {
-        return get(ARTICLES_ENDPOINT + "/" + id, Article.class);
-    }
-    
-    /**
-     * Fetch articles by read type (e.g., "short", "long")
-     * @param readType The type of read to filter by
-     * @return List of articles matching the read type
-     * @throws Exception if the request fails
-     */
-    public List<Article> getArticlesByReadType(String readType) throws Exception {
-        return getList(ARTICLES_ENDPOINT + "/readType/" + readType, Article.class);
-    }
-    
-    /**
-     * Fetch articles by author
-     * @param author The author name to filter by
-     * @return List of articles by the specified author
-     * @throws Exception if the request fails
-     */
-    public List<Article> getArticlesByAuthor(String author) throws Exception {
-        return getList(ARTICLES_ENDPOINT + "/author/" + author, Article.class);
-    }
-    
-    /**
-     * Search articles by title (contains search)
-     * @param titleQuery The search query for article titles
-     * @return List of articles matching the search query
-     * @throws Exception if the request fails
-     */
-    public List<Article> searchArticlesByTitle(String titleQuery) throws Exception {
-        return getList(ARTICLES_ENDPOINT + "/search?title=" + titleQuery, Article.class);
-    }
-    
-    /**
      * Create a new article
      * @param article The article to create
      * @return The created article with any server-assigned values
@@ -110,24 +70,5 @@ public class ArticlesRepository extends BaseHttpClient {
      */
     public Article updateArticle(Long id, Article article) throws Exception {
         return put(ARTICLES_ENDPOINT + "/" + id, article, Article.class);
-    }
-    
-    /**
-     * Delete an article by ID
-     * @param id The ID of the article to delete
-     * @throws Exception if the request fails
-     */
-    public void deleteArticle(Long id) throws Exception {
-        delete(ARTICLES_ENDPOINT + "/" + id);
-    }
-    
-    /**
-     * Fetch recent articles (limit can be specified)
-     * @param limit The maximum number of articles to return
-     * @return List of recent articles
-     * @throws Exception if the request fails
-     */
-    public List<Article> getRecentArticles(int limit) throws Exception {
-        return getList(ARTICLES_ENDPOINT + "/recent?limit=" + limit, Article.class);
     }
 }
