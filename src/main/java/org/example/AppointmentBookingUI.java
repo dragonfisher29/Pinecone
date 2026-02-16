@@ -19,10 +19,11 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import javafx.util.StringConverter;
+import java.util.function.Consumer;
 
 public class AppointmentBookingUI extends Application {
 
-    public static Node createBookingForm() {
+    public static Node createBookingForm(Consumer<Appointment> onAppointmentBooked) {
         // 1. Main Layout Container
         VBox mainLayout = new VBox(20);
         mainLayout.setPadding(new Insets(20));
@@ -150,16 +151,6 @@ public class AppointmentBookingUI extends Application {
                 DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
                 String formattedTime = time.format(timeFormatter);
 
-                // Create the object
-                Appointment newAppt = new Appointment(
-                        1,
-                        titleInput.getText(),
-                        "",
-                        locationInput.getText(),
-                        dateTime
-                );
-
-                // Call setBooking to add to CSV
                 String result = MessagesToClinic.setBooking(
                         1,
                         firstNameInput.getText(),
@@ -168,8 +159,17 @@ public class AppointmentBookingUI extends Application {
                         formattedTime
                 );
 
-                // Display result feedback
                 if(result.equals("appointment booked")) {
+                    if (onAppointmentBooked != null) {
+                        Appointment newAppt = new Appointment(
+                                1,
+                                titleInput.getText(),
+                                "",
+                                locationInput.getText(),
+                                dateTime
+                        );
+                        onAppointmentBooked.accept(newAppt);
+                    }
                     statusLabel.setText("Success! Appointment booked for " + firstNameInput.getText());
                     statusLabel.setStyle("-fx-text-fill: #2e7d32;"); // Green
                     // Clear form
@@ -194,6 +194,10 @@ public class AppointmentBookingUI extends Application {
         mainLayout.getChildren().addAll(headerLabel, formGrid, bookBtn, statusLabel);
 
         return mainLayout;
+    }
+
+    public static Node createBookingForm() {
+        return createBookingForm(appt -> {});
     }
 
     @Override

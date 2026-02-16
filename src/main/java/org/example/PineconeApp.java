@@ -1,5 +1,8 @@
 package org.example;
 
+// to run: type in command line
+// mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeApp"
+
 import org.example.auth.TokenManager;
 
 import javafx.application.Application;

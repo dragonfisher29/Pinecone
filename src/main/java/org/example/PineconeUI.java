@@ -61,6 +61,7 @@ public class PineconeUI extends Application {
     private static final String PROFILE_PAGE = "profile";
     private static final String BOOKINGS_AND_RESULTS_PAGE = "bookingsAndResults";
     private static final String BOOK_APPOINTMENT_PAGE = "bookAppointment";
+    private static final String MY_APPOINTMENTS_PAGE = "myAppointments";
     private static final String TEST_RESULTS_PAGE = "testResults";
     private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
     private static final String TEST_RESULT_DETAIL_PAGE = "testResultDetail";
@@ -257,6 +258,9 @@ public class PineconeUI extends Application {
                 break;
             case BOOK_APPOINTMENT_PAGE:
                 page = createBookAppointmentPage();
+                break;
+            case MY_APPOINTMENTS_PAGE:
+                page = createMyAppointmentsPage();
                 break;
             case TEST_RESULTS_PAGE:
                 page = createTestResultsPage();
@@ -768,7 +772,9 @@ public class PineconeUI extends Application {
         bookAppointmentItem.setOnMouseClicked(e -> navigateTo(BOOK_APPOINTMENT_PAGE));
         list.getChildren().add(bookAppointmentItem);
         list.getChildren().add(createDivider());
-        list.getChildren().add(createListItem("calendar.png", "📁", "My appointments"));
+        HBox myAppointmentsItem = createListItem("calendar.png", "📁", "My appointments");
+        myAppointmentsItem.setOnMouseClicked(e -> navigateTo(MY_APPOINTMENTS_PAGE));
+        list.getChildren().add(myAppointmentsItem);
         list.getChildren().add(createDivider());
 
         HBox homeTestKitItem = createListItem("calendar.png", "📅", "Order home test kit");
@@ -801,8 +807,9 @@ public class PineconeUI extends Application {
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
-        // Get the booking form from AppointmentBookingUI
-        ScrollPane scrollPane = new ScrollPane(AppointmentBookingUI.createBookingForm());
+        ScrollPane scrollPane = new ScrollPane(
+                AppointmentBookingUI.createBookingForm(appt -> currentUser.addAppointment(appt))
+        );
         scrollPane.setFitToWidth(true);
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
         page.setCenter(scrollPane);
@@ -810,6 +817,139 @@ public class PineconeUI extends Application {
         return page;
     }
     // ==================== MY APPOINTMENTS PAGE ====================
+    private Node createMyAppointmentsPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+
+        HBox header = createHeader("My Appointments", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+
+        VBox content = new VBox(0);
+        content.setPadding(new Insets(0));
+
+        List<Appointment> appointments = new ArrayList<>(currentUser.getAppointments());
+        appointments.sort(Comparator.comparing(Appointment::getDateTime));
+
+        if (appointments.isEmpty()) {
+            Label emptyLabel = new Label("You have no appointments yet.");
+            emptyLabel.setPadding(new Insets(20));
+            emptyLabel.setFont(Font.font("Arial", 16));
+            emptyLabel.setTextFill(Color.GRAY);
+            content.getChildren().add(emptyLabel);
+        } else {
+            LocalDateTime now = LocalDateTime.now();
+            List<Appointment> upcoming = new ArrayList<>();
+            List<Appointment> past = new ArrayList<>();
+
+            for (Appointment appt : appointments) {
+                if (appt.getDateTime().isBefore(now)) {
+                    past.add(appt);
+                } else {
+                    upcoming.add(appt);
+                }
+            }
+
+            DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy • HH:mm");
+
+            Label upcomingLabel = new Label("Upcoming appointments");
+            upcomingLabel.setPadding(new Insets(20, 20, 10, 20));
+            upcomingLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+            content.getChildren().add(upcomingLabel);
+
+            if (upcoming.isEmpty()) {
+                Label noneUpcoming = new Label("No upcoming appointments.");
+                noneUpcoming.setPadding(new Insets(0, 20, 20, 20));
+                noneUpcoming.setFont(Font.font("Arial", 14));
+                noneUpcoming.setTextFill(Color.GRAY);
+                content.getChildren().add(noneUpcoming);
+            } else {
+                for (Appointment appt : upcoming) {
+                    VBox item = new VBox(5);
+                    item.setPadding(new Insets(15, 20, 15, 20));
+
+                    HBox topRow = new HBox(10);
+                    topRow.setAlignment(Pos.CENTER_LEFT);
+
+                    String title = appt.getTitle() != null && !appt.getTitle().isEmpty() ? appt.getTitle() : "Appointment";
+                    Label titleLabel = new Label(title);
+                    titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+
+                    Region spacer = new Region();
+                    HBox.setHgrow(spacer, Priority.ALWAYS);
+
+                    Label dateLabel = new Label(appt.getDateTime().format(dateTimeFormatter));
+                    dateLabel.setFont(Font.font("Arial", 12));
+                    dateLabel.setTextFill(Color.GRAY);
+
+                    topRow.getChildren().addAll(titleLabel, spacer, dateLabel);
+
+                    Label locationLabel = new Label("Location: " + appt.getLocation());
+                    locationLabel.setFont(Font.font("Arial", 14));
+                    locationLabel.setTextFill(Color.DARKBLUE);
+
+                    item.getChildren().addAll(topRow, locationLabel);
+
+                    content.getChildren().add(item);
+                    content.getChildren().add(createDivider());
+                }
+            }
+
+            Label pastLabel = new Label("Past appointments");
+            pastLabel.setPadding(new Insets(20, 20, 10, 20));
+            pastLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+            content.getChildren().add(pastLabel);
+
+            if (past.isEmpty()) {
+                Label nonePast = new Label("No past appointments.");
+                nonePast.setPadding(new Insets(0, 20, 20, 20));
+                nonePast.setFont(Font.font("Arial", 14));
+                nonePast.setTextFill(Color.GRAY);
+                content.getChildren().add(nonePast);
+            } else {
+                past.sort(Comparator.comparing(Appointment::getDateTime).reversed());
+
+                for (Appointment appt : past) {
+                    VBox item = new VBox(5);
+                    item.setPadding(new Insets(15, 20, 15, 20));
+
+                    HBox topRow = new HBox(10);
+                    topRow.setAlignment(Pos.CENTER_LEFT);
+
+                    String title = appt.getTitle() != null && !appt.getTitle().isEmpty() ? appt.getTitle() : "Appointment";
+                    Label titleLabel = new Label(title);
+                    titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+
+                    Region spacer = new Region();
+                    HBox.setHgrow(spacer, Priority.ALWAYS);
+
+                    Label dateLabel = new Label(appt.getDateTime().format(dateTimeFormatter));
+                    dateLabel.setFont(Font.font("Arial", 12));
+                    dateLabel.setTextFill(Color.GRAY);
+
+                    topRow.getChildren().addAll(titleLabel, spacer, dateLabel);
+
+                    Label locationLabel = new Label("Location: " + appt.getLocation());
+                    locationLabel.setFont(Font.font("Arial", 14));
+                    locationLabel.setTextFill(Color.DARKBLUE);
+
+                    item.getChildren().addAll(topRow, locationLabel);
+
+                    content.getChildren().add(item);
+                    content.getChildren().add(createDivider());
+                }
+            }
+        }
+
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+
+        return page;
+    }
 
     // ==================== HOME TEST KIT PAGE ====================
     private Node createHomeTestKitPage() {

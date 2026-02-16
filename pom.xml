@@ -73,7 +73,7 @@
             <!-- Usage: mvn clean javafx:run -->
             <id>default-cli</id>
             <configuration>
-              <mainClass>org.example.PineconeUI</mainClass>
+              <mainClass>org.example.PineconeApp</mainClass>
             </configuration>
           </execution>
         </executions>

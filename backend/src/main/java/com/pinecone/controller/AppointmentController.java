@@ -73,4 +73,5 @@ public class AppointmentController {
             return ResponseEntity.notFound().build();
         }
     }
+    // DeleteUserAppointments
 }
