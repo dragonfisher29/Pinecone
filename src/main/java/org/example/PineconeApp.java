@@ -1,0 +1,81 @@
+package org.example;
+
+import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.stage.Stage;
+
+/**
+ * Main launcher for the Pinecone application.
+ * Starts with the login screen.
+ */
+public class PineconeApp extends Application {
+    
+    @Override
+    public void start(Stage primaryStage) {
+        primaryStage.setTitle("Pinecone - Welcome");
+        
+        VBox root = new VBox(30);
+        root.setPadding(new Insets(60));
+        root.setAlignment(Pos.CENTER);
+        root.setStyle("-fx-background-color: linear-gradient(to bottom, #4CAF50, #45a049);");
+        
+        // Logo/Title
+        Label titleLabel = new Label("Welcome to Pinecone");
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 42));
+        titleLabel.setTextFill(Color.WHITE);
+        
+        Label subtitleLabel = new Label("Your Sexual Health Platform");
+        subtitleLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 18));
+        subtitleLabel.setTextFill(Color.web("#e8f5e9"));
+        
+        // Login button
+        Button loginButton = new Button("Sign In");
+        loginButton.setStyle("-fx-background-color: white; -fx-text-fill: #4CAF50; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;");
+        loginButton.setPrefWidth(200);
+        loginButton.setOnAction(e -> {
+            LoginUI loginUI = new LoginUI();
+            Stage loginStage = new Stage();
+            loginUI.start(loginStage);
+            primaryStage.close();
+        });
+        
+        // Register button
+        Button registerButton = new Button("Create Account");
+        registerButton.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;");
+        registerButton.setPrefWidth(200);
+        registerButton.setOnAction(e -> {
+            RegistrationUI registrationUI = new RegistrationUI();
+            Stage registerStage = new Stage();
+            registrationUI.start(registerStage);
+            primaryStage.close();
+        });
+        
+        // Hover effects
+        loginButton.setOnMouseEntered(e -> loginButton.setStyle("-fx-background-color: #f5f5f5; -fx-text-fill: #4CAF50; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;"));
+        loginButton.setOnMouseExited(e -> loginButton.setStyle("-fx-background-color: white; -fx-text-fill: #4CAF50; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;"));
+        
+        registerButton.setOnMouseEntered(e -> registerButton.setStyle("-fx-background-color: rgba(255,255,255,0.1); -fx-text-fill: white; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;"));
+        registerButton.setOnMouseExited(e -> registerButton.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;"));
+        
+        VBox buttonBox = new VBox(15, loginButton, registerButton);
+        buttonBox.setAlignment(Pos.CENTER);
+        
+        root.getChildren().addAll(titleLabel, subtitleLabel, buttonBox);
+        
+        Scene scene = new Scene(root, 500, 400);
+        primaryStage.setScene(scene);
+        primaryStage.show();
+    }
+    
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
