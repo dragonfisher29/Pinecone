@@ -323,7 +323,7 @@ public class PineconeUI extends Application {
         imagePlaceholder.getChildren().add(imgLabel);
         
         VBox textPanel = new VBox(5);
-        Label title = new Label("Advice");
+        Label title = new Label(currentUser.getName());
         title.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         
         Text desc = new Text("Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.");

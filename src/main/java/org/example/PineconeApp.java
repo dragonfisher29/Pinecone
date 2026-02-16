@@ -1,5 +1,7 @@
 package org.example;
 
+import org.example.auth.TokenManager;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -14,12 +16,33 @@ import javafx.stage.Stage;
 
 /**
  * Main launcher for the Pinecone application.
- * Starts with the login screen.
+ * Checks for existing valid JWT and auto-logs in if available,
+ * otherwise starts with the login screen.
  */
 public class PineconeApp extends Application {
     
+    private final TokenManager tokenManager;
+    
+    public PineconeApp() {
+        this.tokenManager = TokenManager.getInstance();
+    }
+    
     @Override
     public void start(Stage primaryStage) {
+        // Check if user is already authenticated with a valid token
+        if (tokenManager.isAuthenticated()) {
+            // User has valid JWT, skip login and go to main app
+            openMainApplication(primaryStage);
+        } else {
+            // No valid token, show welcome screen
+            showWelcomeScreen(primaryStage);
+        }
+    }
+    
+    /**
+     * Show the welcome screen with login and register options
+     */
+    private void showWelcomeScreen(Stage primaryStage) {
         primaryStage.setTitle("Pinecone - Welcome");
         
         VBox root = new VBox(30);
@@ -73,6 +96,25 @@ public class PineconeApp extends Application {
         Scene scene = new Scene(root, 500, 400);
         primaryStage.setScene(scene);
         primaryStage.show();
+    }
+    
+    /**
+     * Open the main application (skipping login)
+     */
+    private void openMainApplication(Stage primaryStage) {
+        // Create user object from saved token data
+        User user = new User(
+            tokenManager.getUserFullName(),
+            tokenManager.getUserFirstName(),
+            tokenManager.getUserEmail(),
+            "", // password not needed
+            0,  // age - can be fetched separately if needed
+            "", // gender
+            ""  // orientation
+        );
+        
+        PineconeUI mainApp = new PineconeUI(user);
+        mainApp.start(primaryStage);
     }
     
     public static void main(String[] args) {

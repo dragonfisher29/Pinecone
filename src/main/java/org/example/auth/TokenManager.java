@@ -1,27 +1,38 @@
 package org.example.auth;
 
+import java.util.Base64;
+import java.util.prefs.Preferences;
+
 import org.example.dto.AuthResponse;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 /**
- * Manages JWT token storage and retrieval.
+ * Manages JWT token storage and retrieval with persistence.
  * 
  * JWT Storage Strategy for JavaFX Desktop Application:
  * ==================================================
  * 
- * In this JavaFX desktop application, the JWT token is stored in MEMORY as an
- * in-app variable using a Singleton pattern. This approach is suitable for
- * desktop applications where:
+ * This implementation stores JWT tokens persistently using Java Preferences API,
+ * which provides secure, platform-specific storage:
+ * - macOS: ~/Library/Preferences
+ * - Windows: Registry
+ * - Linux: ~/.java/.userPrefs
  * 
- * 1. The app runs in a single user session
- * 2. Security threats like XSS don't exist (not a browser)
- * 3. The app lifecycle is the session lifecycle
+ * Features:
+ * 1. Token persists across app restarts
+ * 2. Automatic expiration checking before use
+ * 3. Automatic token loading on startup
+ * 4. Secure storage using OS-level preferences
  * 
  * WHY NOT COOKIES (for Desktop App):
  * - Cookies are a browser concept, not available in JavaFX desktop apps
  * - JavaFX doesn't have a built-in cookie management system
  * 
  * ALTERNATIVES FOR DESKTOP APPS:
- * - In-Memory (Current): Fast, secure for single session, lost on app restart
+ * - Java Preferences (Current): Persistent, OS-specific, secure
+ * - In-Memory: Fast, secure for single session, lost on app restart
  * - File Storage: Persist token across sessions (less secure, needs encryption)
  * - OS Keychain: Most secure option (macOS Keychain, Windows Credential Manager)
  * 
@@ -33,12 +44,20 @@ import org.example.dto.AuthResponse;
  * 4. HttpOnly Secure Cookies: Best practice for web - immune to XSS, sent automatically
  * 
  * RECOMMENDATION:
- * - Desktop App (JavaFX): In-memory (this implementation) or OS Keychain for persistence
+ * - Desktop App (JavaFX): Java Preferences (this implementation) or OS Keychain
  * - Web App: HttpOnly Secure Cookies with SameSite=Strict flag
  */
 public class TokenManager {
     
     private static TokenManager instance;
+    private static final String PREFS_JWT_TOKEN = "jwt_token";
+    private static final String PREFS_USER_ID = "user_id";
+    private static final String PREFS_USER_EMAIL = "user_email";
+    private static final String PREFS_USER_FIRST_NAME = "user_first_name";
+    private static final String PREFS_USER_LAST_NAME = "user_last_name";
+    
+    private final Preferences preferences;
+    private final ObjectMapper objectMapper;
     
     private String jwtToken;
     private Long userId;
@@ -48,6 +67,11 @@ public class TokenManager {
     
     private TokenManager() {
         // Private constructor for singleton
+        this.preferences = Preferences.userNodeForPackage(TokenManager.class);
+        this.objectMapper = new ObjectMapper();
+        
+        // Load saved authentication data on initialization
+        loadAuthData();
     }
     
     /**
@@ -61,6 +85,94 @@ public class TokenManager {
     }
     
     /**
+     * Load authentication data from persistent storage
+     */
+    private void loadAuthData() {
+        String storedToken = preferences.get(PREFS_JWT_TOKEN, null);
+        
+        // Only load if token exists and is not expired
+        if (storedToken != null && !isTokenExpired(storedToken)) {
+            this.jwtToken = storedToken;
+            this.userId = preferences.getLong(PREFS_USER_ID, 0L);
+            if (this.userId == 0L) {
+                this.userId = null;
+            }
+            this.userEmail = preferences.get(PREFS_USER_EMAIL, null);
+            this.userFirstName = preferences.get(PREFS_USER_FIRST_NAME, null);
+            this.userLastName = preferences.get(PREFS_USER_LAST_NAME, null);
+        } else if (storedToken != null) {
+            // Token exists but is expired, clear it
+            clearPersistedAuth();
+        }
+    }
+    
+    /**
+     * Save authentication data to persistent storage
+     */
+    private void saveAuthData() {
+        if (jwtToken != null) {
+            preferences.put(PREFS_JWT_TOKEN, jwtToken);
+            if (userId != null) {
+                preferences.putLong(PREFS_USER_ID, userId);
+            }
+            if (userEmail != null) {
+                preferences.put(PREFS_USER_EMAIL, userEmail);
+            }
+            if (userFirstName != null) {
+                preferences.put(PREFS_USER_FIRST_NAME, userFirstName);
+            }
+            if (userLastName != null) {
+                preferences.put(PREFS_USER_LAST_NAME, userLastName);
+            }
+        }
+    }
+    
+    /**
+     * Clear persisted authentication data
+     */
+    private void clearPersistedAuth() {
+        preferences.remove(PREFS_JWT_TOKEN);
+        preferences.remove(PREFS_USER_ID);
+        preferences.remove(PREFS_USER_EMAIL);
+        preferences.remove(PREFS_USER_FIRST_NAME);
+        preferences.remove(PREFS_USER_LAST_NAME);
+    }
+    
+    /**
+     * Check if JWT token is expired
+     * @param token JWT token to check
+     * @return true if token is expired or invalid, false otherwise
+     */
+    private boolean isTokenExpired(String token) {
+        try {
+            // JWT has three parts separated by dots: header.payload.signature
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) {
+                return true; // Invalid token format
+            }
+            
+            // Decode the payload (second part)
+            String payload = new String(Base64.getUrlDecoder().decode(parts[1]));
+            
+            // Parse JSON to get the expiration time
+            JsonNode payloadJson = objectMapper.readTree(payload);
+            if (!payloadJson.has("exp")) {
+                return true; // No expiration field
+            }
+            
+            long expiration = payloadJson.get("exp").asLong();
+            long currentTime = System.currentTimeMillis() / 1000; // Convert to seconds
+            
+            // Token is expired if current time is past expiration
+            return currentTime >= expiration;
+            
+        } catch (Exception e) {
+            // If we can't parse the token, consider it expired
+            return true;
+        }
+    }
+    
+    /**
      * Store authentication data from login/registration response
      */
     public void setAuthData(AuthResponse authResponse) {
@@ -69,6 +181,9 @@ public class TokenManager {
         this.userEmail = authResponse.getEmail();
         this.userFirstName = authResponse.getFirstName();
         this.userLastName = authResponse.getLastName();
+        
+        // Persist the authentication data
+        saveAuthData();
     }
     
     /**
@@ -82,7 +197,8 @@ public class TokenManager {
      * Check if user is authenticated (has valid token)
      */
     public boolean isAuthenticated() {
-        return jwtToken != null && !jwtToken.isEmpty();
+        // Check if token exists and is not expired
+        return jwtToken != null && !jwtToken.isEmpty() && !isTokenExpired(jwtToken);
     }
     
     /**
@@ -132,6 +248,9 @@ public class TokenManager {
         this.userEmail = null;
         this.userFirstName = null;
         this.userLastName = null;
+        
+        // Clear persisted data
+        clearPersistedAuth();
     }
     
     /**
