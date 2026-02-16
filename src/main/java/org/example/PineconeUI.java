@@ -16,10 +16,13 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.OverrunStyle;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TextArea;
@@ -55,6 +58,7 @@ public class PineconeUI extends Application {
     private static final String WELCOME_PAGE = "welcome";
     private static final String NOTIFICATIONS_PAGE = "notifications";
     private static final String SETTINGS_PAGE = "settings";
+    private static final String PROFILE_PAGE = "profile";
     private static final String BOOKINGS_AND_RESULTS_PAGE = "bookingsAndResults";
     private static final String BOOK_APPOINTMENT_PAGE = "bookAppointment";
     private static final String TEST_RESULTS_PAGE = "testResults";
@@ -110,7 +114,113 @@ public class PineconeUI extends Application {
         
         Scene scene = new Scene(rootLayout, 375, 667);
         stage.setScene(scene);
-        stage.show();
+        
+        // Check if PIN is set and verify it BEFORE showing the stage
+        PinManager pinManager = PinManager.getInstance();
+        if (pinManager.isPinSet()) {
+            // Show PIN verification before displaying the app
+            if (showPinVerificationDialog()) {
+                stage.show();
+            }
+        } else {
+            // No PIN set, show the app directly
+            stage.show();
+        }
+    }
+    
+    private boolean showPinVerificationDialog() {
+        Dialog<Boolean> dialog = new Dialog<>();
+        dialog.setTitle("PIN Required");
+        dialog.setHeaderText("Enter your 4-digit PIN");
+        dialog.initOwner(primaryStage);
+        
+        // Make dialog match app size for full coverage
+        dialog.setWidth(375);
+        dialog.setHeight(667);
+        dialog.setResizable(false);
+        
+        final boolean[] pinVerified = {false};
+        
+        // Prevent dialog from being closed without entering correct PIN
+        dialog.setOnCloseRequest(event -> {
+            if (!pinVerified[0]) {
+                event.consume(); // Prevent closing only if PIN not verified
+            }
+        });
+        
+        // Create the PIN input field
+        VBox dialogContent = new VBox(15);
+        dialogContent.setPadding(new Insets(20));
+        dialogContent.setAlignment(Pos.CENTER);
+        
+        Label instructionLabel = new Label("Please enter your PIN to continue:");
+        instructionLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        
+        PasswordField pinField = new PasswordField();
+        pinField.setPromptText("Enter PIN");
+        pinField.setMaxWidth(200);
+        pinField.setStyle("-fx-font-size: 24px; -fx-alignment: center;");
+        
+        // Limit input to 4 digits
+        pinField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue.matches("\\d{0,4}")) {
+                pinField.setText(oldValue);
+            }
+        });
+        
+        Label errorLabel = new Label();
+        errorLabel.setTextFill(Color.RED);
+        errorLabel.setVisible(false);
+        
+        // Show number of attempts
+        final int[] attempts = {3};
+        Label attemptsLabel = new Label("Attempts remaining: " + attempts[0]);
+        attemptsLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 12));
+        attemptsLabel.setTextFill(Color.GRAY);
+        
+        dialogContent.getChildren().addAll(instructionLabel, pinField, errorLabel, attemptsLabel);
+        
+        dialog.getDialogPane().setContent(dialogContent);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK);
+        
+        // Handle OK button
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        
+        okButton.setOnAction(event -> {
+            String enteredPin = pinField.getText();
+            PinManager pinManager = PinManager.getInstance();
+            
+            if (enteredPin.length() != 4) {
+                errorLabel.setText("PIN must be 4 digits");
+                errorLabel.setVisible(true);
+                pinField.clear();
+                event.consume(); // Prevent dialog from closing
+            } else if (pinManager.verifyPin(enteredPin)) {
+                // PIN is correct, allow dialog to close
+                pinVerified[0] = true;
+                // Don't consume event - let dialog close naturally
+            } else {
+                attempts[0]--;
+                if (attempts[0] > 0) {
+                    errorLabel.setText("Incorrect PIN. Try again.");
+                    errorLabel.setVisible(true);
+                    attemptsLabel.setText("Attempts remaining: " + attempts[0]);
+                    pinField.clear();
+                    event.consume(); // Prevent dialog from closing
+                } else {
+                    // Too many failed attempts - close the app
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+                    alert.setTitle("Access Denied");
+                    alert.setHeaderText("Too Many Failed Attempts");
+                    alert.setContentText("The application will now close for security reasons.");
+                    alert.showAndWait();
+                    System.exit(0);
+                }
+            }
+        });
+        
+        dialog.showAndWait();
+        return pinVerified[0];
     }
 
     private void initializeUI() {
@@ -138,6 +248,9 @@ public class PineconeUI extends Application {
                 break;
             case SETTINGS_PAGE:
                 page = createSettingsPage();
+                break;
+            case PROFILE_PAGE:
+                page = createProfilePage();
                 break;
             case BOOKINGS_AND_RESULTS_PAGE:
                 page = createBookingsAndResultsPage();
@@ -453,7 +566,11 @@ public class PineconeUI extends Application {
         String[] emojis = {"👤", "🎨", "🔔", "👤", "📊", "🔒"};
         
         for (int i = 0; i < items.length; i++) {
-            list.getChildren().add(createListItem(icons[i], emojis[i], items[i]));
+            HBox item = createListItem(icons[i], emojis[i], items[i]);
+            if (items[i].equals("Profile")) {
+                item.setOnMouseClicked(e -> navigateTo(PROFILE_PAGE));
+            }
+            list.getChildren().add(item);
             if (i < items.length - 1) list.getChildren().add(createDivider());
         }
         
@@ -463,6 +580,180 @@ public class PineconeUI extends Application {
         page.setCenter(scrollPane);
         
         return page;
+    }
+
+    // ==================== PROFILE PAGE ====================
+    private Node createProfilePage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+        
+        // Header with back button
+        HBox header = createHeader("Profile", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+        
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+        
+        // User Information Section
+        VBox userInfo = new VBox(10);
+        userInfo.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 15; -fx-background-radius: 5;");
+        
+        Label nameLabel = new Label("Name: " + currentUser.getName());
+        nameLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 16));
+        
+        Label emailLabel = new Label("Email: " + currentUser.getEmail());
+        emailLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 16));
+        
+        userInfo.getChildren().addAll(nameLabel, emailLabel);
+        
+        // PIN Security Section
+        VBox pinSection = new VBox(15);
+        pinSection.setStyle("-fx-background-color: #E8F5E9; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: #4CAF50; -fx-border-radius: 5;");
+        
+        Label pinTitle = new Label("🔐 PIN Security");
+        pinTitle.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        
+        PinManager pinManager = PinManager.getInstance();
+        Label pinStatus = new Label();
+        pinStatus.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        pinStatus.setWrapText(true);
+        
+        if (pinManager.isPinSet()) {
+            pinStatus.setText("PIN is currently set. You can change it or remove it below.");
+        } else {
+            pinStatus.setText("Set up a 4-digit PIN to add an extra layer of security to your app.");
+        }
+        
+        Button setPinBtn = new Button(pinManager.isPinSet() ? "Change PIN" : "Set Up PIN");
+        setPinBtn.setMaxWidth(Double.MAX_VALUE);
+        setPinBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 12; -fx-cursor: hand; -fx-background-radius: 5;");
+        setPinBtn.setOnAction(e -> showSetupPinDialog());
+        
+        Button removePinBtn = new Button("Remove PIN");
+        removePinBtn.setMaxWidth(Double.MAX_VALUE);
+        removePinBtn.setStyle("-fx-background-color: #FF5252; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10; -fx-cursor: hand; -fx-background-radius: 5;");
+        removePinBtn.setOnAction(e -> {
+            Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmAlert.setTitle("Remove PIN");
+            confirmAlert.setHeaderText("Are you sure?");
+            confirmAlert.setContentText("This will remove your PIN security. You can set it up again later.");
+            confirmAlert.showAndWait().ifPresent(response -> {
+                if (response == ButtonType.OK) {
+                    pinManager.clearPin();
+                    navigateTo(PROFILE_PAGE); // Refresh the page
+                }
+            });
+        });
+        removePinBtn.setVisible(pinManager.isPinSet());
+        removePinBtn.setManaged(pinManager.isPinSet());
+        
+        pinSection.getChildren().addAll(pinTitle, pinStatus, setPinBtn, removePinBtn);
+        
+        content.getChildren().addAll(userInfo, pinSection);
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+        
+        return page;
+    }
+    
+    private void showSetupPinDialog() {
+        Dialog<String> dialog = new Dialog<>();
+        PinManager pinManager = PinManager.getInstance();
+        dialog.setTitle(pinManager.isPinSet() ? "Change PIN" : "Set Up PIN");
+        dialog.setHeaderText("Enter a 4-digit PIN");
+        
+        // Create the PIN input fields
+        VBox dialogContent = new VBox(10);
+        dialogContent.setPadding(new Insets(20));
+        dialogContent.setAlignment(Pos.CENTER);
+        
+        Label instructionLabel = new Label("Please enter a 4-digit PIN:");
+        instructionLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        
+        PasswordField pinField1 = new PasswordField();
+        pinField1.setPromptText("Enter PIN");
+        pinField1.setMaxWidth(200);
+        pinField1.setStyle("-fx-font-size: 20px; -fx-alignment: center;");
+        
+        // Limit input to 4 digits
+        pinField1.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue.matches("\\d{0,4}")) {
+                pinField1.setText(oldValue);
+            }
+        });
+        
+        Label confirmLabel = new Label("Confirm PIN:");
+        confirmLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        
+        PasswordField pinField2 = new PasswordField();
+        pinField2.setPromptText("Confirm PIN");
+        pinField2.setMaxWidth(200);
+        pinField2.setStyle("-fx-font-size: 20px; -fx-alignment: center;");
+        
+        // Limit input to 4 digits
+        pinField2.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue.matches("\\d{0,4}")) {
+                pinField2.setText(oldValue);
+            }
+        });
+        
+        Label errorLabel = new Label();
+        errorLabel.setTextFill(Color.RED);
+        errorLabel.setVisible(false);
+        
+        dialogContent.getChildren().addAll(instructionLabel, pinField1, confirmLabel, pinField2, errorLabel);
+        
+        dialog.getDialogPane().setContent(dialogContent);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        
+        // Handle OK button to validate before closing
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okButton.setOnAction(event -> {
+            String pin1 = pinField1.getText();
+            String pin2 = pinField2.getText();
+            
+            // Clear previous error
+            errorLabel.setVisible(false);
+            
+            if (pin1.length() != 4) {
+                errorLabel.setText("PIN must be exactly 4 digits");
+                errorLabel.setVisible(true);
+                event.consume(); // Prevent dialog from closing
+                return;
+            }
+            
+            if (!pin1.equals(pin2)) {
+                errorLabel.setText("PINs do not match");
+                errorLabel.setVisible(true);
+                event.consume(); // Prevent dialog from closing
+                return;
+            }
+            
+            // PIN is valid, try to set it
+            if (pinManager.setPin(pin1)) {
+                dialog.setResult(pin1);
+                dialog.close();
+                
+                Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
+                successAlert.setTitle("Success");
+                successAlert.setHeaderText("PIN Set Successfully");
+                successAlert.setContentText("Your PIN has been set. The app will ask for it when you start.");
+                successAlert.showAndWait();
+                navigateTo(PROFILE_PAGE); // Refresh the page
+            } else {
+                errorLabel.setText("Failed to set PIN. Please try again.");
+                errorLabel.setVisible(true);
+                event.consume(); // Prevent dialog from closing
+            }
+        });
+        
+        dialog.showAndWait();
     }
 
     // ==================== BOOKINGS AND RESULTS PAGE ====================
