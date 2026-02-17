@@ -91,6 +91,19 @@ public class AuthenticationService extends BaseHttpClient {
         return tokenManager.isAuthenticated();
     }
     
+    public void deleteUserData() throws Exception {
+        Long userId = tokenManager.getUserId();
+        if (userId == null) {
+            return;
+        }
+        try {
+            delete("/api/users/" + userId + "/data");
+        } catch (RuntimeException e) {
+            String errorMessage = extractErrorMessage(e.getMessage());
+            throw new Exception(errorMessage);
+        }
+    }
+    
     /**
      * Extract error message from exception message
      * Tries to parse JSON error response if available

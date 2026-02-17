@@ -22,4 +22,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByAppointmentDateBetween(LocalDateTime start, LocalDateTime end);
 
     boolean existsByClinicAndAppointmentDate(Clinic clinic, LocalDateTime appointmentDate);
+
+    void deleteByUserId(Long userId);
 }

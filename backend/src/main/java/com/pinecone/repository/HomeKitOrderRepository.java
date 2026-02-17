@@ -10,5 +10,6 @@ import java.util.List;
 public interface HomeKitOrderRepository extends JpaRepository<HomeKitOrder, Long> {
 
     List<HomeKitOrder> findByUserId(Long userId);
-}
 
+    void deleteByUserId(Long userId);
+}

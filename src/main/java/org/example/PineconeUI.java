@@ -43,7 +43,9 @@ import javafx.stage.Stage;
 
 import org.example.auth.TokenManager;
 import org.example.client.AppointmentClient;
+import org.example.client.AuthenticationService;
 import org.example.client.HomeKitClient;
+import org.example.dto.LoginRequest;
 
 // to run: type in command line
 // mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
@@ -73,6 +75,7 @@ public class PineconeUI extends Application {
     private static final String TEST_RESULT_DETAIL_PAGE = "testResultDetail";
     private static final String HOME_TEST_KIT_PAGE = "homeTestKit";
     private static final String HOME_KIT_HISTORY_PAGE = "homeKitHistory";
+    private static final String MY_DATA_PAGE = "myData";
     
     private Article currentArticle;
     private TestResult currentTestResult;
@@ -282,6 +285,9 @@ public class PineconeUI extends Application {
                 break;
             case HOME_KIT_HISTORY_PAGE:
                 page = createHomeKitHistoryPage();
+                break;
+            case MY_DATA_PAGE:
+                page = createMyDataPage();
                 break;
         }
 
@@ -579,6 +585,8 @@ public class PineconeUI extends Application {
             HBox item = createListItem(icons[i], emojis[i], items[i]);
             if (items[i].equals("Profile")) {
                 item.setOnMouseClicked(e -> navigateTo(PROFILE_PAGE));
+            } else if (items[i].equals("My Data")) {
+                item.setOnMouseClicked(e -> navigateTo(MY_DATA_PAGE));
             }
             list.getChildren().add(item);
             if (i < items.length - 1) list.getChildren().add(createDivider());
@@ -589,6 +597,140 @@ public class PineconeUI extends Application {
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
         page.setCenter(scrollPane);
         
+        return page;
+    }
+
+    private Node createMyDataPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+
+        HBox header = createHeader("My Data", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+
+        Label title = new Label("Manage your data");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+
+        Label description = new Label(
+                "You can delete all appointments and home test kit orders stored for your account.\n" +
+                "Your login and account details will remain, but this action cannot be undone."
+        );
+        description.setWrapText(true);
+
+        Button deleteButton = new Button("Delete all my stored data");
+        deleteButton.setMaxWidth(Double.MAX_VALUE);
+        deleteButton.setStyle(
+                "-fx-background-color: #FF5252;" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 12;" +
+                "-fx-cursor: hand;" +
+                "-fx-background-radius: 5;"
+        );
+
+        deleteButton.setOnAction(e -> {
+            Long userId = tokenManager.getUserId();
+            String email = tokenManager.getUserEmail();
+            if (userId == null || email == null || email.isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Not signed in");
+                alert.setHeaderText("No user session found");
+                alert.setContentText("You need to be signed in to delete your stored data.");
+                alert.showAndWait();
+                return;
+            }
+
+            AuthenticationService authService = new AuthenticationService();
+
+            Dialog<String> passwordDialog = new Dialog<>();
+            passwordDialog.setTitle("Confirm your password");
+            passwordDialog.setHeaderText("Enter your account password to continue");
+
+            PasswordField passwordField = new PasswordField();
+            passwordField.setPromptText("Password");
+            passwordField.setMaxWidth(200);
+
+            Label errorLabel = new Label();
+            errorLabel.setTextFill(Color.RED);
+            errorLabel.setVisible(false);
+
+            VBox dialogContent = new VBox(10);
+            dialogContent.setPadding(new Insets(20));
+            dialogContent.setAlignment(Pos.CENTER);
+            dialogContent.getChildren().addAll(passwordField, errorLabel);
+
+            passwordDialog.getDialogPane().setContent(dialogContent);
+            passwordDialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+            Button okButton = (Button) passwordDialog.getDialogPane().lookupButton(ButtonType.OK);
+            okButton.setOnAction(event -> {
+                String password = passwordField.getText();
+                errorLabel.setVisible(false);
+
+                if (password == null || password.isEmpty()) {
+                    errorLabel.setText("Password is required");
+                    errorLabel.setVisible(true);
+                    event.consume();
+                    return;
+                }
+
+                LoginRequest loginRequest = new LoginRequest();
+                loginRequest.setEmail(email);
+                loginRequest.setPassword(password);
+
+                try {
+                    authService.login(loginRequest);
+                    passwordDialog.setResult(password);
+                } catch (Exception ex) {
+                    errorLabel.setText(ex.getMessage());
+                    errorLabel.setVisible(true);
+                    passwordField.clear();
+                    event.consume();
+                }
+            });
+
+            passwordDialog.showAndWait().ifPresent(pwd -> {
+                Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+                confirm.setTitle("Delete my data");
+                confirm.setHeaderText("Delete all stored data?");
+                confirm.setContentText("This will permanently delete your appointments and home test kit orders from Pinecone.");
+                confirm.showAndWait().ifPresent(response -> {
+                    if (response == ButtonType.OK) {
+                        try {
+                            authService.deleteUserData();
+                            currentUser.getAppointments().clear();
+                            currentUser.getBookingTestKits().clear();
+                            Alert success = new Alert(Alert.AlertType.INFORMATION);
+                            success.setTitle("Data deleted");
+                            success.setHeaderText("Your stored data has been deleted");
+                            success.setContentText("Any future bookings or orders will appear here as new data.");
+                            success.showAndWait();
+                            navigateTo(SETTINGS_PAGE);
+                        } catch (Exception ex) {
+                            Alert error = new Alert(Alert.AlertType.ERROR);
+                            error.setTitle("Error");
+                            error.setHeaderText("Could not delete your data");
+                            error.setContentText(ex.getMessage());
+                            error.showAndWait();
+                        }
+                    }
+                });
+            });
+        });
+
+        content.getChildren().addAll(title, description, deleteButton);
+
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scrollPane);
+
         return page;
     }
 

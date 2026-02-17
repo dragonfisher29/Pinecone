@@ -66,5 +66,14 @@ public class UserController {
             return ResponseEntity.notFound().build();
         }
     }
-    // DeleteUserData
+
+    @DeleteMapping("/{id}/data")
+    public ResponseEntity<Void> deleteUserData(@PathVariable Long id) {
+        try {
+            userService.deleteUserData(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }
