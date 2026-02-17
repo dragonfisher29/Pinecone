@@ -48,7 +48,10 @@ public class AppointmentController {
             Appointment createdAppointment = appointmentService.createAppointment(userId, appointment);
             return ResponseEntity.status(HttpStatus.CREATED).body(createdAppointment);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity
+                    .badRequest()
+                    .header("X-Error-Reason", e.getMessage())
+                    .build();
         }
     }
 

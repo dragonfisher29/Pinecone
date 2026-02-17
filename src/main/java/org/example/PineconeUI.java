@@ -41,6 +41,10 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
+import org.example.auth.TokenManager;
+import org.example.client.AppointmentClient;
+import org.example.client.HomeKitClient;
+
 // to run: type in command line
 // mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
 
@@ -53,6 +57,8 @@ public class PineconeUI extends Application {
     private final User currentUser;
     private final List<Article> articles = new ArrayList<>();
     private final List<Notification> notifications = new ArrayList<>();
+    private final AppointmentClient appointmentClient = new AppointmentClient();
+    private final TokenManager tokenManager = TokenManager.getInstance();
     
     // Page identifiers
     private static final String WELCOME_PAGE = "welcome";
@@ -808,7 +814,18 @@ public class PineconeUI extends Application {
         page.setTop(header);
 
         ScrollPane scrollPane = new ScrollPane(
-                AppointmentBookingUI.createBookingForm(appt -> currentUser.addAppointment(appt))
+                AppointmentBookingUI.createBookingForm(appt -> {
+                    currentUser.addAppointment(appt);
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM HH:mm");
+                    String content = "You booked an appointment: " + appt.getTitle()
+                            + " at " + appt.getLocation()
+                            + " on " + appt.getDateTime().format(formatter);
+                    notifications.add(0, new Notification(
+                            "Appointment Booked",
+                            content,
+                            "Just now"
+                    ));
+                })
         );
         scrollPane.setFitToWidth(true);
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
@@ -830,7 +847,18 @@ public class PineconeUI extends Application {
         VBox content = new VBox(0);
         content.setPadding(new Insets(0));
 
-        List<Appointment> appointments = new ArrayList<>(currentUser.getAppointments());
+        List<Appointment> appointments;
+        try {
+            Long userId = tokenManager.getUserId();
+            if (userId != null) {
+                appointments = appointmentClient.getUserAppointments(userId);
+            } else {
+                appointments = new ArrayList<>(currentUser.getAppointments());
+            }
+        } catch (Exception e) {
+            appointments = new ArrayList<>(currentUser.getAppointments());
+        }
+
         appointments.sort(Comparator.comparing(Appointment::getDateTime));
 
         if (appointments.isEmpty()) {
@@ -840,106 +868,38 @@ public class PineconeUI extends Application {
             emptyLabel.setTextFill(Color.GRAY);
             content.getChildren().add(emptyLabel);
         } else {
-            LocalDateTime now = LocalDateTime.now();
-            List<Appointment> upcoming = new ArrayList<>();
-            List<Appointment> past = new ArrayList<>();
-
-            for (Appointment appt : appointments) {
-                if (appt.getDateTime().isBefore(now)) {
-                    past.add(appt);
-                } else {
-                    upcoming.add(appt);
-                }
-            }
-
             DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy • HH:mm");
 
-            Label upcomingLabel = new Label("Upcoming appointments");
-            upcomingLabel.setPadding(new Insets(20, 20, 10, 20));
-            upcomingLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-            content.getChildren().add(upcomingLabel);
+            for (Appointment appt : appointments) {
+                VBox item = new VBox(5);
+                item.setPadding(new Insets(15, 20, 15, 20));
 
-            if (upcoming.isEmpty()) {
-                Label noneUpcoming = new Label("No upcoming appointments.");
-                noneUpcoming.setPadding(new Insets(0, 20, 20, 20));
-                noneUpcoming.setFont(Font.font("Arial", 14));
-                noneUpcoming.setTextFill(Color.GRAY);
-                content.getChildren().add(noneUpcoming);
-            } else {
-                for (Appointment appt : upcoming) {
-                    VBox item = new VBox(5);
-                    item.setPadding(new Insets(15, 20, 15, 20));
+                HBox topRow = new HBox(10);
+                topRow.setAlignment(Pos.CENTER_LEFT);
 
-                    HBox topRow = new HBox(10);
-                    topRow.setAlignment(Pos.CENTER_LEFT);
+                String title = appt.getTitle() != null && !appt.getTitle().isEmpty()
+                        ? appt.getTitle()
+                        : "Appointment";
+                Label titleLabel = new Label(title);
+                titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
 
-                    String title = appt.getTitle() != null && !appt.getTitle().isEmpty() ? appt.getTitle() : "Appointment";
-                    Label titleLabel = new Label(title);
-                    titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                Region spacer = new Region();
+                HBox.setHgrow(spacer, Priority.ALWAYS);
 
-                    Region spacer = new Region();
-                    HBox.setHgrow(spacer, Priority.ALWAYS);
+                Label dateLabel = new Label(appt.getDateTime().format(dateTimeFormatter));
+                dateLabel.setFont(Font.font("Arial", 12));
+                dateLabel.setTextFill(Color.GRAY);
 
-                    Label dateLabel = new Label(appt.getDateTime().format(dateTimeFormatter));
-                    dateLabel.setFont(Font.font("Arial", 12));
-                    dateLabel.setTextFill(Color.GRAY);
+                topRow.getChildren().addAll(titleLabel, spacer, dateLabel);
 
-                    topRow.getChildren().addAll(titleLabel, spacer, dateLabel);
+                Label locationLabel = new Label("Location: " + appt.getLocation());
+                locationLabel.setFont(Font.font("Arial", 14));
+                locationLabel.setTextFill(Color.DARKBLUE);
 
-                    Label locationLabel = new Label("Location: " + appt.getLocation());
-                    locationLabel.setFont(Font.font("Arial", 14));
-                    locationLabel.setTextFill(Color.DARKBLUE);
+                item.getChildren().addAll(topRow, locationLabel);
 
-                    item.getChildren().addAll(topRow, locationLabel);
-
-                    content.getChildren().add(item);
-                    content.getChildren().add(createDivider());
-                }
-            }
-
-            Label pastLabel = new Label("Past appointments");
-            pastLabel.setPadding(new Insets(20, 20, 10, 20));
-            pastLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-            content.getChildren().add(pastLabel);
-
-            if (past.isEmpty()) {
-                Label nonePast = new Label("No past appointments.");
-                nonePast.setPadding(new Insets(0, 20, 20, 20));
-                nonePast.setFont(Font.font("Arial", 14));
-                nonePast.setTextFill(Color.GRAY);
-                content.getChildren().add(nonePast);
-            } else {
-                past.sort(Comparator.comparing(Appointment::getDateTime).reversed());
-
-                for (Appointment appt : past) {
-                    VBox item = new VBox(5);
-                    item.setPadding(new Insets(15, 20, 15, 20));
-
-                    HBox topRow = new HBox(10);
-                    topRow.setAlignment(Pos.CENTER_LEFT);
-
-                    String title = appt.getTitle() != null && !appt.getTitle().isEmpty() ? appt.getTitle() : "Appointment";
-                    Label titleLabel = new Label(title);
-                    titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-
-                    Region spacer = new Region();
-                    HBox.setHgrow(spacer, Priority.ALWAYS);
-
-                    Label dateLabel = new Label(appt.getDateTime().format(dateTimeFormatter));
-                    dateLabel.setFont(Font.font("Arial", 12));
-                    dateLabel.setTextFill(Color.GRAY);
-
-                    topRow.getChildren().addAll(titleLabel, spacer, dateLabel);
-
-                    Label locationLabel = new Label("Location: " + appt.getLocation());
-                    locationLabel.setFont(Font.font("Arial", 14));
-                    locationLabel.setTextFill(Color.DARKBLUE);
-
-                    item.getChildren().addAll(topRow, locationLabel);
-
-                    content.getChildren().add(item);
-                    content.getChildren().add(createDivider());
-                }
+                content.getChildren().add(item);
+                content.getChildren().add(createDivider());
             }
         }
 
@@ -977,7 +937,25 @@ public class PineconeUI extends Application {
         kitLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
         
         ComboBox<String> kitCombo = new ComboBox<>();
-        kitCombo.getItems().addAll(OrderTestKits.getAvailableKits());
+        List<HomeKitClient.BackendHomeKit> availableKits = new ArrayList<>();
+        try {
+            HomeKitClient homeKitClient = new HomeKitClient();
+            List<HomeKitClient.BackendHomeKit> kits = homeKitClient.getAvailableKits();
+            if (kits != null) {
+                for (HomeKitClient.BackendHomeKit kit : kits) {
+                    if (kit != null && kit.getName() != null && !kit.getName().isBlank() && kit.isActive()) {
+                        availableKits.add(kit);
+                        kitCombo.getItems().add(kit.getName());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Could not load home test kits");
+            alert.setContentText("Please check your connection and try again.");
+            alert.showAndWait();
+        }
         kitCombo.setPromptText("Choose a kit...");
         kitCombo.setMaxWidth(Double.MAX_VALUE);
         kitCombo.setStyle("-fx-font-size: 14px; -fx-padding: 5;");
@@ -1009,29 +987,93 @@ public class PineconeUI extends Application {
         orderBtn.setOnAction(e -> {
             String selectedKit = kitCombo.getValue();
             String address = addressArea.getText();
-            
+
             if (!OrderTestKits.validateOrder(selectedKit, address)) {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setTitle("Error");
                 alert.setHeaderText("Missing Information");
                 alert.setContentText("Please select a kit and enter your shipping address.");
                 alert.showAndWait();
-            } else {
-                // Create Booking
-                OrderTestKits booking = OrderTestKits.createOrder(currentUser, selectedKit, address);
-                currentUser.addBookingTestKit(booking);
-                
-                // Add Notification
-                notifications.add(0, new Notification("Order Confirmed", "Your order for " + selectedKit + " has been placed.", "Just now"));
-                
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setTitle("Success");
-                alert.setHeaderText("Order Placed");
-                alert.setContentText("Your test kit has been ordered successfully!");
-                alert.showAndWait();
-                
-                navigateTo(BOOKINGS_AND_RESULTS_PAGE);
+                return;
             }
+
+            Long userId = tokenManager.getUserId();
+            if (userId == null) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Not signed in");
+                alert.setContentText("You must sign in before ordering a home test kit.");
+                alert.showAndWait();
+                return;
+            }
+
+            HomeKitClient.BackendHomeKit selectedHomeKit = null;
+            if (!availableKits.isEmpty() && selectedKit != null) {
+                for (HomeKitClient.BackendHomeKit kit : availableKits) {
+                    if (selectedKit.equals(kit.getName())) {
+                        selectedHomeKit = kit;
+                        break;
+                    }
+                }
+            }
+
+            if (selectedHomeKit == null) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Kit not available");
+                alert.setContentText("The selected kit could not be matched to the clinic list.");
+                alert.showAndWait();
+                return;
+            }
+
+            HomeKitClient.BackendHomeKitOrder backendOrder;
+            try {
+                HomeKitClient homeKitClient = new HomeKitClient();
+                backendOrder = homeKitClient.createOrder(userId, selectedHomeKit.getId(), address);
+            } catch (Exception ex) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Order Failed");
+                alert.setContentText("Could not place order with the clinic. Please try again.");
+                alert.showAndWait();
+                return;
+            }
+
+            int orderId = backendOrder.getId() != null
+                    ? backendOrder.getId().intValue()
+                    : currentUser.getBookingTestKits().size() + 1001;
+
+            LocalDateTime orderTime = backendOrder.getCreatedAt() != null
+                    ? backendOrder.getCreatedAt()
+                    : LocalDateTime.now();
+
+            String status = backendOrder.getStatus() != null
+                    ? backendOrder.getStatus()
+                    : "Processing";
+
+            OrderTestKits booking = new OrderTestKits(
+                    orderId,
+                    selectedKit,
+                    orderTime,
+                    "Home Kit",
+                    status,
+                    address
+            );
+            currentUser.addBookingTestKit(booking);
+
+            notifications.add(0, new Notification(
+                    "Order Confirmed",
+                    "Your order for " + selectedKit + " has been placed.",
+                    "Just now"
+            ));
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Success");
+            alert.setHeaderText("Order Placed");
+            alert.setContentText("Your test kit has been ordered successfully!");
+            alert.showAndWait();
+
+            navigateTo(BOOKINGS_AND_RESULTS_PAGE);
         });
         
         content.getChildren().addAll(kitLabel, kitCombo, addressLabel, addressArea, infoBox, orderBtn);
@@ -1059,8 +1101,44 @@ public class PineconeUI extends Application {
         VBox content = new VBox(0);
         content.setPadding(new Insets(0));
         
-        List<OrderTestKits> bookings = new ArrayList<>(currentUser.getBookingTestKits());
-        // Sort by date descending
+        List<OrderTestKits> bookings = new ArrayList<>();
+
+        Long userId = tokenManager.getUserId();
+        if (userId != null) {
+            try {
+                HomeKitClient homeKitClient = new HomeKitClient();
+                List<HomeKitClient.BackendHomeKitOrder> backendOrders = homeKitClient.getOrdersForUser(userId);
+                if (backendOrders != null && !backendOrders.isEmpty()) {
+                    for (HomeKitClient.BackendHomeKitOrder order : backendOrders) {
+                        String kitName = order.getHomeKit() != null && order.getHomeKit().getName() != null
+                                ? order.getHomeKit().getName()
+                                : "Home Test Kit";
+                        LocalDateTime orderTime = order.getCreatedAt() != null
+                                ? order.getCreatedAt()
+                                : LocalDateTime.now();
+                        String status = order.getStatus() != null ? order.getStatus() : "Processing";
+                        String address = order.getAddress();
+                        int orderId = order.getId() != null ? order.getId().intValue() : 0;
+
+                        bookings.add(new OrderTestKits(
+                                orderId,
+                                kitName,
+                                orderTime,
+                                "Home Kit",
+                                status,
+                                address
+                        ));
+                    }
+                } else {
+                    bookings = new ArrayList<>(currentUser.getBookingTestKits());
+                }
+            } catch (Exception e) {
+                bookings = new ArrayList<>(currentUser.getBookingTestKits());
+            }
+        } else {
+            bookings = new ArrayList<>(currentUser.getBookingTestKits());
+        }
+
         bookings.sort((b1, b2) -> b2.getLocalDateTime().compareTo(b1.getLocalDateTime()));
         
         if (bookings.isEmpty()) {

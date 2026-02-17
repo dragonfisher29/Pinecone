@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import com.pinecone.entity.Appointment;
 import com.pinecone.entity.User;
+import com.pinecone.entity.Clinic;
 
 @Repository
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
@@ -19,4 +20,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findByStatus(Appointment.AppointmentStatus status);
     
     List<Appointment> findByAppointmentDateBetween(LocalDateTime start, LocalDateTime end);
+
+    boolean existsByClinicAndAppointmentDate(Clinic clinic, LocalDateTime appointmentDate);
 }

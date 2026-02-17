@@ -84,13 +84,9 @@ public class TokenManager {
         return instance;
     }
     
-    /**
-     * Load authentication data from persistent storage
-     */
     private void loadAuthData() {
         String storedToken = preferences.get(PREFS_JWT_TOKEN, null);
         
-        // Only load if token exists and is not expired
         if (storedToken != null && !isTokenExpired(storedToken)) {
             this.jwtToken = storedToken;
             this.userId = preferences.getLong(PREFS_USER_ID, 0L);
@@ -101,14 +97,10 @@ public class TokenManager {
             this.userFirstName = preferences.get(PREFS_USER_FIRST_NAME, null);
             this.userLastName = preferences.get(PREFS_USER_LAST_NAME, null);
         } else if (storedToken != null) {
-            // Token exists but is expired, clear it
             clearPersistedAuth();
         }
     }
     
-    /**
-     * Save authentication data to persistent storage
-     */
     private void saveAuthData() {
         if (jwtToken != null) {
             preferences.put(PREFS_JWT_TOKEN, jwtToken);

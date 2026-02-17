@@ -14,12 +14,17 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import javafx.util.StringConverter;
 import java.util.function.Consumer;
+import java.util.List;
+
+import org.example.auth.TokenManager;
+import org.example.client.BaseHttpClient;
 
 public class AppointmentBookingUI extends Application {
 
@@ -43,25 +48,35 @@ public class AppointmentBookingUI extends Application {
 
         // Form Fields
 
-        // First Name
         Label firstNameLabel = new Label("First Name:");
         TextField firstNameInput = new TextField();
         firstNameInput.setPromptText("Enter your first name");
 
-        // Last Name
         Label lastNameLabel = new Label("Last Name:");
         TextField lastNameInput = new TextField();
         lastNameInput.setPromptText("Enter your last name");
 
-        // Title
         Label titleLabel = new Label("Reason for appointment:");
         TextField titleInput = new TextField();
         titleInput.setPromptText("");
 
-        // Location
         Label locationLabel = new Label("Location:");
-        TextField locationInput = new TextField();
-        locationInput.setPromptText("Choose location");
+        ComboBox<String> locationCombo = new ComboBox<>();
+        locationCombo.setPrefWidth(200);
+
+        try {
+            ClinicHttpClient clinicClient = new ClinicHttpClient();
+            List<BackendClinic> clinics = clinicClient.getClinics();
+            if (clinics != null) {
+                for (BackendClinic clinic : clinics) {
+                    if (clinic.getName() != null && !clinic.getName().isBlank()) {
+                        locationCombo.getItems().add(clinic.getName());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            locationCombo.getItems().addAll("Clinic A", "Clinic B", "Clinic C", "Clinic D");
+        }
 
         // Date Picker
         Label dateLabel = new Label("Date:");
@@ -88,10 +103,25 @@ public class AppointmentBookingUI extends Application {
             }
         });
 
-        // Time Selection (Split into Hour/Minute for easier input)
+        datePicker.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    return;
+                }
+                DayOfWeek dayOfWeek = item.getDayOfWeek();
+                boolean weekend = dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY;
+                boolean past = item.isBefore(LocalDate.now());
+                if (weekend || past) {
+                    setDisable(true);
+                }
+            }
+        });
+
         Label timeLabel = new Label("Time:");
-        Spinner<Integer> hourSpinner = new Spinner<>(0, 23, 9); // 0-23 hours, default 9
-        Spinner<Integer> minuteSpinner = new Spinner<>(0, 59, 0, 15); // 0-59 min, step 15
+        Spinner<Integer> hourSpinner = new Spinner<>(10, 15, 10);
+        Spinner<Integer> minuteSpinner = new Spinner<>(0, 59, 0, 15);
         hourSpinner.setPrefWidth(80);
         minuteSpinner.setPrefWidth(80);
 
@@ -109,7 +139,7 @@ public class AppointmentBookingUI extends Application {
         formGrid.add(titleInput, 1, 2);
 
         formGrid.add(locationLabel, 0, 3);
-        formGrid.add(locationInput, 1, 3);
+        formGrid.add(locationCombo, 1, 3);
 
         formGrid.add(dateLabel, 0, 4);
         formGrid.add(datePicker, 1, 4);
@@ -117,7 +147,19 @@ public class AppointmentBookingUI extends Application {
         formGrid.add(timeLabel, 0, 5);
         formGrid.add(timeBox, 1, 5);
 
-        // 4. Action Area
+        TokenManager tokenManager = TokenManager.getInstance();
+        String storedFirstName = tokenManager.getUserFirstName();
+        String storedLastName = tokenManager.getUserLastName();
+        if (storedFirstName != null && !storedFirstName.isEmpty()) {
+            firstNameInput.setText(storedFirstName);
+        }
+        if (storedLastName != null && !storedLastName.isEmpty()) {
+            lastNameInput.setText(storedLastName);
+        }
+        if (!locationCombo.getItems().isEmpty()) {
+            locationCombo.getSelectionModel().selectFirst();
+        }
+
         Button bookBtn = new Button("Book Appointment");
         bookBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;");
         bookBtn.setPadding(new Insets(10, 20, 10, 20));
@@ -132,17 +174,22 @@ public class AppointmentBookingUI extends Application {
             try {
                 // Validation
                 if(firstNameInput.getText().isEmpty() || lastNameInput.getText().isEmpty() ||
-                   titleInput.getText().isEmpty() || locationInput.getText().isEmpty() ||
+                   titleInput.getText().isEmpty() || locationCombo.getValue() == null ||
                    datePicker.getValue() == null) {
                     statusLabel.setText("Please fill in all fields");
                     statusLabel.setStyle("-fx-text-fill: #d32f2f;"); // Red
                     return;
                 }
 
-                // Construct LocalDateTime from UI components
                 LocalDate date = datePicker.getValue();
                 LocalTime time = LocalTime.of(hourSpinner.getValue(), minuteSpinner.getValue());
                 LocalDateTime dateTime = LocalDateTime.of(date, time);
+
+                if (dateTime.isBefore(LocalDateTime.now())) {
+                    statusLabel.setText("You cannot book an appointment in the past.");
+                    statusLabel.setStyle("-fx-text-fill: #d32f2f;");
+                    return;
+                }
 
                 // Format date as dd/MM/yyyy for CSV
                 String formattedDate = dateFormatter.format(date);
@@ -151,10 +198,19 @@ public class AppointmentBookingUI extends Application {
                 DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
                 String formattedTime = time.format(timeFormatter);
 
+                Long userId = tokenManager.getUserId();
+                if (userId == null) {
+                    statusLabel.setText("You must sign in before booking an appointment.");
+                    statusLabel.setStyle("-fx-text-fill: #d32f2f;");
+                    return;
+                }
+
+                int patientId = userId.intValue();
+
                 String result = MessagesToClinic.setBooking(
-                        1,
-                        firstNameInput.getText(),
-                        lastNameInput.getText(),
+                        patientId,
+                        titleInput.getText(),
+                        locationCombo.getValue(),
                         formattedDate,
                         formattedTime
                 );
@@ -165,23 +221,20 @@ public class AppointmentBookingUI extends Application {
                                 1,
                                 titleInput.getText(),
                                 "",
-                                locationInput.getText(),
+                                locationCombo.getValue(),
                                 dateTime
                         );
                         onAppointmentBooked.accept(newAppt);
                     }
                     statusLabel.setText("Success! Appointment booked for " + firstNameInput.getText());
                     statusLabel.setStyle("-fx-text-fill: #2e7d32;"); // Green
-                    // Clear form
                     firstNameInput.clear();
                     lastNameInput.clear();
                     titleInput.clear();
-                    locationInput.clear();
                     datePicker.setValue(LocalDate.now());
                 } else {
-                    // statusLabel.setText("Appointment not available");
                     statusLabel.setText(result);
-                    statusLabel.setStyle("-fx-text-fill: #d32f2f;"); // Red
+                    statusLabel.setStyle("-fx-text-fill: #d32f2f;");
                 }
 
             } catch (Exception ex) {
@@ -234,5 +287,36 @@ public class AppointmentBookingUI extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+
+    private static class BackendClinic {
+        private Long id;
+        private String name;
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+    }
+
+    private static class ClinicHttpClient extends BaseHttpClient {
+        ClinicHttpClient() {
+            super();
+        }
+
+        List<BackendClinic> getClinics() throws Exception {
+            return getList("/api/clinics", BackendClinic.class);
+        }
     }
 }
