@@ -116,6 +116,11 @@ public class TokenManager {
             if (userLastName != null) {
                 preferences.put(PREFS_USER_LAST_NAME, userLastName);
             }
+            try {
+                preferences.flush(); // Ensure changes are written to disk
+            } catch (Exception e) {
+                System.err.println("Failed to save auth data: " + e.getMessage());
+            }
         }
     }
     
@@ -128,6 +133,11 @@ public class TokenManager {
         preferences.remove(PREFS_USER_EMAIL);
         preferences.remove(PREFS_USER_FIRST_NAME);
         preferences.remove(PREFS_USER_LAST_NAME);
+        try {
+            preferences.flush(); // Force immediate write to disk
+        } catch (Exception e) {
+            System.err.println("Failed to clear auth data: " + e.getMessage());
+        }
     }
     
     /**

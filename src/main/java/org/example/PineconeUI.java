@@ -9,6 +9,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import org.example.auth.TokenManager;
+import org.example.client.AppointmentClient;
+import org.example.client.AuthenticationService;
+import org.example.client.HomeKitClient;
+import org.example.dto.LoginRequest;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -40,12 +46,6 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-
-import org.example.auth.TokenManager;
-import org.example.client.AppointmentClient;
-import org.example.client.AuthenticationService;
-import org.example.client.HomeKitClient;
-import org.example.dto.LoginRequest;
 
 // to run: type in command line
 // mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
@@ -118,6 +118,15 @@ public class PineconeUI extends Application {
     @Override
     public void start(Stage stage) {
         this.primaryStage = stage;
+        
+        // Check if user is authenticated before showing the main app
+        if (!tokenManager.isAuthenticated()) {
+            // Not authenticated - redirect to login
+            PineconeApp welcomeApp = new PineconeApp();
+            welcomeApp.start(stage);
+            return;
+        }
+        
         stage.setTitle("Pinecone App");
         
         initializeUI();
@@ -804,7 +813,25 @@ public class PineconeUI extends Application {
         
         pinSection.getChildren().addAll(pinTitle, pinStatus, setPinBtn, removePinBtn);
         
-        content.getChildren().addAll(userInfo, pinSection);
+        // Logout Section
+        VBox logoutSection = new VBox(15);
+        logoutSection.setStyle("-fx-background-color: #FFEBEE; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: #FF5252; -fx-border-radius: 5;");
+        
+        Label logoutTitle = new Label("🚪 Account");
+        logoutTitle.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        
+        Label logoutDesc = new Label("Sign out of your account. You'll need to sign in again to access the app.");
+        logoutDesc.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        logoutDesc.setWrapText(true);
+        
+        Button logoutBtn = new Button("Logout");
+        logoutBtn.setMaxWidth(Double.MAX_VALUE);
+        logoutBtn.setStyle("-fx-background-color: #FF5252; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 12; -fx-cursor: hand; -fx-background-radius: 5;");
+        logoutBtn.setOnAction(e -> handleLogout());
+        
+        logoutSection.getChildren().addAll(logoutTitle, logoutDesc, logoutBtn);
+        
+        content.getChildren().addAll(userInfo, pinSection, logoutSection);
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
@@ -906,6 +933,33 @@ public class PineconeUI extends Application {
         });
         
         dialog.showAndWait();
+    }
+    
+    /**
+     * Handle user logout
+     * Clears authentication data and returns to login screen
+     */
+    private void handleLogout() {
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Logout");
+        confirmAlert.setHeaderText("Are you sure you want to logout?");
+        confirmAlert.setContentText("You'll need to sign in again to access the app.");
+        
+        confirmAlert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                // Clear authentication data
+                AuthenticationService authService = new AuthenticationService();
+                authService.logout();
+                
+                // Open login screen
+                LoginUI loginUI = new LoginUI();
+                Stage loginStage = new Stage();
+                loginUI.start(loginStage);
+                
+                // Close current window
+                primaryStage.close();
+            }
+        });
     }
 
     // ==================== BOOKINGS AND RESULTS PAGE ====================
