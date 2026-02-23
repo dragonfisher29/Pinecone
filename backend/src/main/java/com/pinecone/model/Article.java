@@ -25,6 +25,14 @@ public class Article {
     private String fullContent;
     
     private String author;
+
+    private Integer minAge;
+
+    private Integer maxAge;
+
+    private String sex;
+
+    private String sexualOrientation;
     
     private LocalDateTime createdAt;
     

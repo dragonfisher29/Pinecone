@@ -49,6 +49,15 @@ public class User {
     
     @Column(length = 20)
     private String phoneNumber;
+
+    @Column
+    private Integer age;
+
+    @Column(length = 20)
+    private String sex;
+
+    @Column(length = 50)
+    private String sexualOrientation;
     
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

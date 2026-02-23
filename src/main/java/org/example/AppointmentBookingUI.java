@@ -205,37 +205,36 @@ public class AppointmentBookingUI extends Application {
                     return;
                 }
 
-                int patientId = userId.intValue();
-
-                String result = MessagesToClinic.setBooking(
-                        patientId,
-                        titleInput.getText(),
-                        locationCombo.getValue(),
-                        formattedDate,
-                        formattedTime
-                );
-
-                if(result.equals("appointment booked")) {
-                    if (onAppointmentBooked != null) {
-                        Appointment newAppt = new Appointment(
-                                1,
-                                titleInput.getText(),
-                                "",
-                                locationCombo.getValue(),
-                                dateTime
-                        );
-                        onAppointmentBooked.accept(newAppt);
+                org.example.client.AppointmentClient client = new org.example.client.AppointmentClient();
+                try {
+                    client.createAppointment(userId, dateTime, titleInput.getText(), locationCombo.getValue());
+                } catch (Exception ex) {
+                    String message = ex.getMessage();
+                    if (ex instanceof IllegalArgumentException && message != null && !message.isBlank()) {
+                        statusLabel.setText(message);
+                    } else {
+                        statusLabel.setText("Booking failed. Please check your connection or try again.");
                     }
-                    statusLabel.setText("Success! Appointment booked for " + firstNameInput.getText());
-                    statusLabel.setStyle("-fx-text-fill: #2e7d32;"); // Green
-                    firstNameInput.clear();
-                    lastNameInput.clear();
-                    titleInput.clear();
-                    datePicker.setValue(LocalDate.now());
-                } else {
-                    statusLabel.setText(result);
                     statusLabel.setStyle("-fx-text-fill: #d32f2f;");
+                    return;
                 }
+
+                if (onAppointmentBooked != null) {
+                    Appointment newAppt = new Appointment(
+                            1,
+                            titleInput.getText(),
+                            "",
+                            locationCombo.getValue(),
+                            dateTime
+                    );
+                    onAppointmentBooked.accept(newAppt);
+                }
+                statusLabel.setText("Success! Appointment booked for " + firstNameInput.getText());
+                statusLabel.setStyle("-fx-text-fill: #2e7d32;");
+                firstNameInput.clear();
+                lastNameInput.clear();
+                titleInput.clear();
+                datePicker.setValue(LocalDate.now());
 
             } catch (Exception ex) {
                 statusLabel.setText("Error creating appointment.");

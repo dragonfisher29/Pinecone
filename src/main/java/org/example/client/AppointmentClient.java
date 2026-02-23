@@ -2,6 +2,9 @@ package org.example.client;
 
 import org.example.auth.TokenManager;
 
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +16,45 @@ public class AppointmentClient extends BaseHttpClient {
     public AppointmentClient() {
         super();
         this.tokenManager = TokenManager.getInstance();
+    }
+
+    public BackendAppointment createAppointment(Long userId, LocalDateTime appointmentDate, String reason, String notes) throws Exception {
+        if (userId == null) {
+            throw new IllegalArgumentException("userId is required");
+        }
+        BackendAppointment request = new BackendAppointment();
+        request.setAppointmentDate(appointmentDate);
+        request.setReason(reason);
+        request.setNotes(notes);
+
+        String jsonBody = objectMapper.writeValueAsString(request);
+
+        HttpRequest httpRequest = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/appointments/user/" + userId))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+
+        int status = response.statusCode();
+        if (status >= 200 && status < 300) {
+            if (response.body() == null || response.body().isEmpty()) {
+                return null;
+            }
+            return objectMapper.readValue(response.body(), BackendAppointment.class);
+        } else if (status == 400) {
+            String reasonHeader = response.headers()
+                    .firstValue("X-Error-Reason")
+                    .orElse(null);
+            if (reasonHeader != null && !reasonHeader.isBlank()) {
+                throw new IllegalArgumentException(reasonHeader);
+            } else {
+                throw new IllegalArgumentException("Appointment time is not available.");
+            }
+        } else {
+            throw new RuntimeException("HTTP request failed with status: " + status + ", body: " + response.body());
+        }
     }
 
     public List<org.example.Appointment> getUserAppointments(Long userId) throws Exception {

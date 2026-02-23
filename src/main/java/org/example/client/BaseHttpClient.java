@@ -24,9 +24,10 @@ public abstract class BaseHttpClient {
     /**
      * Constructor with default base URL (localhost:8080)
      * https://pinecone-production-cc62.up.railway.app
+     * http://localhost:8080
      */
     public BaseHttpClient() {
-        this("https://pinecone-production-cc62.up.railway.app");
+        this("http://localhost:8080");
     }
     
     /**

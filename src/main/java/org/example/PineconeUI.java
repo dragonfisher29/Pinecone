@@ -32,6 +32,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -419,13 +420,21 @@ public class PineconeUI extends Application {
         // Advice Section
         content.getChildren().add(createAdvicePanel());
         
-        // Personalised Articles
         Label articlesTitle = new Label("Personalised Articles");
         articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
         content.getChildren().add(articlesTitle);
 
-        //Articles with content from ArticleLibrary
-        for (Article article : ArticleLibrary.getAllArticles()) {
+        Label articlesInfo = new Label(getPersonalisedArticlesInfoText());
+        articlesInfo.setWrapText(true);
+        articlesInfo.setFont(Font.font("Arial", 12));
+        content.getChildren().add(articlesInfo);
+
+        List<Article> personalisedArticles = getPersonalisedArticles();
+        if (personalisedArticles.isEmpty()) {
+            personalisedArticles = ArticleLibrary.getAllArticles();
+        }
+
+        for (Article article : personalisedArticles) {
             content.getChildren().add(createArticleItem(article));
         }
 
@@ -464,7 +473,7 @@ public class PineconeUI extends Application {
         Label title = new Label(currentUser.getName());
         title.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         
-        Text desc = new Text("Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus sit amet diam molestie.");
+        Text desc = new Text(getPersonalisedAdviceText());
         desc.setWrappingWidth(200);
         desc.setFont(Font.font("Arial", 12));
         
@@ -472,6 +481,40 @@ public class PineconeUI extends Application {
         panel.getChildren().addAll(imagePlaceholder, textPanel);
         
         return panel;
+    }
+
+    private String getPersonalisedAdviceText() {
+        int age = currentUser.getAge();
+        String sex = normalize(currentUser.getSex());
+        String orientation = normalize(currentUser.getSexOrientation());
+
+        boolean hasAge = age > 0;
+        boolean hasSex = sex != null && !sex.isEmpty();
+        boolean hasOrientation = orientation != null && !orientation.isEmpty();
+
+        String name = currentUser.getName();
+        String greeting = (name != null && !name.isEmpty()) ? "Hi " + name + ", " : "";
+
+        if (!hasAge && !hasSex && !hasOrientation) {
+            return "Welcome to Pinecone. You can add your age, sex and sexual orientation in Profile whenever you are ready, and we will use them to tailor advice for you.";
+        }
+
+        if (hasAge && age < 25) {
+            if (hasOrientation && (orientation.equals("gay") || orientation.equals("bisexual") || orientation.equals("queer"))) {
+                return greeting + "regular STI testing and considering HIV PrEP can help you look after your sexual health.";
+            }
+            return greeting + "people under 25 are recommended to get regular STI tests if they are sexually active.";
+        }
+
+        if (hasSex && sex.equals("female")) {
+            return greeting + "you can use this app to book check-ups, plan contraception reviews and get STI testing when you need it.";
+        }
+
+        if (hasSex && sex.equals("male")) {
+            return greeting + "use Pinecone to stay on top of STI testing and get clear information about your results.";
+        }
+
+        return greeting + "your home screen shows articles and tools chosen to fit the details in your profile.";
     }
 
     private Node createArticleItem(Article article) {
@@ -489,7 +532,7 @@ public class PineconeUI extends Application {
         Label title = new Label(article.getTitle());
         title.setFont(Font.font("Arial", FontWeight.BOLD, 16));
         
-        Label badge = new Label(article.getReadType());
+        Label badge = new Label(getArticleWordCountLabel(article));
         badge.setFont(Font.font("Arial", 10));
         badge.setPadding(new Insets(2, 6, 2, 6));
         badge.setStyle("-fx-border-color: grey; -fx-border-radius: 10; -fx-text-fill: grey;");
@@ -502,6 +545,19 @@ public class PineconeUI extends Application {
         
         panel.getChildren().addAll(header, desc);
         return panel;
+    }
+
+    private String getArticleWordCountLabel(Article article) {
+        String text = article.getFullContent();
+        if (text == null || text.isBlank()) {
+            text = article.getShortDescription();
+        }
+        if (text == null || text.isBlank()) {
+            return "";
+        }
+        String[] words = text.trim().split("\\s+");
+        int wordCount = words.length;
+        return wordCount + " words";
     }
 
     // ==================== ARTICLE DETAIL PAGE ====================
@@ -529,7 +585,7 @@ public class PineconeUI extends Application {
 
         HBox.setHgrow(title, Priority.ALWAYS);
 
-        Label badge = new Label(currentArticle.getReadType());
+        Label badge = new Label(getArticleWordCountLabel(currentArticle));
         badge.setMinWidth(Region.USE_PREF_SIZE);
         badge.setMaxWidth(Region.USE_PREF_SIZE);
         badge.setStyle(
@@ -577,6 +633,81 @@ public class PineconeUI extends Application {
         );
         page.setCenter(scrollPane);
         return page;
+    }
+
+    private List<Article> getPersonalisedArticles() {
+        List<Article> allArticles = ArticleLibrary.getAllArticles();
+        List<Article> personalised = new ArrayList<>();
+        for (Article article : allArticles) {
+            if (articleMatchesCurrentUser(article)) {
+                personalised.add(article);
+            }
+        }
+        return personalised;
+    }
+
+    private String getPersonalisedArticlesInfoText() {
+        int age = currentUser.getAge();
+        String sexRaw = currentUser.getSex();
+        String orientationRaw = currentUser.getSexOrientation();
+
+        boolean hasAge = age > 0;
+        boolean hasSex = sexRaw != null && !sexRaw.trim().isEmpty();
+        boolean hasOrientation = orientationRaw != null && !orientationRaw.trim().isEmpty();
+
+        if (!hasAge && !hasSex && !hasOrientation) {
+            return "These articles come from our database and are written by health professionals. If you add your age, sex and sexual orientation in Profile, we can highlight content that is most relevant to you.";
+        }
+
+        return "These articles are loaded from our database and shown based on the details you have entered in your Profile.";
+    }
+
+    private boolean articleMatchesCurrentUser(Article article) {
+        int userAge = currentUser.getAge();
+        String userSex = normalize(currentUser.getSex());
+        String userOrientation = normalize(currentUser.getSexOrientation());
+
+        Integer minAge = article.getMinAge();
+        Integer maxAge = article.getMaxAge();
+        String articleSex = normalize(article.getSex());
+        String articleOrientation = normalize(article.getSexualOrientation());
+
+        if (minAge != null || maxAge != null) {
+            if (userAge <= 0) {
+                return false;
+            }
+            if (minAge != null && userAge < minAge) {
+                return false;
+            }
+            if (maxAge != null && userAge > maxAge) {
+                return false;
+            }
+        }
+
+        if (articleSex != null && !articleSex.isEmpty()) {
+            if (userSex == null || userSex.isEmpty() || !userSex.equals(articleSex)) {
+                return false;
+            }
+        }
+
+        if (articleOrientation != null && !articleOrientation.isEmpty()) {
+            if (userOrientation == null || userOrientation.isEmpty() || !userOrientation.equals(articleOrientation)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private String normalize(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        return trimmed.toLowerCase();
     }
 
     // ==================== SETTINGS PAGE ====================
@@ -758,6 +889,26 @@ public class PineconeUI extends Application {
         VBox content = new VBox(20);
         content.setPadding(new Insets(20));
         
+        Long profileUserId = tokenManager.getUserId();
+        if (profileUserId != null) {
+            AuthenticationService authService = new AuthenticationService();
+            try {
+                AuthenticationService.BackendUser backendUser = authService.getCurrentUserProfile();
+                if (backendUser != null) {
+                    if (backendUser.getAge() != null) {
+                        currentUser.updateAge(backendUser.getAge());
+                    }
+                    if (backendUser.getSex() != null) {
+                        currentUser.updateSex(backendUser.getSex());
+                    }
+                    if (backendUser.getSexualOrientation() != null) {
+                        currentUser.updateSexOrientation(backendUser.getSexualOrientation());
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
         // User Information Section
         VBox userInfo = new VBox(10);
         userInfo.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 15; -fx-background-radius: 5;");
@@ -767,8 +918,135 @@ public class PineconeUI extends Application {
         
         Label emailLabel = new Label("Email: " + currentUser.getEmail());
         emailLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 16));
-        
-        userInfo.getChildren().addAll(nameLabel, emailLabel);
+
+        Label personalisationTitle = new Label("Personal details for tailored advice");
+        personalisationTitle.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+
+        Label personalisationInfo = new Label("Your age, sex and sexual orientation are only used inside this app to tailor advice. They are not shown to other people.");
+        personalisationInfo.setWrapText(true);
+
+        HBox ageRow = new HBox(10);
+        ageRow.setAlignment(Pos.CENTER_LEFT);
+        Label ageLabel = new Label("Age:");
+        TextField ageField = new TextField();
+        if (currentUser.getAge() > 0) {
+            ageField.setText(String.valueOf(currentUser.getAge()));
+        }
+        ageField.setPromptText("Enter your age");
+        ageField.setPrefWidth(80);
+        ageRow.getChildren().addAll(ageLabel, ageField);
+
+        HBox sexRow = new HBox(10);
+        sexRow.setAlignment(Pos.CENTER_LEFT);
+        Label sexLabel = new Label("Sex:");
+        ComboBox<String> sexCombo = new ComboBox<>();
+        sexCombo.getItems().addAll("Female", "Male", "Intersex", "Prefer not to say");
+        if (currentUser.getSex() != null && !currentUser.getSex().isEmpty()) {
+            sexCombo.setValue(currentUser.getSex());
+        }
+        sexRow.getChildren().addAll(sexLabel, sexCombo);
+
+        HBox orientationRow = new HBox(10);
+        orientationRow.setAlignment(Pos.CENTER_LEFT);
+        Label orientationLabel = new Label("Sexual orientation:");
+        ComboBox<String> orientationCombo = new ComboBox<>();
+        orientationCombo.getItems().addAll(
+                "Straight",
+                "Gay",
+                "Lesbian",
+                "Bisexual",
+                "Asexual",
+                "Queer",
+                "Questioning",
+                "Prefer not to say"
+        );
+        if (currentUser.getSexOrientation() != null && !currentUser.getSexOrientation().isEmpty()) {
+            orientationCombo.setValue(currentUser.getSexOrientation());
+        }
+        orientationRow.getChildren().addAll(orientationLabel, orientationCombo);
+
+        Button saveDetailsButton = new Button("Save personal details");
+        saveDetailsButton.setMaxWidth(Double.MAX_VALUE);
+        saveDetailsButton.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 8; -fx-background-radius: 5;");
+        saveDetailsButton.setOnAction(e -> {
+            boolean updated = false;
+            Integer backendAge = null;
+            String backendSex = null;
+            String backendOrientation = null;
+
+            String ageText = ageField.getText() != null ? ageField.getText().trim() : "";
+            if (!ageText.isEmpty()) {
+                try {
+                    int age = Integer.parseInt(ageText);
+                    if (currentUser.updateAge(age)) {
+                        updated = true;
+                        backendAge = age;
+                    } else {
+                        Alert alert = new Alert(Alert.AlertType.ERROR);
+                        alert.setTitle("Invalid age");
+                        alert.setHeaderText(null);
+                        alert.setContentText("Please enter a valid age greater than 0.");
+                        alert.showAndWait();
+                        return;
+                    }
+                } catch (NumberFormatException ex) {
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+                    alert.setTitle("Invalid age");
+                    alert.setHeaderText(null);
+                    alert.setContentText("Please enter a number for your age.");
+                    alert.showAndWait();
+                    return;
+                }
+            }
+
+            String selectedSex = sexCombo.getValue();
+            if (selectedSex != null && !selectedSex.isEmpty()) {
+                if (currentUser.updateSex(selectedSex)) {
+                    updated = true;
+                    backendSex = selectedSex;
+                }
+            }
+
+            String selectedOrientation = orientationCombo.getValue();
+            if (selectedOrientation != null && !selectedOrientation.isEmpty()) {
+                if (currentUser.updateSexOrientation(selectedOrientation)) {
+                    updated = true;
+                    backendOrientation = selectedOrientation;
+                }
+            }
+
+            if (updated) {
+                Long userId = tokenManager.getUserId();
+                if (userId != null) {
+                    AuthenticationService authService = new AuthenticationService();
+                    try {
+                        authService.updateCurrentUserProfile(backendAge, backendSex, backendOrientation);
+                    } catch (Exception ex) {
+                        Alert error = new Alert(Alert.AlertType.ERROR);
+                        error.setTitle("Could not save to server");
+                        error.setHeaderText(null);
+                        error.setContentText("Your details are saved on this device, but we could not update them on the server right now.");
+                        error.showAndWait();
+                    }
+                }
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Details saved");
+                alert.setHeaderText(null);
+                alert.setContentText("Your details have been saved. Advice on the home screen will now be tailored to you.");
+                alert.showAndWait();
+            }
+        });
+
+        userInfo.getChildren().addAll(
+                nameLabel,
+                emailLabel,
+                personalisationTitle,
+                personalisationInfo,
+                ageRow,
+                sexRow,
+                orientationRow,
+                saveDetailsButton
+        );
         
         // PIN Security Section
         VBox pinSection = new VBox(15);

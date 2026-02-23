@@ -98,6 +98,10 @@ public class AppointmentService {
             }
         }
 
+        if (appointment.getStatus() == null) {
+            appointment.setStatus(Appointment.AppointmentStatus.SCHEDULED);
+        }
+
         appointment.setUser(user);
         appointment.setClinic(clinic);
         return appointmentRepository.save(appointment);

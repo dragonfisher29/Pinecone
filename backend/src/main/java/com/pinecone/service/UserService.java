@@ -50,6 +50,9 @@ public class UserService {
         user.setFirstName(userDetails.getFirstName());
         user.setLastName(userDetails.getLastName());
         user.setEmail(userDetails.getEmail());
+        user.setAge(userDetails.getAge());
+        user.setSex(userDetails.getSex());
+        user.setSexualOrientation(userDetails.getSexualOrientation());
         
         return userRepository.save(user);
     }
