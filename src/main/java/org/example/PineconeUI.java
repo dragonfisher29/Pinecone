@@ -78,6 +78,7 @@ public class PineconeUI extends Application {
     private static final String HOME_TEST_KIT_PAGE = "homeTestKit";
     private static final String HOME_KIT_HISTORY_PAGE = "homeKitHistory";
     private static final String MY_DATA_PAGE = "myData";
+    private static final String SEARCH_PAGE = "search";
     
     private Article currentArticle;
     private TestResult currentTestResult;
@@ -303,6 +304,9 @@ public class PineconeUI extends Application {
                 break;
             case MY_DATA_PAGE:
                 page = createMyDataPage();
+                break;
+            case SEARCH_PAGE:
+                page = SearchUI.createSearchPage();
                 break;
         }
 
@@ -2295,6 +2299,7 @@ public class PineconeUI extends Application {
         homeBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
         
         Button searchBtn = createNavButton("search.png", "🔍", "Search");
+        searchBtn.setOnAction(e -> navigateTo(SEARCH_PAGE));
         
         Button profileBtn = createNavButton("profile.png", "👤", "Profile");
         profileBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
