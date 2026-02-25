@@ -68,6 +68,7 @@ public class PineconeUI extends Application {
     private static final String NOTIFICATIONS_PAGE = "notifications";
     private static final String SETTINGS_PAGE = "settings";
     private static final String PROFILE_PAGE = "profile";
+    private static final String NOTIF_SETTINGS_PAGE = "notifSettings";
     private static final String BOOKINGS_AND_RESULTS_PAGE = "bookingsAndResults";
     private static final String BOOK_APPOINTMENT_PAGE = "bookAppointment";
     private static final String MY_APPOINTMENTS_PAGE = "myAppointments";
@@ -271,6 +272,9 @@ public class PineconeUI extends Application {
                 break;
             case PROFILE_PAGE:
                 page = createProfilePage();
+                break;
+            case NOTIF_SETTINGS_PAGE:
+                page = createNotifSettingsPage();
                 break;
             case BOOKINGS_AND_RESULTS_PAGE:
                 page = createBookingsAndResultsPage();
@@ -717,7 +721,7 @@ public class PineconeUI extends Application {
         page.setTop(createHeader("Settings", true));
         
         VBox list = new VBox();
-        String[] items = {"Profile", "Appearance", "Notifications", "Account", "My Data", "Privacy"};
+        String[] items = {"Profile", "Appearance", "Notification Settings", "Account", "My Data", "Privacy"};
         String[] icons = {"profile.png", "appearance.png", "bell.png", "profile.png", "data.png", "privacy.png"};
         String[] emojis = {"👤", "🎨", "🔔", "👤", "📊", "🔒"};
         
@@ -725,7 +729,11 @@ public class PineconeUI extends Application {
             HBox item = createListItem(icons[i], emojis[i], items[i]);
             if (items[i].equals("Profile")) {
                 item.setOnMouseClicked(e -> navigateTo(PROFILE_PAGE));
-            } else if (items[i].equals("My Data")) {
+            }
+            else if (items[i].equals("Notification Settings")) {
+                item.setOnMouseClicked(e -> navigateTo(NOTIF_SETTINGS_PAGE));
+            }
+            else if (items[i].equals("My Data")) {
                 item.setOnMouseClicked(e -> navigateTo(MY_DATA_PAGE));
             }
             list.getChildren().add(item);
@@ -1118,7 +1126,20 @@ public class PineconeUI extends Application {
         
         return page;
     }
-    
+
+    private Node createNotifSettingsPage(){
+        BorderPane page = new BorderPane();
+        page.setStyle("-fx-background-color: white;");
+
+        HBox header = createHeader("Notification Settings", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+        header.getChildren().add(0, backBtn);
+        page.setTop(header);
+
+        return page;
+    }
+
     private void showSetupPinDialog() {
         Dialog<String> dialog = new Dialog<>();
         PinManager pinManager = PinManager.getInstance();
