@@ -1137,6 +1137,226 @@ public class PineconeUI extends Application {
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
+        //Custom notification settings
+        CustomSettings.Store store = new CustomSettings.Store();
+        CustomSettings.Formatter formatter = new CustomSettings.Formatter();
+        CustomSettings settings = store.load();
+
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(20));
+
+        Label intro = new Label("Customise notification titles and messages.");
+        intro.setTextFill(Color.GRAY);
+
+
+        javafx.scene.control.CheckBox customToggle = new javafx.scene.control.CheckBox("Custom notifications");
+        customToggle.setSelected(false);
+        customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+
+        Runnable updateToggleStyle = () -> {
+            if (customToggle.isSelected()) {
+                customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2E7D32;");
+            } else {
+                customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+            }
+        };
+        updateToggleStyle.run();
+
+
+        Label typeLabel = new Label("Notification type");
+        typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+
+        ComboBox<CustomSettings.NotificationType> typeCombo = new ComboBox<>();
+        typeCombo.getItems().addAll(CustomSettings.NotificationType.values());
+        typeCombo.setMaxWidth(Double.MAX_VALUE);
+
+        javafx.scene.control.CheckBox enabledCheck = new javafx.scene.control.CheckBox("Enabled");
+        enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+
+        Label titleLabel = new Label("Type your custom title here");
+        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+
+        TextField titleField = new TextField();
+        titleField.setPromptText("e.g. Reminder, Update, Pinecone");
+
+        Label bodyLabel = new Label("Type your notification description here");
+        bodyLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+
+        TextArea bodyArea = new TextArea();
+        bodyArea.setPromptText("e.g. Your appointment is on {date} at {time}");
+        bodyArea.setWrapText(true);
+        bodyArea.setPrefRowCount(4);
+
+        Label previewTitle = new Label();
+        previewTitle.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+
+        Label previewBody = new Label();
+        previewBody.setWrapText(true);
+
+        VBox previewBox = new VBox(6, new Label("Preview"), previewTitle, previewBody);
+        previewBox.setPadding(new Insets(12));
+        previewBox.setStyle("-fx-background-color: #F5F5F5; -fx-background-radius: 10;");
+
+        Button saveBtn = new Button("Save");
+        saveBtn.setMaxWidth(Double.MAX_VALUE);
+        saveBtn.setStyle(
+                "-fx-background-color: #4CAF50;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 10;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-cursor: hand;"
+        );
+
+        Button resetBtn = new Button("Reset to defaults");
+        resetBtn.setMaxWidth(Double.MAX_VALUE);
+        resetBtn.setStyle(
+                "-fx-background-color: #FF9800;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-padding: 10;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-cursor: hand;"
+        );
+
+        Runnable updateEnabledStyle = () -> {
+            if (enabledCheck.isSelected()) {
+                enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2E7D32;");
+            } else {
+                enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+            }
+        };
+
+        Runnable loadSelectedIntoUI = () -> {
+            CustomSettings.NotificationType t = typeCombo.getValue();
+            if (t == null) return;
+
+            enabledCheck.setSelected(settings.isEnabled(t));
+            titleField.setText(settings.getTitleTemplate(t));
+            bodyArea.setText(settings.getBodyTemplate(t));
+            updateEnabledStyle.run();
+        };
+
+        java.util.function.Function<CustomSettings.NotificationType, java.util.Map<String, String>> previewTokensFor = (t) -> {
+            if (t == null) return java.util.Map.of();
+            return switch (t) {
+                case APPOINTMENT_REMINDER -> java.util.Map.of(
+                        "appointment", "General Checkup",
+                        "location", "Main Clinic",
+                        "date", "27 Feb",
+                        "time", "09:00"
+                );
+                case TEST_RESULT_READY -> java.util.Map.of("testName", "Chlamydia");
+                case NEW_ARTICLE -> java.util.Map.of("topic", "sexual health");
+                case TEST_KIT_ORDERED -> java.util.Map.of("orderId", "1001");
+                case TEST_KIT_DELIVERED -> java.util.Map.of("orderId", "1001");
+            };
+        };
+
+        Runnable updatePreview = () -> {
+            CustomSettings.NotificationType t = typeCombo.getValue();
+            if (t == null) return;
+
+            java.util.Map<String, String> tokens = previewTokensFor.apply(t);
+
+            String title = formatter.format(titleField.getText(), tokens);
+            String body  = formatter.format(bodyArea.getText(), tokens);
+
+            previewTitle.setText(title.isBlank() ? "(No title)" : title);
+            previewBody.setText(body.isBlank() ? "(No message)" : body);
+        };
+
+        typeCombo.setOnAction(e -> {
+            loadSelectedIntoUI.run();
+            updatePreview.run();
+        });
+
+        enabledCheck.setOnAction(e -> {
+            updateEnabledStyle.run();
+            updatePreview.run();
+        });
+
+        titleField.textProperty().addListener((obs, o, n) -> updatePreview.run());
+        bodyArea.textProperty().addListener((obs, o, n) -> updatePreview.run());
+
+        saveBtn.setOnAction(e -> {
+            CustomSettings.NotificationType t = typeCombo.getValue();
+            if (t == null) return;
+
+            settings.setEnabled(t, enabledCheck.isSelected());
+            settings.setTitleTemplate(t, titleField.getText());
+            settings.setBodyTemplate(t, bodyArea.getText());
+
+            store.save(settings);
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Saved");
+            alert.setHeaderText(null);
+            alert.setContentText("Notification settings saved.");
+            alert.showAndWait();
+        });
+
+        resetBtn.setOnAction(e -> {
+            CustomSettings defaults = new CustomSettings();
+
+            for (CustomSettings.NotificationType t : CustomSettings.NotificationType.values()) {
+                settings.setEnabled(t, defaults.isEnabled(t));
+                settings.setTitleTemplate(t, defaults.getTitleTemplate(t));
+                settings.setBodyTemplate(t, defaults.getBodyTemplate(t));
+            }
+
+            store.save(settings);
+            loadSelectedIntoUI.run();
+            updatePreview.run();
+        });
+
+
+        VBox advancedPanel = new VBox(14,
+                typeLabel, typeCombo,
+                enabledCheck,
+                titleLabel, titleField,
+                bodyLabel, bodyArea,
+                previewBox,
+                saveBtn, resetBtn
+        );
+
+        advancedPanel.setVisible(customToggle.isSelected());
+        advancedPanel.setManaged(customToggle.isSelected());
+
+        customToggle.setOnAction(e -> {
+            updateToggleStyle.run();
+            boolean on = customToggle.isSelected();
+            advancedPanel.setVisible(on);
+            advancedPanel.setManaged(on);
+
+            if (on) {
+                if (typeCombo.getValue() == null) {
+                    typeCombo.getSelectionModel().select(CustomSettings.NotificationType.APPOINTMENT_REMINDER);
+                }
+                loadSelectedIntoUI.run();
+                updatePreview.run();
+            }
+        });
+
+
+        typeCombo.getSelectionModel().select(CustomSettings.NotificationType.APPOINTMENT_REMINDER);
+        loadSelectedIntoUI.run();
+        updatePreview.run();
+        updateEnabledStyle.run();
+
+        content.getChildren().addAll(
+                intro,
+                customToggle,
+                advancedPanel
+        );
+
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setStyle("-fx-background-color: white; -fx-background: white;");
+        page.setCenter(scroll);
+
         return page;
     }
 
