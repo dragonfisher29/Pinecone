@@ -18,11 +18,9 @@ public class CustomSettings {
     private final Map<NotificationType, String> bodyTemplate = new EnumMap<>(NotificationType.class);
 
     public CustomSettings() {
-        // Default - all enabled
         for (NotificationType t : NotificationType.values()) {
             enabled.put(t, true);
         }
-
 
         titleTemplate.put(NotificationType.APPOINTMENT_REMINDER, "Appointment Reminder");
         bodyTemplate.put(NotificationType.APPOINTMENT_REMINDER,
@@ -69,7 +67,60 @@ public class CustomSettings {
         bodyTemplate.put(type, template == null ? "" : template.trim());
     }
 
-    public Map<NotificationType, Boolean> enabledMap() { return enabled; }
-    public Map<NotificationType, String> titleTemplateMap() { return titleTemplate; }
-    public Map<NotificationType, String> bodyTemplateMap() { return bodyTemplate; }
+    //store
+    public static class Store {
+        private static final String NODE = "org.example.pinecone.notifications";
+        private final java.util.prefs.Preferences prefs =
+                java.util.prefs.Preferences.userRoot().node(NODE);
+
+        public CustomSettings load() {
+            CustomSettings settings = new CustomSettings();
+
+            for (NotificationType type : NotificationType.values()) {
+                settings.setEnabled(
+                        type,
+                        prefs.getBoolean(type.name() + ".enabled", settings.isEnabled(type))
+                );
+
+                settings.setTitleTemplate(
+                        type,
+                        prefs.get(type.name() + ".title", settings.getTitleTemplate(type))
+                );
+
+                settings.setBodyTemplate(
+                        type,
+                        prefs.get(type.name() + ".body", settings.getBodyTemplate(type))
+                );
+            }
+
+            return settings;
+        }
+
+        public void save(CustomSettings settings) {
+            for (NotificationType type : NotificationType.values()) {
+                prefs.putBoolean(type.name() + ".enabled", settings.isEnabled(type));
+                prefs.put(type.name() + ".title", settings.getTitleTemplate(type));
+                prefs.put(type.name() + ".body", settings.getBodyTemplate(type));
+            }
+        }
+    }
+
+    //formatter
+    public static class Formatter {
+        public String format(String template, java.util.Map<String, String> tokens) {
+            if (template == null) return "";
+
+            String result = template;
+
+            if (tokens != null) {
+                for (java.util.Map.Entry<String, String> entry : tokens.entrySet()) {
+                    String placeholder = "{" + entry.getKey() + "}";
+                    String value = entry.getValue() == null ? "" : entry.getValue();
+                    result = result.replace(placeholder, value);
+                }
+            }
+
+            return result;
+        }
+    }
 }
