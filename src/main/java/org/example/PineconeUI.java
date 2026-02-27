@@ -82,6 +82,7 @@ public class PineconeUI extends Application {
     private Article currentArticle;
     private TestResult currentTestResult;
     private AppTestResults.ClinicTest currentClinicTest;
+    private static int notificationStyle = 0; // 0 is default, 1 is neutral, 2 is custom
 
     // Constructor for JavaFX (no-args required)
     public PineconeUI() {
@@ -369,7 +370,7 @@ public class PineconeUI extends Application {
             topRow.getChildren().add(dot);
         }
         
-        Label titleLabel = new Label(notification.getTitle());
+        Label titleLabel = new Label(notification.displayTitle(notificationStyle));
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
         
         Region spacer = new Region();
@@ -381,7 +382,7 @@ public class PineconeUI extends Application {
         
         topRow.getChildren().addAll(titleLabel, spacer, timeLabel);
         
-        Label msgLabel = new Label(notification.getContents());
+        Label msgLabel = new Label(notification.displayContents(notificationStyle));
         msgLabel.setFont(Font.font("Arial", 14));
         msgLabel.setWrapText(true);
         
@@ -721,7 +722,7 @@ public class PineconeUI extends Application {
         page.setTop(createHeader("Settings", true));
         
         VBox list = new VBox();
-        String[] items = {"Profile", "Appearance", "Notification Settings", "Account", "My Data", "Privacy"};
+        String[] items = {"Profile", "Appearance", "Notifications", "Account", "My Data", "Privacy"};
         String[] icons = {"profile.png", "appearance.png", "bell.png", "profile.png", "data.png", "privacy.png"};
         String[] emojis = {"👤", "🎨", "🔔", "👤", "📊", "🔒"};
         
@@ -730,7 +731,7 @@ public class PineconeUI extends Application {
             if (items[i].equals("Profile")) {
                 item.setOnMouseClicked(e -> navigateTo(PROFILE_PAGE));
             }
-            else if (items[i].equals("Notification Settings")) {
+            else if (items[i].equals("Notifications")) {
                 item.setOnMouseClicked(e -> navigateTo(NOTIF_SETTINGS_PAGE));
             }
             else if (items[i].equals("My Data")) {
@@ -1131,19 +1132,39 @@ public class PineconeUI extends Application {
         BorderPane page = new BorderPane();
         page.setStyle("-fx-background-color: white;");
 
-        HBox header = createHeader("Notification Settings", false);
+        HBox header = createHeader("Notifications", false);
         Button backBtn = createIconButton(null, "←", 24);
         backBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
         header.getChildren().add(0, backBtn);
         page.setTop(header);
+
+        //Neutral notification settings
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(20));
+
+        Label neutralIntro = new Label("Change content of notifications to be non explicit.");
+        neutralIntro.setTextFill(Color.GRAY);
+
+        javafx.scene.control.CheckBox neutralToggle = new javafx.scene.control.CheckBox("Neutral notifications");
+        neutralToggle.setSelected(false);
+        neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+
+
+
+
+        content.getChildren().addAll(neutralIntro, neutralToggle);
+
+
+
+        /// ////////////////
 
         //Custom notification settings
         CustomSettings.Store store = new CustomSettings.Store();
         CustomSettings.Formatter formatter = new CustomSettings.Formatter();
         CustomSettings settings = store.load();
 
-        VBox content = new VBox(14);
-        content.setPadding(new Insets(20));
+        //VBox content = new VBox(14);
+        //content.setPadding(new Insets(20));
 
         Label intro = new Label("Customise notification titles and messages.");
         intro.setTextFill(Color.GRAY);
@@ -1161,7 +1182,6 @@ public class PineconeUI extends Application {
             }
         };
         updateToggleStyle.run();
-
 
         Label typeLabel = new Label("Notification type");
         typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -1325,6 +1345,23 @@ public class PineconeUI extends Application {
         advancedPanel.setVisible(customToggle.isSelected());
         advancedPanel.setManaged(customToggle.isSelected());
 
+        neutralToggle.setOnAction(e -> {
+            if (neutralToggle.isSelected()) {
+                customToggle.setSelected(false);
+                advancedPanel.setVisible(false);
+                advancedPanel.setManaged(false);
+                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2E7D32;");
+                updateEnabledStyle.run();
+                updateToggleStyle.run();
+                notificationStyle = 1;
+            }
+            else{
+                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+                notificationStyle = 0;
+            }
+            System.out.println(notificationStyle);
+        });
+
         customToggle.setOnAction(e -> {
             updateToggleStyle.run();
             boolean on = customToggle.isSelected();
@@ -1332,12 +1369,19 @@ public class PineconeUI extends Application {
             advancedPanel.setManaged(on);
 
             if (on) {
+                neutralToggle.setSelected(false);
+                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
                 if (typeCombo.getValue() == null) {
                     typeCombo.getSelectionModel().select(CustomSettings.NotificationType.APPOINTMENT_REMINDER);
                 }
                 loadSelectedIntoUI.run();
                 updatePreview.run();
+                notificationStyle = 2;
             }
+            else {
+                notificationStyle = 0;}
+            System.out.println(notificationStyle);
+
         });
 
 
