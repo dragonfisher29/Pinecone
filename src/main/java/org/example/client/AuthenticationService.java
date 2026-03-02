@@ -164,14 +164,24 @@ public class AuthenticationService extends BaseHttpClient {
         if (userId == null) {
             return;
         }
-        BackendUser user = new BackendUser();
-        user.setId(userId);
-        user.setFirstName(tokenManager.getUserFirstName());
-        user.setLastName(tokenManager.getUserLastName());
-        user.setEmail(tokenManager.getUserEmail());
+        
+        // Fetch current user details first to ensure we have all required fields (firstName, lastName, etc.)
+        // This prevents sending null values for required fields that aren't being updated
+        BackendUser user = getCurrentUserProfile();
+        
+        if (user == null) {
+            // If we can't fetch the user, try to construct from token manager as fallback
+            user = new BackendUser();
+            user.setId(userId);
+            user.setFirstName(tokenManager.getUserFirstName());
+            user.setLastName(tokenManager.getUserLastName());
+            user.setEmail(tokenManager.getUserEmail());
+        }
+        
         user.setAge(age);
         user.setSex(sex);
         user.setSexualOrientation(sexualOrientation);
+        
         put("/api/users/" + userId, user, BackendUser.class);
     }
     

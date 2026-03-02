@@ -53,6 +53,7 @@ public class UserService {
         user.setAge(userDetails.getAge());
         user.setSex(userDetails.getSex());
         user.setSexualOrientation(userDetails.getSexualOrientation());
+        user.setPhoneNumber(userDetails.getPhoneNumber());
         
         return userRepository.save(user);
     }
