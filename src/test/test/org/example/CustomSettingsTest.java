@@ -8,6 +8,7 @@ import static org.junit.Assert.*;
 
 public class CustomSettingsTest {
 
+
     @Test
     public void defaultNotificationsAreEnabled() {
         CustomSettings settings = new CustomSettings();
