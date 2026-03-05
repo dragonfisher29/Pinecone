@@ -110,6 +110,49 @@ public class MessagesToClinic{
     }
 
     public static String setBooking(int patientId, String title, String location, String date, String time, String... fileNames){
+        if (fileNames.length > 0) {
+            String fileName = fileNames[0];
+            try {
+                List<String[]> allRows = new ArrayList<>();
+                CSVReader reader = new CSVReader(new FileReader(fileName));
+                String[] row;
+                boolean found = false;
+                boolean success = false;
+                
+                while ((row = reader.readNext()) != null) {
+                    // Check if row is valid data (skip header if checking content, but we need to write it back)
+                    if (row.length >= 6 && row[4].equals(date) && row[5].equals(time)) {
+                        found = true;
+                        if (row[0].equals("0")) {
+                            // Available slot
+                            row[0] = String.valueOf(patientId);
+                            row[1] = "booked";
+                            row[2] = title;
+                            row[3] = location;
+                            success = true;
+                        } else {
+                            // Already booked
+                            reader.close();
+                            return "appointment not available";
+                        }
+                    }
+                    allRows.add(row);
+                }
+                reader.close();
+                
+                if (success) {
+                    CSVWriter writer = new CSVWriter(new FileWriter(fileName));
+                    writer.writeAll(allRows);
+                    writer.close();
+                    return "appointment booked";
+                } else {
+                    return "appointment not available";
+                }
+            } catch (Exception e) {
+                return "booking failed: " + e;
+            }
+        }
+
         try {
             DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
             DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");

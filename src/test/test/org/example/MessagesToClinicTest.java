@@ -1,4 +1,4 @@
-package test.org.example;
+package org.example;
 
 import java.util.Arrays;
 import java.util.List;

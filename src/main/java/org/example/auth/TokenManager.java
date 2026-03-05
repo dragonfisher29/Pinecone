@@ -65,13 +65,20 @@ public class TokenManager {
     private String userFirstName;
     private String userLastName;
     
-    private TokenManager() {
-        // Private constructor for singleton
+    protected TokenManager() {
+        // Protected constructor for testing/subclassing
         this.preferences = Preferences.userNodeForPackage(TokenManager.class);
         this.objectMapper = new ObjectMapper();
         
         // Load saved authentication data on initialization
         loadAuthData();
+    }
+    
+    /**
+     * Set singleton instance for testing purposes
+     */
+    public static void setInstance(TokenManager mockInstance) {
+        instance = mockInstance;
     }
     
     /**
@@ -84,7 +91,7 @@ public class TokenManager {
         return instance;
     }
     
-    private void loadAuthData() {
+    protected void loadAuthData() {
         String storedToken = preferences.get(PREFS_JWT_TOKEN, null);
         
         if (storedToken != null && !isTokenExpired(storedToken)) {
@@ -101,7 +108,7 @@ public class TokenManager {
         }
     }
     
-    private void saveAuthData() {
+    protected void saveAuthData() {
         if (jwtToken != null) {
             preferences.put(PREFS_JWT_TOKEN, jwtToken);
             if (userId != null) {
@@ -127,7 +134,7 @@ public class TokenManager {
     /**
      * Clear persisted authentication data
      */
-    private void clearPersistedAuth() {
+    protected void clearPersistedAuth() {
         preferences.remove(PREFS_JWT_TOKEN);
         preferences.remove(PREFS_USER_ID);
         preferences.remove(PREFS_USER_EMAIL);
