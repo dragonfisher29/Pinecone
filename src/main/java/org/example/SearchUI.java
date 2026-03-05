@@ -41,7 +41,14 @@ public class SearchUI {
 			}
 
 			for (Article a : results) {
+				// each result is an article item that can be clicked
 				HBox item = new HBox(8);
+				item.setCursor(javafx.scene.Cursor.HAND);
+				item.setOnMouseClicked(e -> {
+					// uses main UI to show the article detail
+					PineconeUI.openArticle(a);
+				});
+
 				Label title = new Label(a.getTitle() == null ? "(no title)" : a.getTitle());
 				title.setStyle("-fx-font-weight: bold;");
 				Label desc = new Label(a.getShortDescription() == null ? "" : a.getShortDescription());

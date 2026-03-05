@@ -53,6 +53,9 @@ import javafx.stage.Stage;
 
 public class PineconeUI extends Application {
 
+    // keep a reference to the running UI so that other components can interact with it
+    private static PineconeUI instance;
+
     private Stage primaryStage;
     private BorderPane rootLayout;
     private StackPane contentArea;
@@ -111,6 +114,14 @@ public class PineconeUI extends Application {
     }
 
     // Constructor for direct usage if needed (though Application.launch creates its own instance)
+
+    //Static herlper for other classes to open an article
+    public static void openArticle(Article article) {
+        if (instance != null) {
+            instance.currentArticle = article;
+            instance.navigateTo(ARTICLE_DETAIL_PAGE);
+        }
+    }
     public PineconeUI(User user) {
         this.currentUser = user;
     }
@@ -121,6 +132,8 @@ public class PineconeUI extends Application {
 
     @Override
     public void start(Stage stage) {
+        // store instance for static access
+        instance = this;
         this.primaryStage = stage;
         
         // Check if user is authenticated before showing the main app
