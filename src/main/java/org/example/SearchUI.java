@@ -4,6 +4,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Cursor;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
@@ -48,14 +49,23 @@ public class SearchUI {
 		go.setPrefHeight(36);
 		go.setStyle("-fx-background-color: #E6E6EB; -fx-border-color: #C8C8C8; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
 
+		// Filter for read length
+		javafx.scene.control.ComboBox<String> filterBox = new javafx.scene.control.ComboBox<>();
+		filterBox.getItems().addAll("All", "Short read", "Long read");
+		filterBox.setValue("All");
+		filterBox.setPrefHeight(36);
+		filterBox.setPrefWidth(72);
+		filterBox.setStyle("-fx-background-color: #E6E6EB; -fx-border-color: #C8C8C8; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
+
 		cachedResultsBox = new VBox(8);
 
 		HBox searchBar = new HBox(8);
-		searchBar.getChildren().addAll(cachedInput, go);
+		searchBar.getChildren().addAll(cachedInput, go, filterBox);
 		HBox.setHgrow(cachedInput, Priority.ALWAYS);
 
 		Runnable doSearch = () -> {
 			String keyword = cachedInput.getText();
+			String filter = filterBox.getValue();
 			cachedResultsBox.getChildren().clear();
 			if (keyword == null || keyword.trim().isEmpty()) {
 				cachedResultsBox.getChildren().add(new Label("Enter a keyword and press Go"));
@@ -63,6 +73,14 @@ public class SearchUI {
 			}
 
 			List<Article> results = Search.searchArticles(keyword);
+			if (!"All".equals(filter)) {
+				boolean wantShort = filter.equals("Short read");
+				results.removeIf(a -> {
+					if (a.getReadType() == null) return true;
+					return wantShort ? !a.getReadType().equalsIgnoreCase("Short read")
+						: !a.getReadType().equalsIgnoreCase("Long read");
+				});
+			}
 			if (results.isEmpty()) {
 				cachedResultsBox.getChildren().add(new Label("No articles found for \"" + keyword + "\""));
 				return;
@@ -90,6 +108,7 @@ public class SearchUI {
 
 		go.setOnAction(e -> doSearch.run());
 		cachedInput.setOnAction(e -> doSearch.run());
+		filterBox.setOnAction(e -> doSearch.run());
 
 		root.getChildren().addAll(header, searchBar, cachedResultsBox);
 		cachedRoot = root;
