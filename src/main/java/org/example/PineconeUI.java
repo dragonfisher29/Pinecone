@@ -159,8 +159,11 @@ public class PineconeUI extends Application {
                 stage.show();
             }
         } else {
-            // No PIN set, show the app directly
+            // No PIN set, show the app directly and offer setup
             stage.show();
+            // after the UI is visible, prompt the user to create a PIN
+            // they can cancel if they don't want one now
+            showSetupPinDialog();
         }
     }
     
