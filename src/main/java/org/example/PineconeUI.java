@@ -278,6 +278,14 @@ public class PineconeUI extends Application {
     private String currentPageId;
     private String previousPageId;
 
+
+    // Makes it easier for other opages to use navigation by page ID
+    public static void openPage(String pageId) {
+        if (instance != null) {
+            instance.navigateTo(pageId);
+        }
+    }
+
     private void navigateTo(String pageId) {
         // update page history
         if (currentPageId != null && !currentPageId.equals(pageId)) {

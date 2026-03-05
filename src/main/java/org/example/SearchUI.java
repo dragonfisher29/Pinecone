@@ -26,8 +26,19 @@ public class SearchUI {
 			return cachedRoot;
 		}
 
-		VBox root = new VBox(10);
+		VBox root = new VBox(15);
 		root.setPadding(new Insets(20));
+		root.setStyle("-fx-background-color: white;");
+
+		HBox header = new HBox(10);
+		header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+		header.setPadding(new Insets(20));
+		Button backBtn = new Button("←");
+		backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-font-size: 24px;");
+		backBtn.setOnAction(e -> PineconeUI.openPage("welcome"));
+		Label titleLabel = new Label("Search");
+		titleLabel.setFont(javafx.scene.text.Font.font("Arial", javafx.scene.text.FontWeight.BOLD, 24));
+		header.getChildren().addAll(backBtn, titleLabel);
 
 		cachedInput = new TextField();
 		cachedInput.setPromptText("Type to search...");
@@ -35,8 +46,13 @@ public class SearchUI {
 
 		Button go = new Button("Go");
 		go.setPrefHeight(36);
+		go.setStyle("-fx-background-color: #E6E6EB; -fx-border-color: #C8C8C8; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
 
 		cachedResultsBox = new VBox(8);
+
+		HBox searchBar = new HBox(8);
+		searchBar.getChildren().addAll(cachedInput, go);
+		HBox.setHgrow(cachedInput, Priority.ALWAYS);
 
 		Runnable doSearch = () -> {
 			String keyword = cachedInput.getText();
@@ -56,6 +72,7 @@ public class SearchUI {
 				// The article constructed like title, bit of text, length
 				VBox item = new VBox(4);
 				item.setCursor(Cursor.HAND);
+				item.setStyle("-fx-background-color: white; -fx-padding: 10; -fx-border-color: #E0E0E0; -fx-border-radius: 5; -fx-background-radius: 5;");
 				item.setOnMouseClicked(e -> PineconeUI.openArticle(a));
 
 				Label title = new Label(a.getTitle() == null ? "(no title)" : a.getTitle());
@@ -74,7 +91,7 @@ public class SearchUI {
 		go.setOnAction(e -> doSearch.run());
 		cachedInput.setOnAction(e -> doSearch.run());
 
-		root.getChildren().addAll(cachedInput, go, cachedResultsBox);
+		root.getChildren().addAll(header, searchBar, cachedResultsBox);
 		cachedRoot = root;
 		return root;
 	}
