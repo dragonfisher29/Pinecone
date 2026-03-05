@@ -275,7 +275,8 @@ public class PineconeUI extends Application {
 
     // Navigation to another page
     private String currentPageId;
-    private String previousPageId;
+    // history stack of visited pages (excluding current)
+    private final java.util.List<String> pageHistory = new java.util.ArrayList<>();
 
 
     // Makes it easier for other opages to use navigation by page ID
@@ -286,9 +287,12 @@ public class PineconeUI extends Application {
     }
 
     private void navigateTo(String pageId) {
-        // update page history
-        if (currentPageId != null && !currentPageId.equals(pageId)) {
-            previousPageId = currentPageId;
+        navigateTo(pageId, true);
+    }
+
+    private void navigateTo(String pageId, boolean pushHistory) {
+        if (pushHistory && currentPageId != null && !currentPageId.equals(pageId)) {
+            pageHistory.add(currentPageId);
         }
         currentPageId = pageId;
 
@@ -347,6 +351,18 @@ public class PineconeUI extends Application {
         }
     }
 
+    /**
+     * Pop the last page from history and navigate there. Falls back to welcome.
+     */
+    private void goBack() {
+        if (!pageHistory.isEmpty()) {
+            String prev = pageHistory.remove(pageHistory.size() - 1);
+            navigateTo(prev, false);
+        } else {
+            navigateTo(WELCOME_PAGE, false);
+        }
+    }
+
     // ==================== NOTIFICATIONS PAGE ====================
     private Node createNotificationsPage() {
         BorderPane page = new BorderPane();
@@ -354,7 +370,7 @@ public class PineconeUI extends Application {
         
         HBox header = createHeader("Notifications", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
         
@@ -790,7 +806,7 @@ public class PineconeUI extends Application {
 
         HBox header = createHeader("My Data", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
@@ -926,7 +942,7 @@ public class PineconeUI extends Application {
         // Header with back button
         HBox header = createHeader("Profile", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
         
@@ -1169,7 +1185,7 @@ public class PineconeUI extends Application {
 
         HBox header = createHeader("Notifications", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
@@ -1603,7 +1619,7 @@ public class PineconeUI extends Application {
         // Header with back button
         HBox header = createHeader("Book Appointment", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
@@ -1634,7 +1650,7 @@ public class PineconeUI extends Application {
 
         HBox header = createHeader("My Appointments", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
@@ -1713,7 +1729,7 @@ public class PineconeUI extends Application {
         // Header with back button
         HBox header = createHeader("Order Home Kit", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         
         Button historyBtn = createIconButton(null, "🕒", 24);
@@ -1888,7 +1904,7 @@ public class PineconeUI extends Application {
         // Header with back button
         HBox header = createHeader("Order History", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(HOME_TEST_KIT_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
         
@@ -2067,7 +2083,7 @@ public class PineconeUI extends Application {
         //Header with back button
         HBox header = createHeader("Details", false);
         Button backBtn = createIconButton(null, "←", 24);
-        backBtn.setOnAction(e -> navigateTo(TEST_RESULTS_PAGE));
+        backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
@@ -2203,17 +2219,7 @@ public class PineconeUI extends Application {
         
         if (showBack) {
             Button backBtn = createIconButton(null, "←", 24);
-            // Go back to original page
-            backBtn.setOnAction(e -> {
-                if (previousPageId != null && !previousPageId.equals(ARTICLE_DETAIL_PAGE)) {
-                    navigateTo(previousPageId);
-                } else if (previousPageId != null && previousPageId.equals(ARTICLE_DETAIL_PAGE)) {
-                    // if somehow previous was also detail, fallback to welcome
-                    navigateTo(WELCOME_PAGE);
-                } else {
-                    navigateTo(WELCOME_PAGE);
-                }
-            });
+            backBtn.setOnAction(e -> goBack());
             header.getChildren().add(backBtn);
         }
         
