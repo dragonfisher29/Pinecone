@@ -273,7 +273,18 @@ public class PineconeUI extends Application {
         rootLayout.setBottom(createBottomNavigation());
     }
 
+
+    // Navigation to another page
+    private String currentPageId;
+    private String previousPageId;
+
     private void navigateTo(String pageId) {
+        // update page history
+        if (currentPageId != null && !currentPageId.equals(pageId)) {
+            previousPageId = currentPageId;
+        }
+        currentPageId = pageId;
+
         Node page = null;
         switch (pageId) {
             case WELCOME_PAGE:
@@ -2185,7 +2196,17 @@ public class PineconeUI extends Application {
         
         if (showBack) {
             Button backBtn = createIconButton(null, "←", 24);
-            backBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
+            // Go back to original page
+            backBtn.setOnAction(e -> {
+                if (previousPageId != null && !previousPageId.equals(ARTICLE_DETAIL_PAGE)) {
+                    navigateTo(previousPageId);
+                } else if (previousPageId != null && previousPageId.equals(ARTICLE_DETAIL_PAGE)) {
+                    // if somehow previous was also detail, fallback to welcome
+                    navigateTo(WELCOME_PAGE);
+                } else {
+                    navigateTo(WELCOME_PAGE);
+                }
+            });
             header.getChildren().add(backBtn);
         }
         

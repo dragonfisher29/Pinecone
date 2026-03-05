@@ -16,30 +16,39 @@ import java.util.List;
 
 public class SearchUI {
 
+	// Cached data so that navigation away and back keeps input/results
+	private static VBox cachedRoot;
+	private static TextField cachedInput;
+	private static VBox cachedResultsBox;
+
 	public static Node createSearchPage() {
+		if (cachedRoot != null) {
+			return cachedRoot;
+		}
+
 		VBox root = new VBox(10);
 		root.setPadding(new Insets(20));
 
-		TextField input = new TextField();
-		input.setPromptText("Type to search...");
-		input.setPrefHeight(36);
+		cachedInput = new TextField();
+		cachedInput.setPromptText("Type to search...");
+		cachedInput.setPrefHeight(36);
 
 		Button go = new Button("Go");
 		go.setPrefHeight(36);
 
-		VBox resultsBox = new VBox(8);
+		cachedResultsBox = new VBox(8);
 
 		Runnable doSearch = () -> {
-			String keyword = input.getText();
-			resultsBox.getChildren().clear();
+			String keyword = cachedInput.getText();
+			cachedResultsBox.getChildren().clear();
 			if (keyword == null || keyword.trim().isEmpty()) {
-				resultsBox.getChildren().add(new Label("Enter a keyword and press Go"));
+				cachedResultsBox.getChildren().add(new Label("Enter a keyword and press Go"));
 				return;
 			}
 
 			List<Article> results = Search.searchArticles(keyword);
 			if (results.isEmpty()) {
-				resultsBox.getChildren().add(new Label("No articles found for \"" + keyword + "\""));
+				cachedResultsBox.getChildren().add(new Label("No articles found for \"" + keyword + "\""));
 				return;
 			}
 
@@ -58,14 +67,15 @@ public class SearchUI {
 				typeLabel.setStyle("-fx-font-style: italic; -fx-text-fill: gray;");
 
 				item.getChildren().addAll(title, snippet, typeLabel);
-				resultsBox.getChildren().add(item);
+				cachedResultsBox.getChildren().add(item);
 			}
 		};
 
 		go.setOnAction(e -> doSearch.run());
-		input.setOnAction(e -> doSearch.run());
+		cachedInput.setOnAction(e -> doSearch.run());
 
-		root.getChildren().addAll(input, go, resultsBox);
+		root.getChildren().addAll(cachedInput, go, cachedResultsBox);
+		cachedRoot = root;
 		return root;
 	}
 
