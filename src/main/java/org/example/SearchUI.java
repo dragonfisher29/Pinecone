@@ -2,12 +2,15 @@ package org.example;
 
 import javafx.geometry.Insets;
 import javafx.scene.Node;
+import javafx.scene.Cursor;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 
 import java.util.List;
 
@@ -41,20 +44,20 @@ public class SearchUI {
 			}
 
 			for (Article a : results) {
-				// each result is an article item that can be clicked
-				HBox item = new HBox(8);
-				item.setCursor(javafx.scene.Cursor.HAND);
-				item.setOnMouseClicked(e -> {
-					// uses main UI to show the article detail
-					PineconeUI.openArticle(a);
-				});
+				// The article constructed like title, bit of text, length
+				VBox item = new VBox(4);
+				item.setCursor(Cursor.HAND);
+				item.setOnMouseClicked(e -> PineconeUI.openArticle(a));
 
 				Label title = new Label(a.getTitle() == null ? "(no title)" : a.getTitle());
 				title.setStyle("-fx-font-weight: bold;");
-				Label desc = new Label(a.getShortDescription() == null ? "" : a.getShortDescription());
-				desc.setWrapText(true);
-				HBox.setHgrow(desc, Priority.ALWAYS);
-				item.getChildren().addAll(title, desc);
+
+				TextFlow snippet = createSnippetFlow(a, keyword);
+
+				Label typeLabel = new Label(a.getReadType() == null ? "" : a.getReadType());
+				typeLabel.setStyle("-fx-font-style: italic; -fx-text-fill: gray;");
+
+				item.getChildren().addAll(title, snippet, typeLabel);
 				resultsBox.getChildren().add(item);
 			}
 		};
@@ -64,6 +67,54 @@ public class SearchUI {
 
 		root.getChildren().addAll(input, go, resultsBox);
 		return root;
+	}
+
+	// Text which contains first occurence of searched phrase
+	private static TextFlow createSnippetFlow(Article article, String keyword) {
+		String kwLower = keyword.toLowerCase();
+		String content = "";
+		if (article.getFullContent() != null && article.getFullContent().toLowerCase().contains(kwLower)) {
+			content = article.getFullContent();
+		} else if (article.getShortDescription() != null && article.getShortDescription().toLowerCase().contains(kwLower)) {
+			content = article.getShortDescription();
+		} else if (article.getTitle() != null && article.getTitle().toLowerCase().contains(kwLower)) {
+			content = article.getTitle();
+		} else if (article.getAuthor() != null && article.getAuthor().toLowerCase().contains(kwLower)) {
+			content = article.getAuthor();
+		}
+
+		int idx = content.toLowerCase().indexOf(kwLower);
+		if (idx == -1) {
+			return new TextFlow(new Text(""));
+		}
+
+		int window = 30;
+		int start = Math.max(0, idx - window);
+		int end = Math.min(content.length(), idx + keyword.length() + window);
+
+		String before = content.substring(start, idx);
+		String match = content.substring(idx, idx + keyword.length());
+		String after = content.substring(idx + keyword.length(), end);
+		if (start > 0) {
+			before = "..." + before;
+		}
+		if (end < content.length()) {
+			after = after + "...";
+		}
+
+		// make sure text snippet is single line
+		before = before.replaceAll("\\s+", " ");
+		match = match.replaceAll("\\s+", " ");
+		after = after.replaceAll("\\s+", " ");
+
+		Text t1 = new Text(before);
+		Text t2 = new Text(match);
+		t2.setStyle("-fx-font-weight: bold;");
+		Text t3 = new Text(after);
+
+		TextFlow flow = new TextFlow(t1, t2, t3);
+		flow.setMaxWidth(Double.MAX_VALUE);
+		return flow;
 	}
 
 }
