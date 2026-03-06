@@ -1011,13 +1011,11 @@ public class PineconeUI extends Application {
         Label orientationLabel = new Label("Sexual orientation:");
         ComboBox<String> orientationCombo = new ComboBox<>();
         orientationCombo.getItems().addAll(
-                "Straight",
-                "Gay",
-                "Lesbian",
+                "Heterosexual",
+                "Homosexual",
                 "Bisexual",
                 "Asexual",
-                "Queer",
-                "Questioning",
+                "Other",
                 "Prefer not to say"
         );
         if (currentUser.getSexOrientation() != null && !currentUser.getSexOrientation().isEmpty()) {
