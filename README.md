@@ -4,9 +4,7 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 
 ## Features
 
-*   **Sign-In**: Users can now sign-up and log-in
 *   **Dashboard**: A welcome screen with quick access to key features and health articles.
-    *   The search button on the bottom tab lets user search for articles, with simplistic filters.
 *   **Bookings & Results**:
     *   **Book Appointments**: Schedule visits to sexual health clinics.
     *   **Order Home Test Kits**: discreetly order kits for Chlamydia, Gonorrhea, HIV, and Syphilis.
@@ -45,9 +43,10 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 ## Getting Started
 
 ### Unfinished Features on the UI
-* Search Information is showing clickable, but does not do anything
-* The Advice section is a placeholder for now
-* Some features in the settings page
+* Search Information button on the Welcome screen is clickable but does not perform an action
+* The Advice section on the Welcome screen is a placeholder
+* Some sections in Settings (Appearance, Account, Privacy) are placeholders
+
 
 ### Installation
 
