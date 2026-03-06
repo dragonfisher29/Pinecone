@@ -16,6 +16,10 @@ public class Article {
     private Boolean published;
     private LocalDateTime publishedAt;
     private Integer viewCount;
+    private Integer minAge;
+    private Integer maxAge;
+    private String sex;
+    private String sexualOrientation;
 
     // No-arg constructor for Jackson deserialization
     public Article() {
@@ -129,5 +133,37 @@ public class Article {
 
     public void setViewCount(Integer viewCount) {
         this.viewCount = viewCount;
+    }
+
+    public Integer getMinAge() {
+        return minAge;
+    }
+
+    public void setMinAge(Integer minAge) {
+        this.minAge = minAge;
+    }
+
+    public Integer getMaxAge() {
+        return maxAge;
+    }
+
+    public void setMaxAge(Integer maxAge) {
+        this.maxAge = maxAge;
+    }
+
+    public String getSex() {
+        return sex;
+    }
+
+    public void setSex(String sex) {
+        this.sex = sex;
+    }
+
+    public String getSexualOrientation() {
+        return sexualOrientation;
+    }
+
+    public void setSexualOrientation(String sexualOrientation) {
+        this.sexualOrientation = sexualOrientation;
     }
 }

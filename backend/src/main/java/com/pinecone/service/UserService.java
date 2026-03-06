@@ -1,6 +1,8 @@
 package com.pinecone.service;
 
 import com.pinecone.entity.User;
+import com.pinecone.repository.AppointmentRepository;
+import com.pinecone.repository.HomeKitOrderRepository;
 import com.pinecone.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,8 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final HomeKitOrderRepository homeKitOrderRepository;
 
     @Transactional(readOnly = true)
     public List<User> getAllUsers() {
@@ -46,6 +50,10 @@ public class UserService {
         user.setFirstName(userDetails.getFirstName());
         user.setLastName(userDetails.getLastName());
         user.setEmail(userDetails.getEmail());
+        user.setAge(userDetails.getAge());
+        user.setSex(userDetails.getSex());
+        user.setSexualOrientation(userDetails.getSexualOrientation());
+        user.setPhoneNumber(userDetails.getPhoneNumber());
         
         return userRepository.save(user);
     }
@@ -56,5 +64,14 @@ public class UserService {
             throw new IllegalArgumentException("User not found with id: " + id);
         }
         userRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void deleteUserData(Long id) {
+        if (!userRepository.existsById(id)) {
+            throw new IllegalArgumentException("User not found with id: " + id);
+        }
+        appointmentRepository.deleteByUserId(id);
+        homeKitOrderRepository.deleteByUserId(id);
     }
 }

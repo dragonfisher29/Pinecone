@@ -37,6 +37,18 @@ public class User {
         return username;
     }
 
+    public int getAge() {
+        return age;
+    }
+
+    public String getSex() {
+        return sex;
+    }
+
+    public String getSexOrientation() {
+        return sexOrientation;
+    }
+
     public boolean updateAge(int age) {
         if (age > 0) {
             this.age = age;

@@ -1,5 +1,6 @@
 package com.pinecone.controller;
 
+import com.pinecone.dto.UpdateUserRequest;
 import com.pinecone.entity.User;
 import com.pinecone.service.UserService;
 import jakarta.validation.Valid;
@@ -20,7 +21,7 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+        return userService.getAllUsers().isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(userService.getAllUsers());
     }
 
     @GetMapping("/{id}")
@@ -48,8 +49,18 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody User user) {
+    public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
         try {
+            // Map DTO to User entity (partial update)
+            User user = new User();
+            user.setFirstName(request.getFirstName());
+            user.setLastName(request.getLastName());
+            user.setEmail(request.getEmail());
+            user.setAge(request.getAge());
+            user.setSex(request.getSex());
+            user.setSexualOrientation(request.getSexualOrientation());
+            user.setPhoneNumber(request.getPhoneNumber());
+            
             User updatedUser = userService.updateUser(id, user);
             return ResponseEntity.ok(updatedUser);
         } catch (IllegalArgumentException e) {
@@ -61,6 +72,16 @@ public class UserController {
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         try {
             userService.deleteUser(id);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{id}/data")
+    public ResponseEntity<Void> deleteUserData(@PathVariable Long id) {
+        try {
+            userService.deleteUserData(id);
             return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
