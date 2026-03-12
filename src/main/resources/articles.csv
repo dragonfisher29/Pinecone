@@ -1,0 +1,257 @@
+id,author,created_at,full_content,published,published_at,read_type,short_description,title,updated_at,view_count,max_age,min_age,sex,sexual_orientation
+2,Dr. Jane Smith,2024-11-07 18:42:15.739204,"Chlamydia is a common sexually transmitted infection (STI). It is caused by bacteria.
+                        
+                        Many people with chlamydia do not have symptoms. That is why testing matters.
+                        
+                        Testing is usually a urine sample or a swab. Treatment is antibiotics.
+                        
+                        Fun fact:
+                        Most people who test positive feel completely normal.",True,2024-11-07 18:42:15.739204,Short Read,"Simple info on chlamydia: symptoms, testing, and treatment.",Chlamydia: Now from remote DB,2024-11-07 18:42:15.739204,,,,,
+3,Dr. John Doe,2024-11-07 18:42:15.739204,"HIV is a virus that affects the immune system.
+                        
+                        HIV is not spread by hugging, sharing food, or using the same toilet.
+                        It spreads through certain body fluids, like blood and sexual fluids.
+                        
+                        Testing is the only way to know your status. Modern treatment helps people live long, healthy lives.
+                        
+                        Fun fact:
+                        With effective treatment, the virus can become undetectable.",True,2024-11-07 18:42:15.739204,Long Read,"Clear facts about HIV, how testing works, and how to reduce risk.",HIV: Testing and prevention,2024-11-07 18:42:15.739204,,,,,
+4,Dr. Elena Rodriguez,2026-03-06 11:37:00.000000,"Syphilis is a bacterial infection usually spread by sexual contact. It starts as a painless sore—typically on the genitals, rectum or mouth.
+
+Syphilis spreads from person to person via skin or mucous membrane contact with these sores. After the initial infection, the bacteria can remain inactive in your body for decades before becoming active again.
+
+Early syphilis can be cured, sometimes with a single injection of penicillin. Without treatment, syphilis can severely damage the heart, brain or other organs.
+
+Fun fact:
+Syphilis is known as 'The Great Imitator' because its symptoms look like many other diseases.",True,2026-03-06 11:37:00.000000,Long Read,Understanding the stages of syphilis and why early penicillin treatment is vital.,Syphilis: The Great Imitator,2026-03-06 11:37:00.000000,,,18.0,,
+5,dr alan,2026-03-10 16:26:44.000000,This is example full content,True,2026-03-10 16:27:05.000000,Short type,short desc,this is example,2026-03-10 16:27:40.000000,,,12.0,female,straight
+6,Dr. Gregory House,2025-01-29 00:00:00,"ED is common and often treatable.
+
+This article provides more in-depth information about Erectile Dysfunction. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Erectile Dysfunction.",True,2025-01-29 00:00:00,Short Read,ED is common and often treatable.,Managing Erectile Dysfunction (Entry 1),2025-01-29 00:00:00,804.0,100.0,18.0,,pansexual
+7,Dr. Sarah Jenkins,2025-08-05 00:00:00,"Polycystic Ovary Syndrome affects hormone levels.
+
+This article provides more in-depth information about PCOS. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of PCOS.",True,2025-08-05 00:00:00,Quick Guide,Polycystic Ovary Syndrome affects hormone levels.,Living with PCOS (Entry 2),2025-08-05 00:00:00,492.0,100.0,,male,
+8,Dr. James Wilson,2025-06-14 00:00:00,"Cervical screening tests look for HPV and abnormal cells.
+
+This article provides more in-depth information about Cervical Screening. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Cervical Screening.",True,2025-06-14 00:00:00,Long Read,Cervical screening tests look for HPV and abnormal cells.,Routine Cervical Cancer Screening (Entry 3),2025-06-14 00:00:00,470.0,100.0,18.0,female,bisexual
+9,Dr. Derek Shepherd,2025-11-04 00:00:00,"The natural end of menstrual cycles.
+
+This article provides more in-depth information about Menopause. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Menopause.",True,2025-11-04 00:00:00,Quick Guide,The natural end of menstrual cycles.,What to Expect During Menopause (Entry 4),2025-11-04 00:00:00,640.0,99.0,,,
+10,Dr. Michael Scott,2026-01-09 00:00:00,"PEP is for emergency situations within 72 hours of exposure.
+
+This article provides more in-depth information about PEP. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of PEP.",True,2026-01-09 00:00:00,Short Read,PEP is for emergency situations within 72 hours of exposure.,PEP: Emergency HIV Prevention (Entry 5),2026-01-09 00:00:00,199.0,100.0,21.0,other,pansexual
+11,Dr. Sarah Jenkins,2024-01-10 00:00:00,"Scabies is caused by tiny mites that burrow into the skin.
+
+This article provides more in-depth information about Scabies. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Scabies.",True,2024-01-10 00:00:00,Long Read,Scabies is caused by tiny mites that burrow into the skin.,Skin Health: Scabies 101 (Entry 6),2024-01-10 00:00:00,554.0,99.0,,male,queer
+12,Dr. Mark Thompson,2024-01-14 00:00:00,"Learning about the reproductive systems.
+
+This article provides more in-depth information about Anatomy. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Anatomy.",True,2024-01-14 00:00:00,Short Read,Learning about the reproductive systems.,A Guide to Human Anatomy (Entry 7),2024-01-14 00:00:00,252.0,99.0,18.0,female,bisexual
+13,Dr. Emily Chen,2026-02-28 00:00:00,"Scabies is caused by tiny mites that burrow into the skin.
+
+This article provides more in-depth information about Scabies. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Scabies.",True,2026-02-28 00:00:00,Long Read,Scabies is caused by tiny mites that burrow into the skin.,Skin Health: Scabies 101 (Entry 8),2026-02-28 00:00:00,30.0,,,other,pansexual
+14,Dr. Gregory House,2025-02-05 00:00:00,"BV is an overgrowth of bacteria naturally found in the vagina.
+
+This article provides more in-depth information about Bacterial Vaginosis. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Bacterial Vaginosis.",True,2025-02-05 00:00:00,Short Read,BV is an overgrowth of bacteria naturally found in the vagina.,Common Symptoms of BV (Entry 9),2025-02-05 00:00:00,65.0,,16.0,male,bisexual
+15,Dr. James Wilson,2025-05-27 00:00:00,"PEP is for emergency situations within 72 hours of exposure.
+
+This article provides more in-depth information about PEP. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of PEP.",True,2025-05-27 00:00:00,Quick Guide,PEP is for emergency situations within 72 hours of exposure.,PEP: Emergency HIV Prevention (Entry 10),2025-05-27 00:00:00,432.0,,18.0,,bisexual
+16,Dr. Derek Shepherd,2025-03-06 00:00:00,"Polycystic Ovary Syndrome affects hormone levels.
+
+This article provides more in-depth information about PCOS. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of PCOS.",True,2025-03-06 00:00:00,Long Read,Polycystic Ovary Syndrome affects hormone levels.,Living with PCOS (Entry 11),2025-03-06 00:00:00,216.0,99.0,21.0,male,queer
+17,Dr. Mark Thompson,2024-11-02 00:00:00,"HPV is the most common STI.
+
+This article provides more in-depth information about HPV. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of HPV.",True,2024-11-02 00:00:00,Long Read,HPV is the most common STI.,HPV: What You Need to Know (Entry 12),2024-11-02 00:00:00,489.0,100.0,21.0,other,gay
+18,Dr. Sarah Jenkins,2024-11-12 00:00:00,"Scabies is caused by tiny mites that burrow into the skin.
+
+This article provides more in-depth information about Scabies. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Scabies.",True,2024-11-12 00:00:00,Quick Guide,Scabies is caused by tiny mites that burrow into the skin.,Skin Health: Scabies 101 (Entry 13),2024-11-12 00:00:00,459.0,100.0,,,
+19,Dr. Michael Scott,2024-11-03 00:00:00,"HPV is the most common STI.
+
+This article provides more in-depth information about HPV. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of HPV.",True,2024-11-03 00:00:00,Short Read,HPV is the most common STI.,HPV: What You Need to Know (Entry 14),2024-11-03 00:00:00,895.0,100.0,21.0,male,gay
+20,Dr. Lisa Cuddy,2024-03-19 00:00:00,"Consent is clear, enthusiastic, and can be withdrawn.
+
+This article provides more in-depth information about Consent. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Consent.",True,2024-03-19 00:00:00,Quick Guide,"Consent is clear, enthusiastic, and can be withdrawn.",The Importance of Consent (Entry 15),2024-03-19 00:00:00,933.0,100.0,16.0,female,gay
+21,Dr. James Wilson,2025-03-24 00:00:00,"A positive and respectful approach to sexuality.
+
+This article provides more in-depth information about Sexual Wellness. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Sexual Wellness.",True,2025-03-24 00:00:00,Quick Guide,A positive and respectful approach to sexuality.,Improving Your Sexual Wellness (Entry 16),2025-03-24 00:00:00,983.0,99.0,18.0,other,pansexual
+22,Dr. Lisa Cuddy,2024-12-20 00:00:00,"Gonorrhea is a common bacterial STI.
+
+This article provides more in-depth information about Gonorrhea. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Gonorrhea.",True,2024-12-20 00:00:00,Quick Guide,Gonorrhea is a common bacterial STI.,Understanding Gonorrhea (Entry 17),2024-12-20 00:00:00,359.0,,,male,gay
+23,Dr. Mark Thompson,2024-04-28 00:00:00,"Learning about the reproductive systems.
+
+This article provides more in-depth information about Anatomy. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Anatomy.",True,2024-04-28 00:00:00,Quick Guide,Learning about the reproductive systems.,A Guide to Human Anatomy (Entry 18),2024-04-28 00:00:00,598.0,99.0,18.0,,queer
+24,Dr. Mark Thompson,2024-11-15 00:00:00,"PEP is for emergency situations within 72 hours of exposure.
+
+This article provides more in-depth information about PEP. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of PEP.",True,2024-11-15 00:00:00,Quick Guide,PEP is for emergency situations within 72 hours of exposure.,PEP: Emergency HIV Prevention (Entry 19),2024-11-15 00:00:00,111.0,99.0,16.0,other,queer
+25,Dr. Derek Shepherd,2024-04-20 00:00:00,"Cervical screening tests look for HPV and abnormal cells.
+
+This article provides more in-depth information about Cervical Screening. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Cervical Screening.",True,2024-04-20 00:00:00,Short Read,Cervical screening tests look for HPV and abnormal cells.,Routine Cervical Cancer Screening (Entry 20),2024-04-20 00:00:00,52.0,99.0,18.0,,
+26,Dr. Derek Shepherd,2025-09-16 00:00:00,"HPV is the most common STI.
+
+This article provides more in-depth information about HPV. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of HPV.",True,2025-09-16 00:00:00,Quick Guide,HPV is the most common STI.,HPV: What You Need to Know (Entry 21),2025-09-16 00:00:00,62.0,,18.0,other,
+27,Dr. Lisa Cuddy,2025-01-05 00:00:00,"Pubic lice are tiny insects that live in coarse human hair.
+
+This article provides more in-depth information about Pubic Lice. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Pubic Lice.",True,2025-01-05 00:00:00,Quick Guide,Pubic lice are tiny insects that live in coarse human hair.,Dealing with Pubic Lice (Entry 22),2025-01-05 00:00:00,568.0,99.0,18.0,,bisexual
+28,Dr. James Wilson,2025-08-22 00:00:00,"Polycystic Ovary Syndrome affects hormone levels.
+
+This article provides more in-depth information about PCOS. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of PCOS.",True,2025-08-22 00:00:00,Quick Guide,Polycystic Ovary Syndrome affects hormone levels.,Living with PCOS (Entry 23),2025-08-22 00:00:00,163.0,,,male,
+29,Dr. Michael Scott,2025-01-26 00:00:00,"A common STI caused by a tiny parasite.
+
+This article provides more in-depth information about Trichomoniasis. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Trichomoniasis.",True,2025-01-26 00:00:00,Quick Guide,A common STI caused by a tiny parasite.,Trichomoniasis Symptoms and Treatment (Entry 24),2025-01-26 00:00:00,265.0,100.0,,other,bisexual
+30,Dr. Lisa Cuddy,2024-03-24 00:00:00,"HPV is the most common STI.
+
+This article provides more in-depth information about HPV. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of HPV.",True,2024-03-24 00:00:00,Long Read,HPV is the most common STI.,HPV: What You Need to Know (Entry 25),2024-03-24 00:00:00,144.0,99.0,16.0,,pansexual
+31,Dr. Sarah Jenkins,2024-04-21 00:00:00,"Learning about the reproductive systems.
+
+This article provides more in-depth information about Anatomy. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Anatomy.",True,2024-04-21 00:00:00,Short Read,Learning about the reproductive systems.,A Guide to Human Anatomy (Entry 26),2024-04-21 00:00:00,283.0,99.0,,female,pansexual
+32,Dr. Lisa Cuddy,2024-11-29 00:00:00,"Urinary tract infections are common and usually treated with antibiotics.
+
+This article provides more in-depth information about UTI. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of UTI.",True,2024-11-29 00:00:00,Quick Guide,Urinary tract infections are common and usually treated with antibiotics.,Symptoms and Relief for UTIs (Entry 27),2024-11-29 00:00:00,170.0,99.0,16.0,male,straight
+33,Dr. Lisa Cuddy,2025-04-05 00:00:00,"Pubic lice are tiny insects that live in coarse human hair.
+
+This article provides more in-depth information about Pubic Lice. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Pubic Lice.",True,2025-04-05 00:00:00,Quick Guide,Pubic lice are tiny insects that live in coarse human hair.,Dealing with Pubic Lice (Entry 28),2025-04-05 00:00:00,913.0,100.0,,male,queer
+34,Dr. Derek Shepherd,2026-01-12 00:00:00,"Scabies is caused by tiny mites that burrow into the skin.
+
+This article provides more in-depth information about Scabies. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Scabies.",True,2026-01-12 00:00:00,Quick Guide,Scabies is caused by tiny mites that burrow into the skin.,Skin Health: Scabies 101 (Entry 29),2026-01-12 00:00:00,64.0,100.0,,,gay
+35,Dr. Gregory House,2024-09-06 00:00:00,"Hepatitis C is spread through blood-to-blood contact.
+
+This article provides more in-depth information about Hepatitis C. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Hepatitis C.",True,2024-09-06 00:00:00,Long Read,Hepatitis C is spread through blood-to-blood contact.,Facts about Hepatitis C (Entry 30),2024-09-06 00:00:00,54.0,99.0,18.0,other,straight
+36,Dr. Lisa Cuddy,2024-02-27 00:00:00,"Scabies is caused by tiny mites that burrow into the skin.
+
+This article provides more in-depth information about Scabies. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Scabies.",True,2024-02-27 00:00:00,Quick Guide,Scabies is caused by tiny mites that burrow into the skin.,Skin Health: Scabies 101 (Entry 31),2024-02-27 00:00:00,434.0,99.0,21.0,,pansexual
+37,Dr. Mark Thompson,2024-08-26 00:00:00,"Consent is clear, enthusiastic, and can be withdrawn.
+
+This article provides more in-depth information about Consent. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Consent.",True,2024-08-26 00:00:00,Short Read,"Consent is clear, enthusiastic, and can be withdrawn.",The Importance of Consent (Entry 32),2024-08-26 00:00:00,590.0,,16.0,other,bisexual
+38,Dr. James Wilson,2026-01-14 00:00:00,"Hepatitis C is spread through blood-to-blood contact.
+
+This article provides more in-depth information about Hepatitis C. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Hepatitis C.",True,2026-01-14 00:00:00,Quick Guide,Hepatitis C is spread through blood-to-blood contact.,Facts about Hepatitis C (Entry 33),2026-01-14 00:00:00,390.0,99.0,,female,queer
+39,Dr. Michael Scott,2026-01-03 00:00:00,"Polycystic Ovary Syndrome affects hormone levels.
+
+This article provides more in-depth information about PCOS. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of PCOS.",True,2026-01-03 00:00:00,Short Read,Polycystic Ovary Syndrome affects hormone levels.,Living with PCOS (Entry 34),2026-01-03 00:00:00,532.0,,16.0,,pansexual
+40,Dr. Lisa Cuddy,2024-10-19 00:00:00,"Urinary tract infections are common and usually treated with antibiotics.
+
+This article provides more in-depth information about UTI. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of UTI.",True,2024-10-19 00:00:00,Long Read,Urinary tract infections are common and usually treated with antibiotics.,Symptoms and Relief for UTIs (Entry 35),2024-10-19 00:00:00,251.0,100.0,,other,gay
+41,Nurse Practitioner Lisa Ray,2024-09-08 00:00:00,"A common STI caused by a tiny parasite.
+
+This article provides more in-depth information about Trichomoniasis. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Trichomoniasis.",True,2024-09-08 00:00:00,Short Read,A common STI caused by a tiny parasite.,Trichomoniasis Symptoms and Treatment (Entry 36),2024-09-08 00:00:00,159.0,100.0,18.0,male,straight
+42,Dr. Emily Chen,2025-10-22 00:00:00,"BV is an overgrowth of bacteria naturally found in the vagina.
+
+This article provides more in-depth information about Bacterial Vaginosis. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Bacterial Vaginosis.",True,2025-10-22 00:00:00,Long Read,BV is an overgrowth of bacteria naturally found in the vagina.,Common Symptoms of BV (Entry 37),2025-10-22 00:00:00,477.0,99.0,18.0,other,gay
+43,Dr. James Wilson,2026-02-24 00:00:00,"Modern tests are fast and accurate.
+
+This article provides more in-depth information about HIV Testing. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of HIV Testing.",True,2026-02-24 00:00:00,Quick Guide,Modern tests are fast and accurate.,When and Where to Get an HIV Test (Entry 38),2026-02-24 00:00:00,657.0,100.0,,male,
+44,Dr. Sarah Jenkins,2025-10-05 00:00:00,"A condition where tissue similar to the lining of the uterus grows outside.
+
+This article provides more in-depth information about Endometriosis. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Endometriosis.",True,2025-10-05 00:00:00,Long Read,A condition where tissue similar to the lining of the uterus grows outside.,Understanding Endometriosis (Entry 39),2025-10-05 00:00:00,671.0,99.0,,other,pansexual
+45,Dr. Mark Thompson,2025-02-02 00:00:00,"A positive and respectful approach to sexuality.
+
+This article provides more in-depth information about Sexual Wellness. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Sexual Wellness.",True,2025-02-02 00:00:00,Long Read,A positive and respectful approach to sexuality.,Improving Your Sexual Wellness (Entry 40),2025-02-02 00:00:00,483.0,99.0,16.0,female,straight
+46,Dr. Fiona Gallagher,2025-02-16 00:00:00,"ED is common and often treatable.
+
+This article provides more in-depth information about Erectile Dysfunction. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Erectile Dysfunction.",True,2025-02-16 00:00:00,Long Read,ED is common and often treatable.,Managing Erectile Dysfunction (Entry 41),2025-02-16 00:00:00,38.0,99.0,21.0,,
+47,Dr. Mark Thompson,2024-02-04 00:00:00,"Hepatitis B is a virus that affects the liver.
+
+This article provides more in-depth information about Hepatitis B. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Hepatitis B.",True,2024-02-04 00:00:00,Quick Guide,Hepatitis B is a virus that affects the liver.,Liver Health: Hepatitis B Overview (Entry 42),2024-02-04 00:00:00,92.0,99.0,21.0,male,straight
+48,Dr. Gregory House,2025-01-28 00:00:00,"Herpes is caused by the herpes simplex virus (HSV).
+
+This article provides more in-depth information about Genital Herpes. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Genital Herpes.",True,2025-01-28 00:00:00,Long Read,Herpes is caused by the herpes simplex virus (HSV).,Living with Genital Herpes (Entry 43),2025-01-28 00:00:00,625.0,,21.0,,queer
+49,Dr. Derek Shepherd,2025-12-15 00:00:00,"Yeast infections are common fungal infections.
+
+This article provides more in-depth information about Yeast Infection. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Yeast Infection.",True,2025-12-15 00:00:00,Long Read,Yeast infections are common fungal infections.,Managing Vaginal Yeast Infections (Entry 44),2025-12-15 00:00:00,155.0,99.0,21.0,male,bisexual
+50,Dr. Derek Shepherd,2024-03-29 00:00:00,"PEP is for emergency situations within 72 hours of exposure.
+
+This article provides more in-depth information about PEP. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of PEP.",True,2024-03-29 00:00:00,Long Read,PEP is for emergency situations within 72 hours of exposure.,PEP: Emergency HIV Prevention (Entry 45),2024-03-29 00:00:00,514.0,99.0,18.0,other,pansexual
+51,Dr. Mark Thompson,2025-02-16 00:00:00,"Cervical screening tests look for HPV and abnormal cells.
+
+This article provides more in-depth information about Cervical Screening. It covers how the condition is transmitted, common symptoms to watch for, and the standard treatment protocols. Regular testing is always recommended.
+
+Fun fact: Medical science is always advancing in the field of Cervical Screening.",True,2025-02-16 00:00:00,Quick Guide,Cervical screening tests look for HPV and abnormal cells.,Routine Cervical Cancer Screening (Entry 46),2025-02-16 00:00:00,948.0,,16.0,female,bisexual

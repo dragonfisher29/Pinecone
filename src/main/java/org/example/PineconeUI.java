@@ -494,8 +494,9 @@ public class PineconeUI extends Application {
             personalisedArticles = ArticleLibrary.getAllArticles();
         }
 
-        for (Article article : personalisedArticles) {
-            content.getChildren().add(createArticleItem(article));
+        int limit = Math.min(3, personalisedArticles.size());
+        for (int i = 0; i < limit; i++) {
+            content.getChildren().add(createArticleItem(personalisedArticles.get(i)));
         }
 
         
@@ -527,9 +528,18 @@ public class PineconeUI extends Application {
         imagePlaceholder.setPrefSize(100, 100);
         imagePlaceholder.setMinSize(100, 100);
         imagePlaceholder.setStyle("-fx-border-color: " + Appearance.PRIMARY_HEX + "; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-color: white;");
-        Label imgLabel = new Label("🖼");
-        imgLabel.setFont(Font.font(40));
-        imagePlaceholder.getChildren().add(imgLabel);
+        InputStream iconStream = PineconeUI.class.getResourceAsStream("/images/SPOILER_1773330052238.png");
+        if (iconStream != null) {
+            ImageView iconView = new ImageView(new Image(iconStream));
+            iconView.setPreserveRatio(true);
+            iconView.setFitWidth(90);
+            iconView.setFitHeight(90);
+            imagePlaceholder.getChildren().add(iconView);
+        } else {
+            Label imgLabel = new Label("🖼");
+            imgLabel.setFont(Font.font(40));
+            imagePlaceholder.getChildren().add(imgLabel);
+        }
         
         VBox textPanel = new VBox(5);
         Label title = new Label(currentUser.getName());
