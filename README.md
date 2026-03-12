@@ -19,9 +19,7 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 Start the local admin web browser:
 ```bash
 mvn -DskipTests compile
-mvn -DskipTests dependency:copy-dependencies -DincludeScope=runtime
-java -cp "target/classes;target/dependency/*" com.pinecone.cli.ResultEntryBrowser --backendBaseUrl=http://localhost:8080 --port=3001
-```
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser --backendUrl=http://localhost:8080 --port=3001```
 
 -Step-by-step in the browser:
 -1. Click **Load users**, then select a **User** (shown as `id - First Last`)
