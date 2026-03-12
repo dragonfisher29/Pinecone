@@ -1,6 +1,7 @@
 package org.example;
 
 import java.io.InputStream;
+import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
@@ -12,6 +13,7 @@ import java.util.List;
 import org.example.auth.TokenManager;
 import org.example.client.AppointmentClient;
 import org.example.client.AuthenticationService;
+import org.example.client.BaseHttpClient;
 import org.example.client.HomeKitClient;
 import org.example.dto.LoginRequest;
 
@@ -64,6 +66,7 @@ public class PineconeUI extends Application {
     private final List<Article> articles = new ArrayList<>();
     private final List<Notification> notifications = new ArrayList<>();
     private final AppointmentClient appointmentClient = new AppointmentClient();
+    private final ResultHttpClient resultClient = new ResultHttpClient();
     private final TokenManager tokenManager = TokenManager.getInstance();
     
     // Page identifiers
@@ -85,6 +88,7 @@ public class PineconeUI extends Application {
     
     private Article currentArticle;
     private TestResult currentTestResult;
+    private BackendResult currentBackendResult;
     private AppTestResults.ClinicTest currentClinicTest;
     private static int notificationStyle = 0; // 0 is default, 1 is neutral, 2 is custom
 
@@ -1998,6 +2002,9 @@ public class PineconeUI extends Application {
     private Node createTestResultsPage() {
         BorderPane page = new BorderPane();
         page.setStyle("-fx-background-color: white;");
+        currentTestResult = null;
+        currentBackendResult = null;
+        currentClinicTest = null;
         
         HBox header = createHeader("Test Results", true);
         Button editBtn = createIconButton("edit.png", "✎", 20);
@@ -2017,52 +2024,129 @@ public class PineconeUI extends Application {
         alertLabel.setPadding(new Insets(0, 0, 10, 0));
         content.getChildren().add(alertLabel);
         
-        List<TestResult> results = currentUser.getTestResults();
-        results.sort(Comparator.comparing(TestResult::getLocalDate));
-        
-        Month currentMonth = null;
-        for (TestResult result : results) {
-            Month month = result.getLocalDate().getMonth();
-            if (currentMonth != month) {
-                currentMonth = month;
-                Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
-                monthLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-                monthLabel.setPadding(new Insets(15, 0, 5, 0));
-                content.getChildren().add(monthLabel);
+        List<BackendResult> backendResults = null;
+        Long userId = tokenManager.getUserId();
+        if (userId != null) {
+            try {
+                backendResults = resultClient.getResultsForUser(userId);
+            } catch (Exception e) {
+                backendResults = null;
             }
-            
-            HBox item = new HBox(15);
-            item.setAlignment(Pos.CENTER_LEFT);
-            item.setPadding(new Insets(10, 5, 10, 5));
-            item.setStyle("-fx-cursor: hand; -fx-background-color: transparent;");
-            item.setOnMouseClicked(e -> {
-                currentTestResult = result;
-                navigateTo(TEST_RESULT_DETAIL_PAGE);
-            });
-            
-            Label bullet = new Label("•");
-            bullet.setTextFill(Color.GRAY);
-            bullet.setFont(Font.font(20));
-            
-            VBox info = new VBox(4);
-            Label typeLabel = new Label(result.getTestType());
-            typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-            
-            Label dateLabel = new Label(result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-            dateLabel.setTextFill(Color.GRAY);
-            dateLabel.setFont(Font.font("Arial", 12));
-            
-            info.getChildren().addAll(typeLabel, dateLabel);
-            
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-            
-            Label arrow = new Label("›");
-            arrow.setTextFill(Color.GRAY);
-            arrow.setFont(Font.font(24));
-            
-            item.getChildren().addAll(bullet, info, spacer, arrow);
-            content.getChildren().add(item);
+        }
+
+        if (backendResults != null) {
+            backendResults.sort(Comparator.comparing(PineconeUI::backendResultLocalDate));
+            if (backendResults.isEmpty()) {
+                Label emptyLabel = new Label("No test results yet.");
+                emptyLabel.setPadding(new Insets(20, 0, 0, 0));
+                emptyLabel.setFont(Font.font("Arial", 16));
+                emptyLabel.setTextFill(Color.GRAY);
+                content.getChildren().add(emptyLabel);
+            } else {
+                Month currentMonth = null;
+                for (BackendResult result : backendResults) {
+                    LocalDate localDate = backendResultLocalDate(result);
+                    Month month = localDate.getMonth();
+                    if (currentMonth != month) {
+                        currentMonth = month;
+                        Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
+                        monthLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                        monthLabel.setPadding(new Insets(15, 0, 5, 0));
+                        content.getChildren().add(monthLabel);
+                    }
+
+                    HBox item = new HBox(15);
+                    item.setAlignment(Pos.CENTER_LEFT);
+                    item.setPadding(new Insets(10, 5, 10, 5));
+                    item.setStyle("-fx-cursor: hand; -fx-background-color: transparent;");
+                    item.setOnMouseClicked(e -> {
+                        currentBackendResult = result;
+                        currentTestResult = null;
+                        navigateTo(TEST_RESULT_DETAIL_PAGE);
+                    });
+
+                    Label bullet = new Label("•");
+                    bullet.setTextFill(Color.GRAY);
+                    bullet.setFont(Font.font(20));
+
+                    VBox info = new VBox(4);
+                    Label typeLabel = new Label(result.getReason() == null || result.getReason().isBlank() ? "Test result" : result.getReason());
+                    typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+
+                    Label dateLabel = new Label(localDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+                    dateLabel.setTextFill(Color.GRAY);
+                    dateLabel.setFont(Font.font("Arial", 12));
+
+                    info.getChildren().addAll(typeLabel, dateLabel);
+
+                    Region spacer = new Region();
+                    HBox.setHgrow(spacer, Priority.ALWAYS);
+
+                    Label arrow = new Label("›");
+                    arrow.setTextFill(Color.GRAY);
+                    arrow.setFont(Font.font(24));
+
+                    item.getChildren().addAll(bullet, info, spacer, arrow);
+                    content.getChildren().add(item);
+                }
+            }
+        } else {
+            List<TestResult> results = currentUser.getTestResults();
+            results.sort(Comparator.comparing(TestResult::getLocalDate));
+
+            if (results.isEmpty()) {
+                Label emptyLabel = new Label("No test results yet.");
+                emptyLabel.setPadding(new Insets(20, 0, 0, 0));
+                emptyLabel.setFont(Font.font("Arial", 16));
+                emptyLabel.setTextFill(Color.GRAY);
+                content.getChildren().add(emptyLabel);
+            } else {
+                Month currentMonth = null;
+                for (TestResult result : results) {
+                    Month month = result.getLocalDate().getMonth();
+                    if (currentMonth != month) {
+                        currentMonth = month;
+                        Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
+                        monthLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                        monthLabel.setPadding(new Insets(15, 0, 5, 0));
+                        content.getChildren().add(monthLabel);
+                    }
+
+                    HBox item = new HBox(15);
+                    item.setAlignment(Pos.CENTER_LEFT);
+                    item.setPadding(new Insets(10, 5, 10, 5));
+                    item.setStyle("-fx-cursor: hand; -fx-background-color: transparent;");
+                    item.setOnMouseClicked(e -> {
+                        currentTestResult = result;
+                        currentBackendResult = null;
+                        navigateTo(TEST_RESULT_DETAIL_PAGE);
+                    });
+
+                    Label bullet = new Label("•");
+                    bullet.setTextFill(Color.GRAY);
+                    bullet.setFont(Font.font(20));
+
+                    VBox info = new VBox(4);
+                    Label typeLabel = new Label(result.getTestType());
+                    typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+
+                    Label dateLabel = new Label(result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+                    dateLabel.setTextFill(Color.GRAY);
+                    dateLabel.setFont(Font.font("Arial", 12));
+
+                    info.getChildren().addAll(typeLabel, dateLabel);
+
+                    Region spacer = new Region();
+                    HBox.setHgrow(spacer, Priority.ALWAYS);
+
+                    Label arrow = new Label("›");
+                    arrow.setTextFill(Color.GRAY);
+                    arrow.setFont(Font.font(24));
+
+                    item.getChildren().addAll(bullet, info, spacer, arrow);
+                    content.getChildren().add(item);
+                }
+            }
         }
         
         ScrollPane scrollPane = new ScrollPane(content);
@@ -2088,6 +2172,11 @@ public class PineconeUI extends Application {
         //if mockClinic test chosen
         if (currentClinicTest != null) {
             page.setCenter(new AppTestResults(currentClinicTest).getView());
+            return page;
+        }
+
+        if (currentBackendResult != null) {
+            page.setCenter(createBackendResultDetailView(currentBackendResult));
             return page;
         }
 
@@ -2205,6 +2294,328 @@ public class PineconeUI extends Application {
         scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
         page.setCenter(scrollPane);
         return page;
+    }
+
+    private Node createBackendResultDetailView(BackendResult backendResult) {
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+
+        Label typeLabel = new Label(backendResult.getReason() == null || backendResult.getReason().isBlank() ? "Test result" : backendResult.getReason());
+        typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+
+        LocalDateTime resultDateTime = backendResult.getResultDate() != null ? backendResult.getResultDate() : backendResult.getAppointmentDate();
+        String dateText = resultDateTime == null
+                ? "Date: (unknown)"
+                : "Date: " + resultDateTime.format(DateTimeFormatter.ofPattern("MMMM d, yyyy"));
+        Label dateLabel = new Label(dateText);
+        dateLabel.setFont(Font.font("Arial", 16));
+        dateLabel.setTextFill(Color.GRAY);
+
+        String clinicName = backendResult.getClinic() != null && backendResult.getClinic().getName() != null
+                ? backendResult.getClinic().getName()
+                : null;
+        if (clinicName != null && !clinicName.isBlank()) {
+            Label clinicLabel = new Label("Clinic: " + clinicName);
+            clinicLabel.setFont(Font.font("Arial", 14));
+            clinicLabel.setTextFill(Color.GRAY);
+            content.getChildren().addAll(typeLabel, dateLabel, clinicLabel);
+        } else {
+            content.getChildren().addAll(typeLabel, dateLabel);
+        }
+
+        VBox resultBox = new VBox(10);
+        resultBox.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 20; -fx-background-radius: 10;");
+
+        Label statusTitle = new Label("Result");
+        statusTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        statusTitle.setTextFill(Color.GRAY);
+
+        String resultText = backendResult.getResult() == null ? "" : backendResult.getResult();
+        Label statusValue = new Label(resultText);
+        statusValue.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+
+        String res = resultText.toLowerCase();
+        if (res.contains("negative") || res.contains("normal")) {
+            statusValue.setTextFill(Color.GREEN);
+        } else if (res.contains("positive")) {
+            statusValue.setTextFill(Color.RED);
+        } else {
+            statusValue.setTextFill(Color.DARKBLUE);
+        }
+
+        resultBox.getChildren().addAll(statusTitle, statusValue);
+
+        String meaningMsg;
+        String nextMsg;
+        if (res.contains("waiting") || res.contains("pending")) {
+            meaningMsg = "Your result is still being processed by the clinic.";
+            nextMsg = "Check back later. If it takes too long, contact the clinic.";
+        } else if (res.contains("positive")) {
+            meaningMsg = "This result may require follow up and further guidance.";
+            nextMsg = "Contact the clinic to discuss next steps and treatment options.";
+        } else if (res.contains("negative") || res.contains("normal")) {
+            meaningMsg = "Your result is within the expected or healthy range.";
+            nextMsg = "No action needed unless you have symptoms or concerns.";
+        } else {
+            meaningMsg = "Your result status is recorded in the system.";
+            nextMsg = "Contact the clinic if you need more information.";
+        }
+
+        VBox meaningBox = new VBox(8);
+        meaningBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label meaningTitle = new Label("What this means");
+        meaningTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        meaningTitle.setTextFill(Color.GRAY);
+
+        Label meaningText = new Label(meaningMsg);
+        meaningText.setWrapText(true);
+
+        meaningBox.getChildren().addAll(meaningTitle, meaningText);
+
+        VBox nextStepsBox = new VBox(8);
+        nextStepsBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label nextTitle = new Label("What to do next");
+        nextTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        nextTitle.setTextFill(Color.GRAY);
+
+        Label nextText = new Label(nextMsg);
+        nextText.setWrapText(true);
+
+        nextStepsBox.getChildren().addAll(nextTitle, nextText);
+
+        VBox notesBox = null;
+        if (backendResult.getNotes() != null && !backendResult.getNotes().isBlank()) {
+            notesBox = new VBox(8);
+            notesBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+            Label notesTitle = new Label("Notes");
+            notesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+            notesTitle.setTextFill(Color.GRAY);
+            Label notesText = new Label(backendResult.getNotes());
+            notesText.setWrapText(true);
+            notesBox.getChildren().addAll(notesTitle, notesText);
+        }
+
+        VBox imageBox = null;
+        if (backendResult.getImages() != null && backendResult.getImages().length > 0) {
+            try {
+                Image img = new Image(new ByteArrayInputStream(backendResult.getImages()));
+                ImageView iv = new ImageView(img);
+                iv.setPreserveRatio(true);
+                iv.setFitWidth(320);
+
+                imageBox = new VBox(8);
+                imageBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+                Label imageTitle = new Label("Image");
+                imageTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+                imageTitle.setTextFill(Color.GRAY);
+                imageBox.getChildren().addAll(imageTitle, iv);
+            } catch (Exception ignored) {
+                imageBox = null;
+            }
+        }
+
+        VBox contactBox = new VBox(8);
+        contactBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+
+        Label contactTitle = new Label("Contact");
+        contactTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        contactTitle.setTextFill(Color.GRAY);
+
+        String contactBody;
+        String contactName = clinicName != null && !clinicName.isBlank() ? clinicName : "Clinic";
+        String clinicContact = backendResult.getClinic() != null ? backendResult.getClinic().getContact() : null;
+        String clinicEmail = backendResult.getClinic() != null ? backendResult.getClinic().getEmail() : null;
+
+        if ((clinicContact == null || clinicContact.isBlank()) && (clinicEmail == null || clinicEmail.isBlank())) {
+            contactBody = contactName + "\nNo contact details available.";
+        } else {
+            StringBuilder sb = new StringBuilder(contactName);
+            if (clinicContact != null && !clinicContact.isBlank()) {
+                sb.append("\n").append(clinicContact);
+            }
+            if (clinicEmail != null && !clinicEmail.isBlank()) {
+                sb.append("\n").append(clinicEmail);
+            }
+            contactBody = sb.toString();
+        }
+        Label contactText = new Label(contactBody);
+        contactText.setWrapText(true);
+
+        contactBox.getChildren().addAll(contactTitle, contactText);
+
+        content.getChildren().add(resultBox);
+        content.getChildren().add(meaningBox);
+        content.getChildren().add(nextStepsBox);
+        if (notesBox != null) {
+            content.getChildren().add(notesBox);
+        }
+        if (imageBox != null) {
+            content.getChildren().add(imageBox);
+        }
+        content.getChildren().add(contactBox);
+
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        return scrollPane;
+    }
+
+    private static LocalDate backendResultLocalDate(BackendResult backendResult) {
+        if (backendResult == null) {
+            return LocalDate.now();
+        }
+        LocalDateTime d = backendResult.getResultDate() != null ? backendResult.getResultDate() : backendResult.getAppointmentDate();
+        if (d == null) {
+            return LocalDate.now();
+        }
+        return d.toLocalDate();
+    }
+
+    private static class ResultHttpClient extends BaseHttpClient {
+        ResultHttpClient() {
+            super();
+        }
+
+        List<BackendResult> getResultsForUser(Long userId) throws Exception {
+            if (userId == null) {
+                return new ArrayList<>();
+            }
+            return getList("/api/results/user/" + userId, BackendResult.class);
+        }
+    }
+
+    private static class BackendResult {
+        private Long id;
+        private LocalDateTime appointmentDate;
+        private LocalDateTime resultDate;
+        private String notes;
+        private ClinicView clinic;
+        private String reason;
+        private String result;
+        private byte[] images;
+        private String imagesContentType;
+        private String imagesFileName;
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public LocalDateTime getAppointmentDate() {
+            return appointmentDate;
+        }
+
+        public void setAppointmentDate(LocalDateTime appointmentDate) {
+            this.appointmentDate = appointmentDate;
+        }
+
+        public LocalDateTime getResultDate() {
+            return resultDate;
+        }
+
+        public void setResultDate(LocalDateTime resultDate) {
+            this.resultDate = resultDate;
+        }
+
+        public String getNotes() {
+            return notes;
+        }
+
+        public void setNotes(String notes) {
+            this.notes = notes;
+        }
+
+        public ClinicView getClinic() {
+            return clinic;
+        }
+
+        public void setClinic(ClinicView clinic) {
+            this.clinic = clinic;
+        }
+
+        public String getReason() {
+            return reason;
+        }
+
+        public void setReason(String reason) {
+            this.reason = reason;
+        }
+
+        public String getResult() {
+            return result;
+        }
+
+        public void setResult(String result) {
+            this.result = result;
+        }
+
+        public byte[] getImages() {
+            return images;
+        }
+
+        public void setImages(byte[] images) {
+            this.images = images;
+        }
+
+        public String getImagesContentType() {
+            return imagesContentType;
+        }
+
+        public void setImagesContentType(String imagesContentType) {
+            this.imagesContentType = imagesContentType;
+        }
+
+        public String getImagesFileName() {
+            return imagesFileName;
+        }
+
+        public void setImagesFileName(String imagesFileName) {
+            this.imagesFileName = imagesFileName;
+        }
+    }
+
+    private static class ClinicView {
+        private Long id;
+        private String name;
+        private String contact;
+        private String email;
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getContact() {
+            return contact;
+        }
+
+        public void setContact(String contact) {
+            this.contact = contact;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
     }
 
     // ==================== HELPERS ====================

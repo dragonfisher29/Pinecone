@@ -27,4 +27,10 @@ public class Clinic {
 
     @Column(nullable = false, unique = true, length = 100)
     private String name;
+
+    @Column(length = 100)
+    private String contact;
+
+    @Column(length = 255)
+    private String email;
 }

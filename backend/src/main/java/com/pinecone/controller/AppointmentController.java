@@ -1,5 +1,6 @@
 package com.pinecone.controller;
 
+import com.pinecone.dto.UpdateAppointmentStatusRequest;
 import com.pinecone.entity.Appointment;
 import com.pinecone.service.AppointmentService;
 import jakarta.validation.Valid;
@@ -67,6 +68,19 @@ public class AppointmentController {
         }
     }
 
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<?> updateAppointmentStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateAppointmentStatusRequest request) {
+        try {
+            Appointment updatedAppointment = appointmentService.updateAppointmentStatus(id, request.getStatus());
+            return ResponseEntity.ok(updatedAppointment);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(e.getMessage()));
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAppointment(@PathVariable Long id) {
         try {
@@ -77,4 +91,6 @@ public class AppointmentController {
         }
     }
     // DeleteUserAppointments
+
+    private record ErrorResponse(String message) {}
 }

@@ -121,6 +121,17 @@ public class AppointmentService {
     }
 
     @Transactional
+    public Appointment updateAppointmentStatus(Long id, Appointment.AppointmentStatus status) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Appointment not found with id: " + id));
+        if (status == null) {
+            throw new IllegalArgumentException("Status is required");
+        }
+        appointment.setStatus(status);
+        return appointmentRepository.save(appointment);
+    }
+
+    @Transactional
     public void deleteAppointment(Long id) {
         if (!appointmentRepository.existsById(id)) {
             throw new IllegalArgumentException("Appointment not found with id: " + id);

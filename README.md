@@ -14,6 +14,15 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 *   **Education**: Access a library of articles written by health professionals.
 *   **User Management**: Secure user profile handling.
 
+### Updating Appointments and Results
+
+Enter the local web browser:
+```bash
+mvn -DskipTests compile
+mvn -DskipTests dependency:copy-dependencies -DincludeScope=runtime
+java -cp "target/classes;target/dependency/*" com.pinecone.cli.ResultEntryBrowser --backendBaseUrl=http://localhost:8080 --port=3001
+```
+
 ## Technology Stack
 
 ### Frontend (JavaFX Desktop App)
