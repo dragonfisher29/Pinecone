@@ -87,10 +87,26 @@ GET    /api/appointments/user/{userId}   - Get appointments for a user
 GET    /api/appointments/status/{status} - Get appointments by status
 POST   /api/appointments/user/{userId}   - Create appointment for user
 PUT    /api/appointments/{id}            - Update appointment
+PATCH  /api/appointments/{id}/status     - Update appointment status only
 DELETE /api/appointments/{id}            - Delete appointment
 ```
 
 **Appointment Statuses:** `SCHEDULED`, `CONFIRMED`, `COMPLETED`, `CANCELLED`
+
+### Clinics API
+```
+GET    /api/clinics                       - Get all clinics
+```
+
+Clinic fields include `name`, plus optional `contact` and `email`.
+
+### Results API
+```
+POST   /api/results                       - Create a new result
+GET    /api/results/{id}                  - Get result by ID
+GET    /api/results/user/{userId}         - Get results for a user
+PUT    /api/results/{id}                  - Update an existing result
+```
 
 ## 🧪 Testing
 

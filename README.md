@@ -16,12 +16,18 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 
 ### Updating Appointments and Results
 
-Enter the local web browser:
+Start the local admin web browser:
 ```bash
 mvn -DskipTests compile
 mvn -DskipTests dependency:copy-dependencies -DincludeScope=runtime
 java -cp "target/classes;target/dependency/*" com.pinecone.cli.ResultEntryBrowser --backendBaseUrl=http://localhost:8080 --port=3001
 ```
+
+-Step-by-step in the browser:
+-1. Click **Load users**, then select a **User** (shown as `id - First Last`)
+-2. Select an **Appointment** (shows appointment details)
+-3. Update **Appointment status** and/or **Result** fields, then click **Save result**
+  - If a result already exists for that appointment, the form loads it and **Save result updates the existing record**
 
 ## Technology Stack
 
