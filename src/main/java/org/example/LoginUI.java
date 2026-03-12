@@ -49,16 +49,16 @@ public class LoginUI extends Application {
         VBox root = new VBox(20);
         root.setPadding(new Insets(40));
         root.setAlignment(Pos.CENTER);
-        root.setStyle("-fx-background-color: #f5f5f5;");
+        root.setStyle("-fx-background-color: " + Appearance.BACKGROUND_HEX + ";");
         
         // Logo/Title
         Label titleLabel = new Label("Pinecone");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 36));
-        titleLabel.setTextFill(Color.web("#4CAF50"));
+        titleLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         Label subtitleLabel = new Label("Sexual Health Platform");
         subtitleLabel.setFont(Font.font("Arial", 14));
-        subtitleLabel.setTextFill(Color.web("#666666"));
+        subtitleLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         VBox titleBox = new VBox(5, titleLabel, subtitleLabel);
         titleBox.setAlignment(Pos.CENTER);
@@ -73,7 +73,7 @@ public class LoginUI extends Application {
         // Form title
         Label formTitle = new Label("Sign In");
         formTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
-        formTitle.setTextFill(Color.web("#333333"));
+        formTitle.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         // Email field
         Label emailLabel = new Label("Email");
@@ -105,7 +105,7 @@ public class LoginUI extends Application {
         
         // Login button
         loginButton = new Button("Sign In");
-        loginButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 12 20;");
+        loginButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;");
         loginButton.setPrefWidth(270);
         loginButton.setOnAction(e -> handleLogin());
         
@@ -115,8 +115,8 @@ public class LoginUI extends Application {
         registerLink.setOnAction(e -> openRegisterScreen());
         
         // Add hover effect to button
-        loginButton.setOnMouseEntered(e -> loginButton.setStyle("-fx-background-color: #45a049; -fx-text-fill: white; -fx-font-size: 14; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 12 20;"));
-        loginButton.setOnMouseExited(e -> loginButton.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14; -fx-font-weight: bold; -fx-background-radius: 5; -fx-padding: 12 20;"));
+        loginButton.setOnMouseEntered(e -> loginButton.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;"));
+        loginButton.setOnMouseExited(e -> loginButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;"));
         
         // Allow Enter key to submit
         passwordField.setOnAction(e -> handleLogin());

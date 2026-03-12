@@ -94,9 +94,9 @@ public class AppTestResults {
         if (r.contains("positive"))
             result.setTextFill(Color.RED);
         else if (r.contains("negative") || r.contains("normal"))
-            result.setTextFill(Color.GREEN);
+            result.setTextFill(Color.web(Appearance.ACCENT_HEX));
         else
-            result.setTextFill(Color.DARKBLUE);
+            result.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         Label meaning = new Label("What this means:\nThis result was returned by the clinic.");
         Label nextSteps = new Label("What to do next:\nContact the clinic if you have questions.");
         Label contact = new Label("Contact:\nMock Clinic\n+44 01234 56789");

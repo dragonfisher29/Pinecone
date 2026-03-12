@@ -33,12 +33,12 @@ public class AppointmentBookingUI extends Application {
         VBox mainLayout = new VBox(20);
         mainLayout.setPadding(new Insets(20));
         mainLayout.setAlignment(Pos.TOP_CENTER);
-        mainLayout.setStyle("-fx-background-color: white;");
+        mainLayout.setStyle("-fx-background-color: " + Appearance.BACKGROUND_HEX + ";");
 
         // 2. Header
         Label headerLabel = new Label("Book New Appointment");
         headerLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
-        headerLabel.setStyle("-fx-text-fill: #333333;");
+        headerLabel.setStyle("-fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
         // 3. Form Grid
         GridPane formGrid = new GridPane();
@@ -161,7 +161,7 @@ public class AppointmentBookingUI extends Application {
         }
 
         Button bookBtn = new Button("Book Appointment");
-        bookBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;");
+        bookBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14px;");
         bookBtn.setPadding(new Insets(10, 20, 10, 20));
         bookBtn.setMaxWidth(Double.MAX_VALUE);
 
@@ -230,7 +230,7 @@ public class AppointmentBookingUI extends Application {
                     onAppointmentBooked.accept(newAppt);
                 }
                 statusLabel.setText("Success! Appointment booked for " + firstNameInput.getText());
-                statusLabel.setStyle("-fx-text-fill: #2e7d32;");
+                statusLabel.setStyle("-fx-text-fill: " + Appearance.ACCENT_HEX + ";");
                 firstNameInput.clear();
                 lastNameInput.clear();
                 titleInput.clear();
@@ -255,7 +255,7 @@ public class AppointmentBookingUI extends Application {
     @Override
     public void start(Stage primaryStage) {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
 
         HBox header = new HBox();
         header.setAlignment(Pos.CENTER_LEFT);
@@ -274,7 +274,7 @@ public class AppointmentBookingUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(createBookingForm());
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
         // 6. Stage Setup

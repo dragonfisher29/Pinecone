@@ -29,7 +29,7 @@ public class SearchUI {
 
 		VBox root = new VBox(15);
 		root.setPadding(new Insets(20));
-		root.setStyle("-fx-background-color: white;");
+		root.setStyle("-fx-background-color: " + Appearance.BACKGROUND_HEX + ";");
 
 		HBox header = new HBox(10);
 		header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
@@ -47,7 +47,7 @@ public class SearchUI {
 
 		Button go = new Button("Go");
 		go.setPrefHeight(36);
-		go.setStyle("-fx-background-color: #E6E6EB; -fx-border-color: #C8C8C8; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
+		go.setStyle("-fx-background-color: " + Appearance.PRIMARY_HEX + "; -fx-text-fill: " + Appearance.BACKGROUND_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px; -fx-font-weight: bold;");
 
 		// Filter for read length
 		javafx.scene.control.ComboBox<String> filterBox = new javafx.scene.control.ComboBox<>();
@@ -55,7 +55,7 @@ public class SearchUI {
 		filterBox.setValue("All");
 		filterBox.setPrefHeight(36);
 		filterBox.setPrefWidth(72);
-		filterBox.setStyle("-fx-background-color: #E6E6EB; -fx-border-color: #C8C8C8; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
+		filterBox.setStyle("-fx-background-color: white; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
 
 		cachedResultsBox = new VBox(8);
 
@@ -90,7 +90,7 @@ public class SearchUI {
 				// The article constructed like title, bit of text, length
 				VBox item = new VBox(4);
 				item.setCursor(Cursor.HAND);
-				item.setStyle("-fx-background-color: white; -fx-padding: 10; -fx-border-color: #E0E0E0; -fx-border-radius: 5; -fx-background-radius: 5;");
+				item.setStyle("-fx-background-color: white; -fx-padding: 10; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5;");
 				item.setOnMouseClicked(e -> PineconeUI.openArticle(a));
 
 				Label title = new Label(a.getTitle() == null ? "(no title)" : a.getTitle());

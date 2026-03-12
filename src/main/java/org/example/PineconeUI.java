@@ -264,7 +264,7 @@ public class PineconeUI extends Application {
 
     private void initializeUI() {
         rootLayout = new BorderPane();
-        rootLayout.setStyle("-fx-background-color: white;");
+        rootLayout.setStyle(Appearance.pageBackgroundStyle());
         
         contentArea = new StackPane();
         rootLayout.setCenter(contentArea);
@@ -370,7 +370,7 @@ public class PineconeUI extends Application {
     // ==================== NOTIFICATIONS PAGE ====================
     private Node createNotificationsPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         
         HBox header = createHeader("Notifications", false);
         Button backBtn = createIconButton(null, "←", 24);
@@ -390,7 +390,7 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(list);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
         return page;
@@ -403,7 +403,7 @@ public class PineconeUI extends Application {
         
         // Light blue background for unread (using !isOpened as unread)
         if (!notification.getOpenStatus()) {
-             item.setStyle(item.getStyle() + "-fx-background-color: #F0F8FF;");
+             item.setStyle(item.getStyle() + "-fx-background-color: rgba(119,150,109,0.18);");
         } else {
              item.setStyle(item.getStyle() + "-fx-background-color: white;");
         }
@@ -448,7 +448,7 @@ public class PineconeUI extends Application {
     // ==================== WELCOME PAGE ====================
     private Node createWelcomePage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
 
         // Header
         HBox header = new HBox();
@@ -500,17 +500,19 @@ public class PineconeUI extends Application {
 
         
         // Search Button
-        Button searchBtn = createStyledButton("menu.png", "☰", "Search information", Color.rgb(230, 230, 235));
+        Button searchBtn = createStyledButton("menu.png", "☰", "Search information", Appearance.BACKGROUND);
+        searchBtn.setStyle(searchBtn.getStyle() + "-fx-border-color: " + Appearance.ACCENT_HEX + ";");
         content.getChildren().add(searchBtn);
         
         // Bookings Button
         Button bookingsBtn = createStyledButton("calendar.png", "📅", "Bookings and Results", Color.WHITE);
+        bookingsBtn.setStyle(bookingsBtn.getStyle() + "-fx-border-color: " + Appearance.ACCENT_HEX + ";");
         bookingsBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
         content.getChildren().add(bookingsBtn);
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
         return page;
@@ -524,7 +526,7 @@ public class PineconeUI extends Application {
         StackPane imagePlaceholder = new StackPane();
         imagePlaceholder.setPrefSize(100, 100);
         imagePlaceholder.setMinSize(100, 100);
-        imagePlaceholder.setStyle("-fx-border-color: black; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-color: white;");
+        imagePlaceholder.setStyle("-fx-border-color: " + Appearance.PRIMARY_HEX + "; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-color: white;");
         Label imgLabel = new Label("🖼");
         imgLabel.setFont(Font.font(40));
         imagePlaceholder.getChildren().add(imgLabel);
@@ -580,7 +582,7 @@ public class PineconeUI extends Application {
     private Node createArticleItem(Article article) {
         VBox panel = new VBox(5);
         panel.setPadding(new Insets(10));
-        panel.setStyle("-fx-background-color: white; -fx-cursor: hand;");
+        panel.setStyle("-fx-background-color: white; -fx-cursor: hand; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 8; -fx-background-radius: 8;");
         panel.setOnMouseClicked(e -> {
             currentArticle = article;
             navigateTo(ARTICLE_DETAIL_PAGE);
@@ -623,7 +625,7 @@ public class PineconeUI extends Application {
     // ==================== ARTICLE DETAIL PAGE ====================
     private Node createArticleDetailPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         
         page.setTop(createHeader("Article", true));
         
@@ -649,11 +651,11 @@ public class PineconeUI extends Application {
         badge.setMinWidth(Region.USE_PREF_SIZE);
         badge.setMaxWidth(Region.USE_PREF_SIZE);
         badge.setStyle(
-                "-fx-border-color: #BDBDBD;" +
+                "-fx-border-color: " + Appearance.ACCENT_HEX + ";" +
                         "-fx-border-radius: 999;" +
                         "-fx-background-radius: 999;" +
                         "-fx-padding: 4 12;" +
-                        "-fx-text-fill: #555555;"
+                        "-fx-text-fill: " + Appearance.PRIMARY_HEX + ";"
         );
         titleRow.getChildren().addAll(title, badge);
 
@@ -672,7 +674,7 @@ public class PineconeUI extends Application {
         Label body = new Label(currentArticle.getFullContent());
         body.setWrapText(true);
         body.setFont(Font.font("Arial", 15));
-        body.setTextFill(Color.web("#222222"));
+        body.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         body.setMaxWidth(Double.MAX_VALUE);
 
         body.setTextOverrun(OverrunStyle.CLIP);
@@ -686,7 +688,7 @@ public class PineconeUI extends Application {
         scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
 
         body.prefWidthProperty().bind(
                 scrollPane.widthProperty().subtract(45)
@@ -773,7 +775,7 @@ public class PineconeUI extends Application {
     // ==================== SETTINGS PAGE ====================
     private Node createSettingsPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         page.setTop(createHeader("Settings", true));
         
         VBox list = new VBox();
@@ -798,7 +800,7 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(list);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
         return page;
@@ -806,7 +808,7 @@ public class PineconeUI extends Application {
 
     private Node createMyDataPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
 
         HBox header = createHeader("My Data", false);
         Button backBtn = createIconButton(null, "←", 24);
@@ -829,8 +831,8 @@ public class PineconeUI extends Application {
         Button deleteButton = new Button("Delete all my stored data");
         deleteButton.setMaxWidth(Double.MAX_VALUE);
         deleteButton.setStyle(
-                "-fx-background-color: #FF5252;" +
-                "-fx-text-fill: white;" +
+                "-fx-background-color: " + Appearance.PRIMARY_HEX + ";" +
+                "-fx-text-fill: " + Appearance.BACKGROUND_HEX + ";" +
                 "-fx-font-size: 16px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-padding: 12;" +
@@ -932,7 +934,7 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
         return page;
@@ -941,7 +943,7 @@ public class PineconeUI extends Application {
     // ==================== PROFILE PAGE ====================
     private Node createProfilePage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         
         // Header with back button
         HBox header = createHeader("Profile", false);
@@ -975,7 +977,7 @@ public class PineconeUI extends Application {
 
         // User Information Section
         VBox userInfo = new VBox(10);
-        userInfo.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 15; -fx-background-radius: 5;");
+        userInfo.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 5;");
         
         Label nameLabel = new Label("Name: " + currentUser.getName());
         nameLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 16));
@@ -1029,7 +1031,7 @@ public class PineconeUI extends Application {
 
         Button saveDetailsButton = new Button("Save personal details");
         saveDetailsButton.setMaxWidth(Double.MAX_VALUE);
-        saveDetailsButton.setStyle("-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 8; -fx-background-radius: 5;");
+        saveDetailsButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14px; -fx-padding: 8;");
         saveDetailsButton.setOnAction(e -> {
             boolean updated = false;
             Integer backendAge = null;
@@ -1112,7 +1114,7 @@ public class PineconeUI extends Application {
         
         // PIN Security Section
         VBox pinSection = new VBox(15);
-        pinSection.setStyle("-fx-background-color: #E8F5E9; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: #4CAF50; -fx-border-radius: 5;");
+        pinSection.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5;");
         
         Label pinTitle = new Label("🔐 PIN Security");
         pinTitle.setFont(Font.font("Arial", FontWeight.BOLD, 18));
@@ -1130,12 +1132,12 @@ public class PineconeUI extends Application {
         
         Button setPinBtn = new Button(pinManager.isPinSet() ? "Change PIN" : "Set Up PIN");
         setPinBtn.setMaxWidth(Double.MAX_VALUE);
-        setPinBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 12; -fx-cursor: hand; -fx-background-radius: 5;");
+        setPinBtn.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: 16px; -fx-padding: 12;");
         setPinBtn.setOnAction(e -> showSetupPinDialog());
         
         Button removePinBtn = new Button("Remove PIN");
         removePinBtn.setMaxWidth(Double.MAX_VALUE);
-        removePinBtn.setStyle("-fx-background-color: #FF5252; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10; -fx-cursor: hand; -fx-background-radius: 5;");
+        removePinBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14px; -fx-padding: 10;");
         removePinBtn.setOnAction(e -> {
             Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
             confirmAlert.setTitle("Remove PIN");
@@ -1155,7 +1157,7 @@ public class PineconeUI extends Application {
         
         // Logout Section
         VBox logoutSection = new VBox(15);
-        logoutSection.setStyle("-fx-background-color: #FFEBEE; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: #FF5252; -fx-border-radius: 5;");
+        logoutSection.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 5;");
         
         Label logoutTitle = new Label("🚪 Account");
         logoutTitle.setFont(Font.font("Arial", FontWeight.BOLD, 18));
@@ -1166,7 +1168,7 @@ public class PineconeUI extends Application {
         
         Button logoutBtn = new Button("Logout");
         logoutBtn.setMaxWidth(Double.MAX_VALUE);
-        logoutBtn.setStyle("-fx-background-color: #FF5252; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 12; -fx-cursor: hand; -fx-background-radius: 5;");
+        logoutBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 16px; -fx-padding: 12;");
         logoutBtn.setOnAction(e -> handleLogout());
         
         logoutSection.getChildren().addAll(logoutTitle, logoutDesc, logoutBtn);
@@ -1175,7 +1177,7 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
         return page;
@@ -1183,7 +1185,7 @@ public class PineconeUI extends Application {
 
     private Node createNotifSettingsPage(){
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
 
         HBox header = createHeader("Notifications", false);
         Button backBtn = createIconButton(null, "←", 24);
@@ -1200,7 +1202,7 @@ public class PineconeUI extends Application {
 
         javafx.scene.control.CheckBox neutralToggle = new javafx.scene.control.CheckBox("Neutral notifications");
         neutralToggle.setSelected(false);
-        neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+        neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
 
 
@@ -1225,13 +1227,13 @@ public class PineconeUI extends Application {
 
         javafx.scene.control.CheckBox customToggle = new javafx.scene.control.CheckBox("Custom notifications");
         customToggle.setSelected(false);
-        customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+        customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
         Runnable updateToggleStyle = () -> {
             if (customToggle.isSelected()) {
-                customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2E7D32;");
+                customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
             } else {
-                customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+                customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
             }
         };
         updateToggleStyle.run();
@@ -1244,7 +1246,7 @@ public class PineconeUI extends Application {
         typeCombo.setMaxWidth(Double.MAX_VALUE);
 
         javafx.scene.control.CheckBox enabledCheck = new javafx.scene.control.CheckBox("Enabled");
-        enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+        enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
         Label titleLabel = new Label("Type your custom title here");
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -1268,13 +1270,13 @@ public class PineconeUI extends Application {
 
         VBox previewBox = new VBox(6, new Label("Preview"), previewTitle, previewBody);
         previewBox.setPadding(new Insets(12));
-        previewBox.setStyle("-fx-background-color: #F5F5F5; -fx-background-radius: 10;");
+        previewBox.setStyle("-fx-background-color: white; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 10; -fx-background-radius: 10;");
 
         Button saveBtn = new Button("Save");
         saveBtn.setMaxWidth(Double.MAX_VALUE);
         saveBtn.setStyle(
-                "-fx-background-color: #4CAF50;" +
-                        "-fx-text-fill: white;" +
+                "-fx-background-color: " + Appearance.ACCENT_HEX + ";" +
+                        "-fx-text-fill: " + Appearance.PRIMARY_HEX + ";" +
                         "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-padding: 10;" +
@@ -1285,8 +1287,8 @@ public class PineconeUI extends Application {
         Button resetBtn = new Button("Reset to defaults");
         resetBtn.setMaxWidth(Double.MAX_VALUE);
         resetBtn.setStyle(
-                "-fx-background-color: #FF9800;" +
-                        "-fx-text-fill: white;" +
+                "-fx-background-color: " + Appearance.PRIMARY_HEX + ";" +
+                        "-fx-text-fill: " + Appearance.BACKGROUND_HEX + ";" +
                         "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-padding: 10;" +
@@ -1296,9 +1298,9 @@ public class PineconeUI extends Application {
 
         Runnable updateEnabledStyle = () -> {
             if (enabledCheck.isSelected()) {
-                enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2E7D32;");
+                enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
             } else {
-                enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+                enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
             }
         };
 
@@ -1403,13 +1405,13 @@ public class PineconeUI extends Application {
                 customToggle.setSelected(false);
                 advancedPanel.setVisible(false);
                 advancedPanel.setManaged(false);
-                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2E7D32;");
+                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
                 updateEnabledStyle.run();
                 updateToggleStyle.run();
                 notificationStyle = 1;
             }
             else{
-                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
                 notificationStyle = 0;
             }
             System.out.println(notificationStyle);
@@ -1423,7 +1425,7 @@ public class PineconeUI extends Application {
 
             if (on) {
                 neutralToggle.setSelected(false);
-                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #666666;");
+                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
                 if (typeCombo.getValue() == null) {
                     typeCombo.getSelectionModel().select(CustomSettings.NotificationType.APPOINTMENT_REMINDER);
                 }
@@ -1451,7 +1453,7 @@ public class PineconeUI extends Application {
 
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color: white; -fx-background: white;");
+        scroll.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scroll);
 
         return page;
@@ -1581,7 +1583,7 @@ public class PineconeUI extends Application {
     // ==================== BOOKINGS AND RESULTS PAGE ====================
     private Node createBookingsAndResultsPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         page.setTop(createHeader("Bookings and Results", true));
 
         VBox list = new VBox();
@@ -1606,7 +1608,7 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(list);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
         return page;
@@ -1616,7 +1618,7 @@ public class PineconeUI extends Application {
     // ==================== BOOK AN APPOINTMENT PAGE ====================
     private Node createBookAppointmentPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
 
         // Header with back button
         HBox header = createHeader("Book Appointment", false);
@@ -1640,7 +1642,7 @@ public class PineconeUI extends Application {
                 })
         );
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
         return page;
@@ -1648,7 +1650,7 @@ public class PineconeUI extends Application {
     // ==================== MY APPOINTMENTS PAGE ====================
     private Node createMyAppointmentsPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
 
         HBox header = createHeader("My Appointments", false);
         Button backBtn = createIconButton(null, "←", 24);
@@ -1706,7 +1708,7 @@ public class PineconeUI extends Application {
 
                 Label locationLabel = new Label("Location: " + appt.getLocation());
                 locationLabel.setFont(Font.font("Arial", 14));
-                locationLabel.setTextFill(Color.DARKBLUE);
+                locationLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
 
                 item.getChildren().addAll(topRow, locationLabel);
 
@@ -1717,7 +1719,7 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
         return page;
@@ -1726,7 +1728,7 @@ public class PineconeUI extends Application {
     // ==================== HOME TEST KIT PAGE ====================
     private Node createHomeTestKitPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         
         // Header with back button
         HBox header = createHeader("Order Home Kit", false);
@@ -1784,7 +1786,7 @@ public class PineconeUI extends Application {
         
         // Information Box
         VBox infoBox = new VBox(10);
-        infoBox.setStyle("-fx-background-color: #F0F8FF; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: #ADD8E6; -fx-border-radius: 5;");
+        infoBox.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5;");
         Label infoTitle = new Label("How it works");
         infoTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
         Label infoText = new Label("1. Order your discreetly packaged kit.\n2. Collect your samples at home.\n3. Return using the free postage label.\n4. Get results in this app within 3-5 days.");
@@ -1794,7 +1796,7 @@ public class PineconeUI extends Application {
         // Order Button
         Button orderBtn = new Button("Order Now");
         orderBtn.setMaxWidth(Double.MAX_VALUE);
-        orderBtn.setStyle("-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 12; -fx-cursor: hand; -fx-background-radius: 5;");
+        orderBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 16px; -fx-padding: 12;");
         
         orderBtn.setOnAction(e -> {
             String selectedKit = kitCombo.getValue();
@@ -1892,7 +1894,7 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
         return page;
@@ -1901,7 +1903,7 @@ public class PineconeUI extends Application {
     // ==================== HOME KIT HISTORY PAGE ====================
     private Node createHomeKitHistoryPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         
         // Header with back button
         HBox header = createHeader("Order History", false);
@@ -1981,7 +1983,7 @@ public class PineconeUI extends Application {
                 
                 Label statusLabel = new Label("Status: " + booking.getStatus());
                 statusLabel.setFont(Font.font("Arial", 14));
-                statusLabel.setTextFill(Color.DARKBLUE);
+                statusLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
                 
                 item.getChildren().addAll(topRow, statusLabel);
                 
@@ -1992,7 +1994,7 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
         return page;
@@ -2001,7 +2003,7 @@ public class PineconeUI extends Application {
     // ==================== TEST RESULTS PAGE ====================
     private Node createTestResultsPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         currentTestResult = null;
         currentBackendResult = null;
         currentClinicTest = null;
@@ -2151,7 +2153,7 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
         return page;
@@ -2160,7 +2162,7 @@ public class PineconeUI extends Application {
     // ==================== TEST RESULT DETAIL PAGE ====================
     private Node createTestResultDetailPage() {
         BorderPane page = new BorderPane();
-        page.setStyle("-fx-background-color: white;");
+        page.setStyle(Appearance.pageBackgroundStyle());
         
         //Header with back button
         HBox header = createHeader("Details", false);
@@ -2197,7 +2199,7 @@ public class PineconeUI extends Application {
         
         // Result Status
         VBox resultBox = new VBox(10);
-        resultBox.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 20; -fx-background-radius: 10;");
+        resultBox.setStyle("-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 10;");
         
         Label statusTitle = new Label("Result");
         statusTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -2209,11 +2211,11 @@ public class PineconeUI extends Application {
         // Simple color coding logic
         String res = currentTestResult.getResult().toLowerCase();
         if (res.contains("negative") || res.contains("normal")) {
-            statusValue.setTextFill(Color.GREEN);
+            statusValue.setTextFill(Color.web(Appearance.ACCENT_HEX));
         } else if (res.contains("positive")) {
             statusValue.setTextFill(Color.RED);
         } else {
-             statusValue.setTextFill(Color.DARKBLUE);
+             statusValue.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         }
         
         resultBox.getChildren().addAll(statusTitle, statusValue);
@@ -2242,7 +2244,7 @@ public class PineconeUI extends Application {
 
         // Explanation box
         VBox meaningBox = new VBox(8);
-        meaningBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+        meaningBox.setStyle(Appearance.cardStyle());
 
         Label meaningTitle = new Label("What this means");
         meaningTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -2255,7 +2257,7 @@ public class PineconeUI extends Application {
 
         //guidance box
         VBox nextStepsBox = new VBox(8);
-        nextStepsBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+        nextStepsBox.setStyle(Appearance.cardStyle());
 
         Label nextTitle = new Label("What to do next");
         nextTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -2268,7 +2270,7 @@ public class PineconeUI extends Application {
 
         //contact info box
         VBox contactBox = new VBox(8);
-        contactBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+        contactBox.setStyle(Appearance.cardStyle());
 
         Label contactTitle = new Label("Contact");
         contactTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -2291,7 +2293,7 @@ public class PineconeUI extends Application {
         //page scroll
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         return page;
     }
@@ -2324,7 +2326,7 @@ public class PineconeUI extends Application {
         }
 
         VBox resultBox = new VBox(10);
-        resultBox.setStyle("-fx-background-color: #F5F5F5; -fx-padding: 20; -fx-background-radius: 10;");
+        resultBox.setStyle("-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 10;");
 
         Label statusTitle = new Label("Result");
         statusTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -2336,11 +2338,11 @@ public class PineconeUI extends Application {
 
         String res = resultText.toLowerCase();
         if (res.contains("negative") || res.contains("normal")) {
-            statusValue.setTextFill(Color.GREEN);
+            statusValue.setTextFill(Color.web(Appearance.ACCENT_HEX));
         } else if (res.contains("positive")) {
             statusValue.setTextFill(Color.RED);
         } else {
-            statusValue.setTextFill(Color.DARKBLUE);
+            statusValue.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         }
 
         resultBox.getChildren().addAll(statusTitle, statusValue);
@@ -2362,7 +2364,7 @@ public class PineconeUI extends Application {
         }
 
         VBox meaningBox = new VBox(8);
-        meaningBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+        meaningBox.setStyle(Appearance.cardStyle());
 
         Label meaningTitle = new Label("What this means");
         meaningTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -2374,7 +2376,7 @@ public class PineconeUI extends Application {
         meaningBox.getChildren().addAll(meaningTitle, meaningText);
 
         VBox nextStepsBox = new VBox(8);
-        nextStepsBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+        nextStepsBox.setStyle(Appearance.cardStyle());
 
         Label nextTitle = new Label("What to do next");
         nextTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -2388,7 +2390,7 @@ public class PineconeUI extends Application {
         VBox notesBox = null;
         if (backendResult.getNotes() != null && !backendResult.getNotes().isBlank()) {
             notesBox = new VBox(8);
-            notesBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+            notesBox.setStyle(Appearance.cardStyle());
             Label notesTitle = new Label("Notes");
             notesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
             notesTitle.setTextFill(Color.GRAY);
@@ -2406,7 +2408,7 @@ public class PineconeUI extends Application {
                 iv.setFitWidth(320);
 
                 imageBox = new VBox(8);
-                imageBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+                imageBox.setStyle(Appearance.cardStyle());
                 Label imageTitle = new Label("Image");
                 imageTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
                 imageTitle.setTextFill(Color.GRAY);
@@ -2417,7 +2419,7 @@ public class PineconeUI extends Application {
         }
 
         VBox contactBox = new VBox(8);
-        contactBox.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E6E6E6; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;");
+        contactBox.setStyle(Appearance.cardStyle());
 
         Label contactTitle = new Label("Contact");
         contactTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -2458,7 +2460,7 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: white; -fx-background: white;");
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
         return scrollPane;
     }
 
@@ -2677,7 +2679,7 @@ public class PineconeUI extends Application {
         btn.setPadding(new Insets(12, 15, 12, 15));
         
         String hexColor = toHexString(bgColor);
-        btn.setStyle("-fx-background-color: " + hexColor + "; -fx-border-color: #C8C8C8; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 16px;");
+        btn.setStyle("-fx-background-color: " + hexColor + "; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 16px;");
         
         Node graphic = null;
         if (iconName != null) {
@@ -2705,7 +2707,7 @@ public class PineconeUI extends Application {
         HBox item = new HBox(15);
         item.setAlignment(Pos.CENTER_LEFT);
         item.setPadding(new Insets(15, 20, 15, 20));
-        item.setStyle("-fx-cursor: hand; -fx-background-color: white;");
+        item.setStyle("-fx-cursor: hand; -fx-background-color: white; -fx-border-color: rgba(7,57,60,0.08); -fx-border-width: 0 0 1 0;");
         
         Node graphic = null;
         if (iconName != null) {
@@ -2740,7 +2742,7 @@ public class PineconeUI extends Application {
     
     private Region createDivider() {
         Region div = new Region();
-        div.setStyle("-fx-background-color: #E6E6E6;");
+        div.setStyle(Appearance.dividerStyle());
         div.setPrefHeight(1);
         return div;
     }
@@ -2749,7 +2751,7 @@ public class PineconeUI extends Application {
         HBox nav = new HBox();
         nav.setAlignment(Pos.CENTER);
         nav.setPadding(new Insets(10));
-        nav.setStyle("-fx-background-color: #FAFAFA; -fx-border-color: #DCDCDC; -fx-border-width: 1 0 0 0;");
+        nav.setStyle(Appearance.navStyle());
         
         Button homeBtn = createNavButton("home.png", "🏠", "Home");
         homeBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
@@ -2792,6 +2794,7 @@ public class PineconeUI extends Application {
         btn.setGraphic(graphic);
         btn.setText(text);
         btn.setFont(Font.font(10));
+        btn.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         return btn;
     }
     

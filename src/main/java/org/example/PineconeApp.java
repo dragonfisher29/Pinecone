@@ -51,7 +51,7 @@ public class PineconeApp extends Application {
         VBox root = new VBox(30);
         root.setPadding(new Insets(60));
         root.setAlignment(Pos.CENTER);
-        root.setStyle("-fx-background-color: linear-gradient(to bottom, #4CAF50, #45a049);");
+        root.setStyle("-fx-background-color: linear-gradient(to bottom, " + Appearance.ACCENT_HEX + ", " + Appearance.PRIMARY_HEX + ");");
         
         // Logo/Title
         Label titleLabel = new Label("Welcome to Pinecone");
@@ -60,11 +60,11 @@ public class PineconeApp extends Application {
         
         Label subtitleLabel = new Label("Your Sexual Health Platform");
         subtitleLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 18));
-        subtitleLabel.setTextFill(Color.web("#e8f5e9"));
+        subtitleLabel.setTextFill(Color.web(Appearance.BACKGROUND_HEX));
         
         // Login button
         Button loginButton = new Button("Sign In");
-        loginButton.setStyle("-fx-background-color: white; -fx-text-fill: #4CAF50; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;");
+        loginButton.setStyle("-fx-background-color: " + Appearance.BACKGROUND_HEX + "; -fx-text-fill: " + Appearance.PRIMARY_HEX + "; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;");
         loginButton.setPrefWidth(200);
         loginButton.setOnAction(e -> {
             LoginUI loginUI = new LoginUI();
@@ -75,7 +75,7 @@ public class PineconeApp extends Application {
         
         // Register button
         Button registerButton = new Button("Create Account");
-        registerButton.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;");
+        registerButton.setStyle("-fx-background-color: transparent; -fx-text-fill: " + Appearance.BACKGROUND_HEX + "; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: " + Appearance.BACKGROUND_HEX + "; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;");
         registerButton.setPrefWidth(200);
         registerButton.setOnAction(e -> {
             RegistrationUI registrationUI = new RegistrationUI();
@@ -85,11 +85,11 @@ public class PineconeApp extends Application {
         });
         
         // Hover effects
-        loginButton.setOnMouseEntered(e -> loginButton.setStyle("-fx-background-color: #f5f5f5; -fx-text-fill: #4CAF50; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;"));
-        loginButton.setOnMouseExited(e -> loginButton.setStyle("-fx-background-color: white; -fx-text-fill: #4CAF50; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;"));
+        loginButton.setOnMouseEntered(e -> loginButton.setStyle("-fx-background-color: rgba(224,251,252,0.92); -fx-text-fill: " + Appearance.PRIMARY_HEX + "; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;"));
+        loginButton.setOnMouseExited(e -> loginButton.setStyle("-fx-background-color: " + Appearance.BACKGROUND_HEX + "; -fx-text-fill: " + Appearance.PRIMARY_HEX + "; -fx-font-size: 16; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 15 40;"));
         
-        registerButton.setOnMouseEntered(e -> registerButton.setStyle("-fx-background-color: rgba(255,255,255,0.1); -fx-text-fill: white; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;"));
-        registerButton.setOnMouseExited(e -> registerButton.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;"));
+        registerButton.setOnMouseEntered(e -> registerButton.setStyle("-fx-background-color: rgba(224,251,252,0.10); -fx-text-fill: " + Appearance.BACKGROUND_HEX + "; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: " + Appearance.BACKGROUND_HEX + "; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;"));
+        registerButton.setOnMouseExited(e -> registerButton.setStyle("-fx-background-color: transparent; -fx-text-fill: " + Appearance.BACKGROUND_HEX + "; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: " + Appearance.BACKGROUND_HEX + "; -fx-border-width: 2; -fx-border-radius: 25; -fx-background-radius: 25; -fx-padding: 15 40;"));
         
         VBox buttonBox = new VBox(15, loginButton, registerButton);
         buttonBox.setAlignment(Pos.CENTER);
