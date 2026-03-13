@@ -19,13 +19,14 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 Start the local admin web browser:
 ```bash
 mvn -DskipTests compile
-java -cp target/classes com.pinecone.cli.ResultEntryBrowser --backendUrl=http://localhost:8080 --port=3001```
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser --backendUrl=http://localhost:8080 --port=3001
+```
 
--Step-by-step in the browser:
--1. Click **Load users**, then select a **User** (shown as `id - First Last`)
--2. Select an **Appointment** (shows appointment details)
--3. Update **Appointment status** and/or **Result** fields, then click **Save result**
-  - If a result already exists for that appointment, the form loads it and **Save result updates the existing record**
+Step-by-step in the browser:
+1.  Click **Load users**, then select a **User** (shown as `id - First Last`)
+1.  Select an **Appointment** (shows appointment details)
+1.  Update **Appointment status** and/or **Result** fields, then click **Save result**
+1.  If a result already exists for that appointment, the form loads it and **Save result updates the existing record**
 
 ## Technology Stack
 
