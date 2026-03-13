@@ -28,7 +28,7 @@ public abstract class BaseHttpClient {
      * http://localhost:8080
      */
     public BaseHttpClient() {
-        this("http://localhost:8080");
+        this("https://pinecone-production-cc62.up.railway.app");
     }
     
     /**
