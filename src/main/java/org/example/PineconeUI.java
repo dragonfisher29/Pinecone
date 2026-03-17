@@ -155,6 +155,11 @@ public class PineconeUI extends Application {
         
         Scene scene = new Scene(rootLayout, 375, 667);
         stage.setScene(scene);
+        stage.setResizable(true);
+        stage.setMinWidth(400);
+        stage.setMinHeight(667);
+        stage.setMaxWidth(400);
+        stage.setMaxHeight(667);
         
         // Check if PIN is set and verify it BEFORE showing the stage
         PinManager pinManager = PinManager.getInstance();
@@ -394,6 +399,8 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(list);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
@@ -421,6 +428,7 @@ public class PineconeUI extends Application {
         
         HBox topRow = new HBox(10);
         topRow.setAlignment(Pos.CENTER_LEFT);
+        topRow.setMaxWidth(Double.MAX_VALUE);
             
         if (!notification.getOpenStatus()) {
             Label dot = new Label("●");
@@ -431,6 +439,10 @@ public class PineconeUI extends Application {
         
         Label titleLabel = new Label(notification.displayTitle(notificationStyle));
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        titleLabel.setWrapText(true);
+        titleLabel.setMinWidth(0);
+        titleLabel.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(titleLabel, Priority.ALWAYS);
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -438,6 +450,8 @@ public class PineconeUI extends Application {
         Label timeLabel = new Label(notification.getTime());
         timeLabel.setFont(Font.font("Arial", 12));
         timeLabel.setTextFill(Color.GRAY);
+        timeLabel.setMinWidth(Region.USE_PREF_SIZE);
+        timeLabel.setMaxWidth(Region.USE_PREF_SIZE);
         
         topRow.getChildren().addAll(titleLabel, spacer, timeLabel);
         
@@ -486,16 +500,22 @@ public class PineconeUI extends Application {
         
         Label articlesTitle = new Label("Personalised Articles");
         articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        articlesTitle.setWrapText(true);
+        articlesTitle.setMaxWidth(Double.MAX_VALUE);
 
         Button viewAllBtn = new Button("View all");
         viewAllBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: " + Appearance.PRIMARY_HEX + "; -fx-underline: true; -fx-cursor: hand; -fx-padding: 0;");
         viewAllBtn.setOnAction(e -> navigateTo(ALL_ARTICLES_PAGE));
+        viewAllBtn.setMinWidth(Region.USE_PREF_SIZE);
+        viewAllBtn.setMaxWidth(Region.USE_PREF_SIZE);
 
         Region articlesSpacer = new Region();
         HBox.setHgrow(articlesSpacer, Priority.ALWAYS);
 
         HBox articlesHeader = new HBox(10);
         articlesHeader.setAlignment(Pos.CENTER_LEFT);
+        articlesHeader.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(articlesTitle, Priority.ALWAYS);
         articlesHeader.getChildren().addAll(articlesTitle, articlesSpacer, viewAllBtn);
         content.getChildren().add(articlesHeader);
 
@@ -516,6 +536,8 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
@@ -741,6 +763,8 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
@@ -850,6 +874,8 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(list);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
@@ -984,6 +1010,8 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
@@ -1060,10 +1088,11 @@ public class PineconeUI extends Application {
         if (currentUser.getSex() != null && !currentUser.getSex().isEmpty()) {
             sexCombo.setValue(currentUser.getSex());
         }
+        sexCombo.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(sexCombo, Priority.ALWAYS);
         sexRow.getChildren().addAll(sexLabel, sexCombo);
 
-        HBox orientationRow = new HBox(10);
-        orientationRow.setAlignment(Pos.CENTER_LEFT);
+        VBox orientationRow = new VBox(6);
         Label orientationLabel = new Label("Sexual orientation:");
         ComboBox<String> orientationCombo = new ComboBox<>();
         orientationCombo.getItems().addAll(
@@ -1077,6 +1106,7 @@ public class PineconeUI extends Application {
         if (currentUser.getSexOrientation() != null && !currentUser.getSexOrientation().isEmpty()) {
             orientationCombo.setValue(currentUser.getSexOrientation());
         }
+        orientationCombo.setMaxWidth(Double.MAX_VALUE);
         orientationRow.getChildren().addAll(orientationLabel, orientationCombo);
 
         Button saveDetailsButton = new Button("Save personal details");
@@ -1227,6 +1257,8 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
@@ -1503,6 +1535,8 @@ public class PineconeUI extends Application {
 
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scroll.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scroll);
 
@@ -1658,6 +1692,8 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(list);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
@@ -1692,6 +1728,8 @@ public class PineconeUI extends Application {
                 })
         );
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
@@ -1769,6 +1807,8 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
 
@@ -1944,6 +1984,8 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
@@ -2044,6 +2086,8 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
@@ -2203,6 +2247,8 @@ public class PineconeUI extends Application {
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         
@@ -2343,6 +2389,8 @@ public class PineconeUI extends Application {
         //page scroll
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
         return page;
@@ -2510,6 +2558,8 @@ public class PineconeUI extends Application {
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         return scrollPane;
     }
@@ -2686,9 +2736,14 @@ public class PineconeUI extends Application {
         
         Label titleLabel = new Label(title);
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        titleLabel.setWrapText(true);
+        titleLabel.setMinWidth(0);
+        titleLabel.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(titleLabel, Priority.ALWAYS);
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
+        spacer.setMinWidth(0);
         
         header.getChildren().addAll(titleLabel, spacer);
         return header;
@@ -2757,6 +2812,7 @@ public class PineconeUI extends Application {
         HBox item = new HBox(15);
         item.setAlignment(Pos.CENTER_LEFT);
         item.setPadding(new Insets(15, 20, 15, 20));
+        item.setMaxWidth(Double.MAX_VALUE);
         item.setStyle("-fx-cursor: hand; -fx-background-color: white; -fx-border-color: rgba(7,57,60,0.08); -fx-border-width: 0 0 1 0;");
         
         Node graphic = null;
@@ -2778,15 +2834,18 @@ public class PineconeUI extends Application {
         
         Label textLabel = new Label(text);
         textLabel.setFont(Font.font(16));
-        
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        textLabel.setWrapText(true);
+        textLabel.setMinWidth(0);
+        textLabel.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(textLabel, Priority.ALWAYS);
         
         Label arrow = new Label("›");
         arrow.setFont(Font.font(24));
         arrow.setTextFill(Color.GRAY);
+        arrow.setMinWidth(Region.USE_PREF_SIZE);
+        arrow.setMaxWidth(Region.USE_PREF_SIZE);
         
-        item.getChildren().addAll(graphic, textLabel, spacer, arrow);
+        item.getChildren().addAll(graphic, textLabel, arrow);
         return item;
     }
     
