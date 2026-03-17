@@ -80,6 +80,7 @@ public class PineconeUI extends Application {
     private static final String MY_APPOINTMENTS_PAGE = "myAppointments";
     private static final String TEST_RESULTS_PAGE = "testResults";
     private static final String ARTICLE_DETAIL_PAGE = "articleDetail";
+    private static final String ALL_ARTICLES_PAGE = "allArticles";
     private static final String TEST_RESULT_DETAIL_PAGE = "testResultDetail";
     private static final String HOME_TEST_KIT_PAGE = "homeTestKit";
     private static final String HOME_KIT_HISTORY_PAGE = "homeKitHistory";
@@ -332,6 +333,9 @@ public class PineconeUI extends Application {
             case ARTICLE_DETAIL_PAGE:
                 page = createArticleDetailPage();
                 break;
+            case ALL_ARTICLES_PAGE:
+                page = createAllArticlesPage();
+                break;
             case TEST_RESULT_DETAIL_PAGE:
                 page = createTestResultDetailPage();
                 break;
@@ -465,12 +469,12 @@ public class PineconeUI extends Application {
         Button notifBtn = createIconButton("bell.png", "🔔", 24);
         notifBtn.setTooltip(new Tooltip("Notifications"));
         notifBtn.setOnAction(e -> navigateTo(NOTIFICATIONS_PAGE));
-        
-        Button settingsBtn = createIconButton("settings.png", "⚙", 24);
-        settingsBtn.setTooltip(new Tooltip("Settings"));
-        settingsBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
-        
-        header.getChildren().addAll(welcomeLabel, spacer, notifBtn, settingsBtn);
+
+        Button profileBtn = createIconButton("profile.png", "👤", 24);
+        profileBtn.setTooltip(new Tooltip("Profile"));
+        profileBtn.setOnAction(e -> navigateTo(PROFILE_PAGE));
+
+        header.getChildren().addAll(welcomeLabel, spacer, notifBtn, profileBtn);
         page.setTop(header);
 
         // Content
@@ -482,7 +486,18 @@ public class PineconeUI extends Application {
         
         Label articlesTitle = new Label("Personalised Articles");
         articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
-        content.getChildren().add(articlesTitle);
+
+        Button viewAllBtn = new Button("View all");
+        viewAllBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: " + Appearance.PRIMARY_HEX + "; -fx-underline: true; -fx-cursor: hand; -fx-padding: 0;");
+        viewAllBtn.setOnAction(e -> navigateTo(ALL_ARTICLES_PAGE));
+
+        Region articlesSpacer = new Region();
+        HBox.setHgrow(articlesSpacer, Priority.ALWAYS);
+
+        HBox articlesHeader = new HBox(10);
+        articlesHeader.setAlignment(Pos.CENTER_LEFT);
+        articlesHeader.getChildren().addAll(articlesTitle, articlesSpacer, viewAllBtn);
+        content.getChildren().add(articlesHeader);
 
         Label articlesInfo = new Label(getPersonalisedArticlesInfoText());
         articlesInfo.setWrapText(true);
@@ -498,18 +513,6 @@ public class PineconeUI extends Application {
         for (int i = 0; i < limit; i++) {
             content.getChildren().add(createArticleItem(personalisedArticles.get(i)));
         }
-
-        
-        // Search Button
-        Button searchBtn = createStyledButton("menu.png", "☰", "Search information", Appearance.BACKGROUND);
-        searchBtn.setStyle(searchBtn.getStyle() + "-fx-border-color: " + Appearance.ACCENT_HEX + ";");
-        content.getChildren().add(searchBtn);
-        
-        // Bookings Button
-        Button bookingsBtn = createStyledButton("calendar.png", "📅", "Bookings and Results", Color.WHITE);
-        bookingsBtn.setStyle(bookingsBtn.getStyle() + "-fx-border-color: " + Appearance.ACCENT_HEX + ";");
-        bookingsBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
-        content.getChildren().add(bookingsBtn);
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
@@ -592,6 +595,7 @@ public class PineconeUI extends Application {
     private Node createArticleItem(Article article) {
         VBox panel = new VBox(5);
         panel.setPadding(new Insets(10));
+        panel.setMaxWidth(Double.MAX_VALUE);
         panel.setStyle("-fx-background-color: white; -fx-cursor: hand; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 8; -fx-background-radius: 8;");
         panel.setOnMouseClicked(e -> {
             currentArticle = article;
@@ -600,20 +604,29 @@ public class PineconeUI extends Application {
 
         HBox header = new HBox(10);
         header.setAlignment(Pos.CENTER_LEFT);
+        header.setMaxWidth(Double.MAX_VALUE);
         
         Label title = new Label(article.getTitle());
         title.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        title.setWrapText(true);
+        title.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(title, Priority.ALWAYS);
         
         Label badge = new Label(getArticleWordCountLabel(article));
         badge.setFont(Font.font("Arial", 10));
         badge.setPadding(new Insets(2, 6, 2, 6));
         badge.setStyle("-fx-border-color: grey; -fx-border-radius: 10; -fx-text-fill: grey;");
+        badge.setMinWidth(Region.USE_PREF_SIZE);
+        badge.setMaxWidth(Region.USE_PREF_SIZE);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
         
-        header.getChildren().addAll(title, badge);
+        header.getChildren().addAll(title, spacer, badge);
         
         Text desc = new Text(article.getShortDescription());
-        desc.setWrappingWidth(300);
         desc.setFont(Font.font("Arial", 12));
+        desc.wrappingWidthProperty().bind(panel.widthProperty().subtract(20));
         
         panel.getChildren().addAll(header, desc);
         return panel;
@@ -704,6 +717,33 @@ public class PineconeUI extends Application {
                 scrollPane.widthProperty().subtract(45)
         );
         page.setCenter(scrollPane);
+        return page;
+    }
+
+    private Node createAllArticlesPage() {
+        BorderPane page = new BorderPane();
+        page.setStyle(Appearance.pageBackgroundStyle());
+
+        HBox header = createHeader("Articles", true);
+        Button searchBtn = createIconButton("search.png", "🔍", 24);
+        searchBtn.setTooltip(new Tooltip("Search"));
+        searchBtn.setOnAction(e -> navigateTo(SEARCH_PAGE));
+        header.getChildren().add(searchBtn);
+        page.setTop(header);
+
+        VBox content = new VBox(12);
+        content.setPadding(new Insets(10, 20, 20, 20));
+
+        List<Article> all = ArticleLibrary.getAllArticles();
+        for (Article a : all) {
+            content.getChildren().add(createArticleItem(a));
+        }
+
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle(Appearance.scrollPaneStyle());
+        page.setCenter(scrollPane);
+
         return page;
     }
 
@@ -2762,20 +2802,24 @@ public class PineconeUI extends Application {
         nav.setAlignment(Pos.CENTER);
         nav.setPadding(new Insets(10));
         nav.setStyle(Appearance.navStyle());
+
+        Button bookingsBtn = createNavButton("calendar.png", "📅", "Results");
+        bookingsBtn.setOnAction(e -> navigateTo(BOOKINGS_AND_RESULTS_PAGE));
         
         Button homeBtn = createNavButton("home.png", "🏠", "Home");
         homeBtn.setOnAction(e -> navigateTo(WELCOME_PAGE));
         
         Button searchBtn = createNavButton("search.png", "🔍", "Search");
         searchBtn.setOnAction(e -> navigateTo(SEARCH_PAGE));
-        
-        Button profileBtn = createNavButton("profile.png", "👤", "Profile");
-        profileBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
-        
+
+        Button settingsBtn = createNavButton("menu.png", "☰", "Settings");
+        settingsBtn.setOnAction(e -> navigateTo(SETTINGS_PAGE));
+
         Region s1 = new Region(); HBox.setHgrow(s1, Priority.ALWAYS);
         Region s2 = new Region(); HBox.setHgrow(s2, Priority.ALWAYS);
+        Region s3 = new Region(); HBox.setHgrow(s3, Priority.ALWAYS);
         
-        nav.getChildren().addAll(homeBtn, s1, searchBtn, s2, profileBtn);
+        nav.getChildren().addAll(bookingsBtn, s1, homeBtn, s2, searchBtn, s3, settingsBtn);
         return nav;
     }
     

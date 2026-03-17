@@ -9,6 +9,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
@@ -95,13 +96,26 @@ public class SearchUI {
 
 				Label title = new Label(a.getTitle() == null ? "(no title)" : a.getTitle());
 				title.setStyle("-fx-font-weight: bold;");
+				title.setMaxWidth(Double.MAX_VALUE);
+				title.setWrapText(true);
+
+				Label wordCount = new Label(getWordCountLabel(a));
+				wordCount.setStyle("-fx-font-size: 10px; -fx-text-fill: gray; -fx-border-color: gray; -fx-border-radius: 10; -fx-padding: 2 6;");
+				wordCount.setMinWidth(Region.USE_PREF_SIZE);
+				wordCount.setMaxWidth(Region.USE_PREF_SIZE);
+
+				Region spacer = new Region();
+				HBox.setHgrow(spacer, Priority.ALWAYS);
+
+				HBox titleRow = new HBox(10);
+				titleRow.getChildren().addAll(title, spacer, wordCount);
 
 				TextFlow snippet = createSnippetFlow(a, keyword);
 
 				Label typeLabel = new Label(a.getReadType() == null ? "" : a.getReadType());
 				typeLabel.setStyle("-fx-font-style: italic; -fx-text-fill: gray;");
 
-				item.getChildren().addAll(title, snippet, typeLabel);
+				item.getChildren().addAll(titleRow, snippet, typeLabel);
 				cachedResultsBox.getChildren().add(item);
 			}
 		};
@@ -113,6 +127,18 @@ public class SearchUI {
 		root.getChildren().addAll(header, searchBar, cachedResultsBox);
 		cachedRoot = root;
 		return root;
+	}
+
+	private static String getWordCountLabel(Article article) {
+		String text = article.getFullContent();
+		if (text == null || text.isBlank()) {
+			text = article.getShortDescription();
+		}
+		if (text == null || text.isBlank()) {
+			return "";
+		}
+		String[] words = text.trim().split("\\s+");
+		return words.length + " words";
 	}
 
 	// Text which contains first occurence of searched phrase
