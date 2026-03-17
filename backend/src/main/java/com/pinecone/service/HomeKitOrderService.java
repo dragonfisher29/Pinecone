@@ -46,4 +46,18 @@ public class HomeKitOrderService {
     public List<HomeKitOrder> getOrdersByUser(Long userId) {
         return homeKitOrderRepository.findByUserId(userId);
     }
+
+    @Transactional
+    public HomeKitOrder updateOrderStatus(Long orderId, HomeKitOrder.OrderStatus status) {
+        if (orderId == null) {
+            throw new IllegalArgumentException("Order id is required");
+        }
+        if (status == null) {
+            throw new IllegalArgumentException("Status is required");
+        }
+        HomeKitOrder order = homeKitOrderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found with id: " + orderId));
+        order.setStatus(status);
+        return homeKitOrderRepository.save(order);
+    }
 }

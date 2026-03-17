@@ -108,6 +108,15 @@ GET    /api/results/user/{userId}         - Get results for a user
 PUT    /api/results/{id}                  - Update an existing result
 ```
 
+### Home Kit Orders API
+```
+POST   /api/home-kits/orders/user/{userId}  - Create a new home kit order for user
+GET    /api/home-kits/orders/user/{userId}  - Get home kit orders for a user
+PATCH  /api/home-kits/orders/{orderId}/status - Update order status only
+```
+
+**Order Statuses:** `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`
+
 ## 🧪 Testing
 
 ### Run All Tests

@@ -118,6 +118,52 @@ public class ResultEntryBrowser {
             }
         });
 
+        server.createContext("/api/home-kit-orders", exchange -> {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                send(exchange, 405, "Method Not Allowed", "text/plain");
+                return;
+            }
+            Map<String, String> query = parseQuery(exchange.getRequestURI().getRawQuery());
+            String uid = query.get("userId");
+            if (uid == null || uid.isBlank()) {
+                send(exchange, 400, "{\"error\":\"userId is required\"}", "application/json");
+                return;
+            }
+            String endpoint = "/api/home-kits/orders/user/" + urlEncodePath(uid);
+            proxyGet(exchange, endpoint);
+        });
+
+        server.createContext("/api/home-kit-orders/status", exchange -> {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                send(exchange, 405, "Method Not Allowed", "text/plain");
+                return;
+            }
+            try {
+                Map<String, String> query = parseQuery(exchange.getRequestURI().getRawQuery());
+                String orderId = query.get("orderId");
+                String status = query.get("status");
+                if (orderId == null || orderId.isBlank() || status == null || status.isBlank()) {
+                    send(exchange, 400, "{\"message\":\"orderId and status are required\"}", "application/json");
+                    return;
+                }
+
+                String patchBody = "{\"status\":\"" + status.replace("\"", "\\\"") + "\"}";
+                HttpRequest req = HttpRequest.newBuilder()
+                        .uri(URI.create(backendBaseUrl + "/api/home-kits/orders/" + orderId + "/status"))
+                        .header("Content-Type", "application/json")
+                        .method("PATCH", HttpRequest.BodyPublishers.ofString(patchBody))
+                        .build();
+                HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+                String contentType = resp.headers().firstValue("Content-Type").orElse("application/json");
+                send(exchange, resp.statusCode(), resp.body() == null ? "" : resp.body(), contentType);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                send(exchange, 500, "{\"error\":\"request interrupted\"}", "application/json");
+            } catch (Exception e) {
+                send(exchange, 502, "{\"error\":\"backend unavailable\"}", "application/json");
+            }
+        });
+
         server.createContext("/api/results", exchange -> {
             String method = exchange.getRequestMethod();
             if ("GET".equalsIgnoreCase(method)) {
@@ -271,10 +317,14 @@ public class ResultEntryBrowser {
                   <meta name="viewport" content="width=device-width, initial-scale=1"/>
                   <title>Pinecone - Add Result</title>
                   <style>
-                    body{font-family:Arial,Helvetica,sans-serif;margin:24px;max-width:900px}
+                    body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:24px}
+                    .layout{display:flex;gap:16px;align-items:flex-start}
+                    .main{flex:1;max-width:900px}
+                    .sidebar{width:240px;position:sticky;top:24px;align-self:flex-start}
                     .row{display:flex;gap:16px;flex-wrap:wrap}
                     label{display:block;font-weight:600;margin:10px 0 6px}
                     input,select,textarea,button{font-size:14px;padding:10px;border:1px solid #ccc;border-radius:6px}
+                    input[type="radio"]{width:auto;padding:0;border:none}
                     textarea{width:100%;min-height:90px}
                     .card{border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-top:14px}
                     .muted{color:#666}
@@ -283,11 +333,15 @@ public class ResultEntryBrowser {
                     button{cursor:pointer;background:#4CAF50;color:#fff;border:none}
                     button[disabled]{background:#9ccc9c;cursor:not-allowed}
                     .wide{min-width:280px;flex:1}
+                    .mode-item{display:flex;align-items:center;gap:8px;margin-top:10px}
+                    .inline-label{display:inline;font-weight:600;margin:0}
                   </style>
                 </head>
                 <body>
-                  <h2>Add results</h2>
-                  <div class="card">
+                  <div class="layout">
+                    <div class="main">
+                      <h2>Admin tools</h2>
+                      <div class="card">
                     <div class="row">
                       <div class="wide">
                         <label>User (click to select)</label>
@@ -302,26 +356,52 @@ public class ResultEntryBrowser {
                         <button id="loadUsers">Load users</button>
                       </div>
                     </div>
-                    <div>
-                      <label>Appointment (click to select)</label>
-                      <select id="appointmentSelect" disabled>
-                        <option value="">Select an appointment...</option>
-                      </select>
-                      <div class="muted" id="appointmentMeta"></div>
-                    </div>
-                    <div class="row" id="appointmentStatusRow" style="margin-top:12px;display:none">
-                      <div class="wide">
-                        <label>Appointment status</label>
-                        <select id="appointmentStatus" disabled>
-                          <option value="SCHEDULED">SCHEDULED</option>
-                          <option value="CONFIRMED">CONFIRMED</option>
-                          <option value="COMPLETED">COMPLETED</option>
-                          <option value="CANCELLED">CANCELLED</option>
-                        </select>
-                      </div>
+                    <div id="appointmentPanel">
                       <div>
-                        <label>&nbsp;</label>
-                        <button id="updateStatus" disabled>Update status</button>
+                        <label>Appointment (click to select)</label>
+                        <select id="appointmentSelect" disabled>
+                          <option value="">Select an appointment...</option>
+                        </select>
+                        <div class="muted" id="appointmentMeta"></div>
+                      </div>
+                      <div class="row" id="appointmentStatusRow" style="margin-top:12px;display:none">
+                        <div class="wide">
+                          <label>Appointment status</label>
+                          <select id="appointmentStatus" disabled>
+                            <option value="SCHEDULED">SCHEDULED</option>
+                            <option value="CONFIRMED">CONFIRMED</option>
+                            <option value="COMPLETED">COMPLETED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label>&nbsp;</label>
+                          <button id="updateStatus" disabled>Update status</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="orderPanel" style="display:none">
+                      <div>
+                        <label>Home kit order (click to select)</label>
+                        <select id="orderSelect" disabled>
+                          <option value="">Select an order...</option>
+                        </select>
+                        <div class="muted" id="orderMeta"></div>
+                      </div>
+                      <div class="row" id="orderStatusRow" style="margin-top:12px;display:none">
+                        <div class="wide">
+                          <label>Order status</label>
+                          <select id="orderStatus" disabled>
+                            <option value="PROCESSING">PROCESSING</option>
+                            <option value="SHIPPED">SHIPPED</option>
+                            <option value="DELIVERED">DELIVERED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label>&nbsp;</label>
+                          <button id="updateOrderStatus" disabled>Update status</button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -356,6 +436,22 @@ public class ResultEntryBrowser {
                 
                     <div id="status" class="muted" style="margin-top:12px"></div>
                   </div>
+
+                    </div>
+                    <div class="sidebar">
+                      <div class="card">
+                        <div style="font-weight:700">Manage</div>
+                        <div class="mode-item">
+                          <input id="modeAppointments" type="radio" name="mode" value="appointments" checked/>
+                          <label class="inline-label" for="modeAppointments">Appointments</label>
+                        </div>
+                        <div class="mode-item">
+                          <input id="modeOrders" type="radio" name="mode" value="homeKitOrders"/>
+                          <label class="inline-label" for="modeOrders">Home kit orders</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 
                   <script>
                     const statusEl = document.getElementById('status');
@@ -364,17 +460,28 @@ public class ResultEntryBrowser {
                     const userSelectEl = document.getElementById('userSelect');
                     const userMetaEl = document.getElementById('userMeta');
                     const userIdEl = document.getElementById('userId');
+                    const modeAppointmentsEl = document.getElementById('modeAppointments');
+                    const modeOrdersEl = document.getElementById('modeOrders');
+                    const appointmentPanelEl = document.getElementById('appointmentPanel');
+                    const orderPanelEl = document.getElementById('orderPanel');
                     const selectEl = document.getElementById('appointmentSelect');
                     const metaEl = document.getElementById('appointmentMeta');
                     const apptStatusEl = document.getElementById('appointmentStatus');
                     const updateStatusBtn = document.getElementById('updateStatus');
                     const apptStatusRowEl = document.getElementById('appointmentStatusRow');
                     const resultCardEl = document.getElementById('resultCard');
+                    const orderSelectEl = document.getElementById('orderSelect');
+                    const orderMetaEl = document.getElementById('orderMeta');
+                    const orderStatusEl = document.getElementById('orderStatus');
+                    const updateOrderStatusBtn = document.getElementById('updateOrderStatus');
+                    const orderStatusRowEl = document.getElementById('orderStatusRow');
                     const initialUserId = (userIdEl && userIdEl.value) ? String(userIdEl.value).trim() : '';
                     let users = [];
                     let appointments = [];
                     let results = [];
+                    let homeKitOrders = [];
                     let currentResultId = null;
+                    let mode = 'appointments';
                 
                     function setStatus(text, kind) {
                       statusEl.className = kind === 'error' ? 'error' : (kind === 'ok' ? 'ok' : 'muted');
@@ -410,8 +517,45 @@ public class ResultEntryBrowser {
                     }
                 
                     function showStep3(show) {
+                      if (mode !== 'appointments') {
+                        apptStatusRowEl.style.display = 'none';
+                        resultCardEl.style.display = 'none';
+                        return;
+                      }
                       apptStatusRowEl.style.display = show ? 'flex' : 'none';
                       resultCardEl.style.display = show ? 'block' : 'none';
+                    }
+
+                    function setOrderControlsEnabled(enabled) {
+                      orderStatusEl.disabled = !enabled;
+                      updateOrderStatusBtn.disabled = !enabled;
+                    }
+
+                    function fmtOrder(o) {
+                      const kitName = o && o.homeKit && o.homeKit.name ? String(o.homeKit.name) : 'Home kit';
+                      const createdAt = o && o.createdAt ? String(o.createdAt) : '';
+                      const status = o && o.status ? String(o.status) : '';
+                      return `#${o.id} - ${createdAt} - ${kitName} (${status})`;
+                    }
+
+                    function applyMode(nextMode) {
+                      mode = nextMode === 'homeKitOrders' ? 'homeKitOrders' : 'appointments';
+                      appointmentPanelEl.style.display = mode === 'appointments' ? 'block' : 'none';
+                      orderPanelEl.style.display = mode === 'homeKitOrders' ? 'block' : 'none';
+                      showStep3(false);
+                      setEnabledAfterSelection(false);
+                      setOrderControlsEnabled(false);
+                      orderStatusRowEl.style.display = 'none';
+                      setStatus('', 'muted');
+
+                      const userId = userIdEl.value ? String(userIdEl.value).trim() : '';
+                      if (userId) {
+                        if (mode === 'appointments') {
+                          loadAppointmentsForUser(userId);
+                        } else {
+                          loadHomeKitOrdersForUser(userId);
+                        }
+                      }
                     }
 
                     function setReadOnlyForExistingResult(readOnly) {
@@ -517,6 +661,12 @@ public class ResultEntryBrowser {
                         document.getElementById('notes').value = '';
                         document.getElementById('result').value = '';
                         showExistingImage(null);
+                        orderSelectEl.innerHTML = '<option value="">Select an order...</option>';
+                        orderSelectEl.disabled = true;
+                        orderMetaEl.textContent = '';
+                        orderStatusEl.value = 'PROCESSING';
+                        setOrderControlsEnabled(false);
+                        orderStatusRowEl.style.display = 'none';
                         showStep3(false);
                         currentResultId = null;
 
@@ -539,6 +689,12 @@ public class ResultEntryBrowser {
                         setEnabledAfterSelection(false);
                         setReadOnlyForExistingResult(false);
                         showExistingImage(null);
+                        orderSelectEl.innerHTML = '<option value="">Select an order...</option>';
+                        orderSelectEl.disabled = true;
+                        orderMetaEl.textContent = '';
+                        orderStatusEl.value = 'PROCESSING';
+                        setOrderControlsEnabled(false);
+                        orderStatusRowEl.style.display = 'none';
                         showStep3(false);
                         currentResultId = null;
                         setStatus(String(e.message || e), 'error');
@@ -593,13 +749,63 @@ public class ResultEntryBrowser {
                         setEnabledAfterSelection(false);
                         setReadOnlyForExistingResult(false);
                         showExistingImage(null);
+                        orderSelectEl.innerHTML = '<option value="">Select an order...</option>';
+                        orderSelectEl.disabled = true;
+                        orderMetaEl.textContent = '';
+                        orderStatusEl.value = 'PROCESSING';
+                        setOrderControlsEnabled(false);
+                        orderStatusRowEl.style.display = 'none';
                         showStep3(false);
                         currentResultId = null;
                         setStatus(String(e.message || e), 'error');
                       }
                     }
 
+                    async function loadHomeKitOrdersForUser(userId) {
+                      setStatus('', 'muted');
+                      orderSelectEl.disabled = true;
+                      orderSelectEl.innerHTML = '<option value="">Loading orders...</option>';
+                      try {
+                        const res = await fetch(`/api/home-kit-orders?userId=${encodeURIComponent(userId)}`);
+                        const text = await res.text();
+                        if (!res.ok) throw new Error(text || `HTTP ${res.status}`);
+                        homeKitOrders = text ? JSON.parse(text) : [];
+
+                        orderSelectEl.innerHTML = '<option value="">Select an order...</option>';
+                        homeKitOrders.forEach(o => {
+                          const opt = document.createElement('option');
+                          opt.value = String(o.id);
+                          opt.textContent = fmtOrder(o);
+                          orderSelectEl.appendChild(opt);
+                        });
+                        orderSelectEl.disabled = false;
+                        orderMetaEl.textContent = '';
+                        orderStatusEl.value = 'PROCESSING';
+                        setOrderControlsEnabled(false);
+                        orderStatusRowEl.style.display = 'none';
+                      } catch (e) {
+                        orderSelectEl.innerHTML = '<option value="">Select an order...</option>';
+                        orderSelectEl.disabled = true;
+                        orderMetaEl.textContent = '';
+                        orderStatusEl.value = 'PROCESSING';
+                        setOrderControlsEnabled(false);
+                        orderStatusRowEl.style.display = 'none';
+                        setStatus(String(e.message || e), 'error');
+                      }
+                    }
+
                     loadUsersBtn.addEventListener('click', loadUsers);
+
+                    modeAppointmentsEl.addEventListener('change', () => {
+                      if (modeAppointmentsEl.checked) {
+                        applyMode('appointments');
+                      }
+                    });
+                    modeOrdersEl.addEventListener('change', () => {
+                      if (modeOrdersEl.checked) {
+                        applyMode('homeKitOrders');
+                      }
+                    });
 
                     userSelectEl.addEventListener('change', async () => {
                       const userId = userSelectEl.value ? String(userSelectEl.value).trim() : '';
@@ -616,6 +822,12 @@ public class ResultEntryBrowser {
                         document.getElementById('notes').value = '';
                         document.getElementById('result').value = '';
                         showExistingImage(null);
+                        orderSelectEl.innerHTML = '<option value="">Select an order...</option>';
+                        orderSelectEl.disabled = true;
+                        orderMetaEl.textContent = '';
+                        orderStatusEl.value = 'PROCESSING';
+                        setOrderControlsEnabled(false);
+                        orderStatusRowEl.style.display = 'none';
                         showStep3(false);
                         currentResultId = null;
                         return;
@@ -627,10 +839,15 @@ public class ResultEntryBrowser {
                       } else {
                         userMetaEl.textContent = `Selected user: ${userId}`;
                       }
-                      await loadAppointmentsForUser(userId);
+                      if (mode === 'appointments') {
+                        await loadAppointmentsForUser(userId);
+                      } else {
+                        await loadHomeKitOrdersForUser(userId);
+                      }
                     });
                 
                     selectEl.addEventListener('change', () => {
+                      if (mode !== 'appointments') return;
                       const id = Number(selectEl.value);
                       const a = appointments.find(x => x.id === id);
                       if (!a) {
@@ -669,6 +886,7 @@ public class ResultEntryBrowser {
                     });
 
                     updateStatusBtn.addEventListener('click', async () => {
+                      if (mode !== 'appointments') return;
                       setStatus('', 'muted');
                       const appointmentId = selectEl.value;
                       if (!appointmentId) {
@@ -696,6 +914,65 @@ public class ResultEntryBrowser {
                         setStatus(String(e.message || e), 'error');
                       } finally {
                         updateStatusBtn.disabled = false;
+                      }
+                    });
+
+                    orderSelectEl.addEventListener('change', () => {
+                      if (mode !== 'homeKitOrders') return;
+                      const id = Number(orderSelectEl.value);
+                      const o = homeKitOrders.find(x => x.id === id);
+                      if (!o) {
+                        orderMetaEl.textContent = '';
+                        orderStatusEl.value = 'PROCESSING';
+                        setOrderControlsEnabled(false);
+                        orderStatusRowEl.style.display = 'none';
+                        return;
+                      }
+                      const kitName = o.homeKit && o.homeKit.name ? o.homeKit.name : 'Home kit';
+                      const address = o.address ? o.address : '';
+                      const createdAt = o.createdAt ? o.createdAt : '';
+                      orderMetaEl.textContent = `Order date: ${createdAt} | Kit: ${kitName} | Address: ${address} | Status: ${o.status || ''}`;
+                      orderStatusEl.value = o.status || 'PROCESSING';
+                      setOrderControlsEnabled(true);
+                      orderStatusRowEl.style.display = 'flex';
+                    });
+
+                    updateOrderStatusBtn.addEventListener('click', async () => {
+                      if (mode !== 'homeKitOrders') return;
+                      setStatus('', 'muted');
+                      const orderId = orderSelectEl.value;
+                      if (!orderId) {
+                        setStatus('Please select an order', 'error');
+                        return;
+                      }
+                      const statusValue = orderStatusEl.value;
+                      updateOrderStatusBtn.disabled = true;
+                      try {
+                        const url = `/api/home-kit-orders/status?orderId=${encodeURIComponent(orderId)}&status=${encodeURIComponent(statusValue)}`;
+                        const res = await fetch(url, { method: 'POST' });
+                        const text = await res.text();
+                        if (!res.ok) throw new Error(text || `HTTP ${res.status}`);
+
+                        const idx = homeKitOrders.findIndex(x => x.id === Number(orderId));
+                        if (idx !== -1) {
+                          homeKitOrders[idx].status = statusValue;
+                        }
+                        const opt = orderSelectEl.querySelector(`option[value="${orderId}"]`);
+                        if (opt && idx !== -1) {
+                          opt.textContent = fmtOrder(homeKitOrders[idx]);
+                        }
+                        const o = idx !== -1 ? homeKitOrders[idx] : null;
+                        if (o) {
+                          const kitName = o.homeKit && o.homeKit.name ? o.homeKit.name : 'Home kit';
+                          const address = o.address ? o.address : '';
+                          const createdAt = o.createdAt ? o.createdAt : '';
+                          orderMetaEl.textContent = `Order date: ${createdAt} | Kit: ${kitName} | Address: ${address} | Status: ${statusValue}`;
+                        }
+                        setStatus('Order status updated', 'ok');
+                      } catch (e) {
+                        setStatus(String(e.message || e), 'error');
+                      } finally {
+                        updateOrderStatusBtn.disabled = false;
                       }
                     });
                 

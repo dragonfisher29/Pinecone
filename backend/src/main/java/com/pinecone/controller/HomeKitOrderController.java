@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/home-kits/orders")
@@ -37,6 +38,30 @@ public class HomeKitOrderController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<HomeKitOrder>> getOrdersByUser(@PathVariable Long userId) {
         return ResponseEntity.ok(homeKitOrderService.getOrdersByUser(userId));
+    }
+
+    @PatchMapping("/{orderId}/status")
+    public ResponseEntity<HomeKitOrder> updateOrderStatus(
+            @PathVariable Long orderId,
+            @RequestBody(required = false) Map<String, String> body) {
+        String statusValue = body == null ? null : body.get("status");
+        if (statusValue == null || statusValue.isBlank()) {
+            return ResponseEntity
+                    .badRequest()
+                    .header("X-Error-Reason", "status is required")
+                    .build();
+        }
+
+        try {
+            HomeKitOrder.OrderStatus status = HomeKitOrder.OrderStatus.valueOf(statusValue.trim());
+            HomeKitOrder updated = homeKitOrderService.updateOrderStatus(orderId, status);
+            return ResponseEntity.ok(updated);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity
+                    .badRequest()
+                    .header("X-Error-Reason", e.getMessage())
+                    .build();
+        }
     }
 }
 
