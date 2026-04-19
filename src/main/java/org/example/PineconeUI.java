@@ -18,6 +18,7 @@ import org.example.client.HomeKitClient;
 import org.example.dto.LoginRequest;
 
 import javafx.application.Application;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -1646,7 +1647,7 @@ public class PineconeUI extends Application {
         
         // Handle OK button to validate before closing
         Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
-        okButton.setOnAction(event -> {
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
             String pin1 = pinField1.getText();
             String pin2 = pinField2.getText();
             
