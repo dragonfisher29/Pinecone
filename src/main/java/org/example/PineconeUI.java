@@ -1,7 +1,7 @@
 package org.example;
 
-import java.io.InputStream;
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
@@ -45,6 +45,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
@@ -627,13 +628,13 @@ public class PineconeUI extends Application {
         HBox header = new HBox(10);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setMaxWidth(Double.MAX_VALUE);
-        
+
         Label title = new Label(article.getTitle());
         title.setFont(Font.font("Arial", FontWeight.BOLD, 16));
         title.setWrapText(true);
         title.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(title, Priority.ALWAYS);
-        
+
         Label badge = new Label(getArticleWordCountLabel(article));
         badge.setFont(Font.font("Arial", 10));
         badge.setPadding(new Insets(2, 6, 2, 6));
@@ -643,15 +644,49 @@ public class PineconeUI extends Application {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        
+
         header.getChildren().addAll(title, spacer, badge);
-        
+
         Text desc = new Text(article.getShortDescription());
         desc.setFont(Font.font("Arial", 12));
-        desc.wrappingWidthProperty().bind(panel.widthProperty().subtract(20));
-        
-        panel.getChildren().addAll(header, desc);
+
+        if (article.getImagePath() != null && !article.getImagePath().isBlank()) {
+            ImageView thumb = loadArticleImage(article.getImagePath(), 90, 70);
+            HBox row = new HBox(10);
+            row.setAlignment(Pos.TOP_LEFT);
+            VBox textCol = new VBox(5);
+            HBox.setHgrow(textCol, Priority.ALWAYS);
+            desc.wrappingWidthProperty().bind(textCol.widthProperty().subtract(5));
+            textCol.getChildren().addAll(header, desc);
+            row.getChildren().addAll(thumb, textCol);
+            panel.getChildren().add(row);
+        } else {
+            desc.wrappingWidthProperty().bind(panel.widthProperty().subtract(20));
+            panel.getChildren().addAll(header, desc);
+        }
+
         return panel;
+    }
+
+    private ImageView loadArticleImage(String imagePath, double width, double height) {
+        ImageView iv = new ImageView();
+        iv.setFitWidth(width);
+        iv.setFitHeight(height);
+        iv.setPreserveRatio(false);
+        iv.setSmooth(true);
+        try {
+            Image img = new Image(Config.BACKEND_URL + imagePath, true);
+            iv.setImage(img);
+        } catch (Exception ignored) {
+        }
+        iv.setStyle("-fx-background-radius: 6;");
+        if (width > 0 && height > 0) {
+            Rectangle clip = new Rectangle(width, height);
+            clip.setArcWidth(12);
+            clip.setArcHeight(12);
+            iv.setClip(clip);
+        }
+        return iv;
     }
 
     private String getArticleWordCountLabel(Article article) {
@@ -679,6 +714,24 @@ public class PineconeUI extends Application {
         VBox content = new VBox(14);
         content.setPadding(new Insets(20));
         content.setMaxWidth(Double.MAX_VALUE);
+
+        // Banner image
+        if (currentArticle.getImagePath() != null && !currentArticle.getImagePath().isBlank()) {
+            ImageView banner = loadArticleImage(currentArticle.getImagePath(), 0, 200);
+            banner.setFitWidth(0);
+            banner.setFitHeight(200);
+            banner.setPreserveRatio(false);
+            banner.setSmooth(true);
+            banner.fitWidthProperty().bind(content.widthProperty());
+            banner.setStyle("-fx-background-radius: 8;");
+            Rectangle bannerClip = new Rectangle();
+            bannerClip.setArcWidth(12);
+            bannerClip.setArcHeight(12);
+            bannerClip.setHeight(200);
+            bannerClip.widthProperty().bind(content.widthProperty());
+            banner.setClip(bannerClip);
+            content.getChildren().add(banner);
+        }
 
         //Title
         HBox titleRow = new HBox(10);

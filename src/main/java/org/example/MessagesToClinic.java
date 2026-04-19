@@ -171,7 +171,7 @@ public class MessagesToClinic{
 
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("http://localhost:8080/api/appointments/user/" + patientId))
+                    .uri(URI.create(Config.BACKEND_URL + "/api/appointments/user/" + patientId))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();

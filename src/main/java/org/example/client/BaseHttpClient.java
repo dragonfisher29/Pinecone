@@ -4,31 +4,33 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import java.io.File;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+
+import org.example.Config;
 
 /**
  * Base HTTP client for making REST API calls to the backend.
  * Uses Java's built-in HttpClient and Jackson for JSON serialization/deserialization.
  */
 public abstract class BaseHttpClient {
-    
+
     protected final HttpClient httpClient;
     protected final ObjectMapper objectMapper;
     protected final String baseUrl;
-    
-    /**
-     * Constructor with default base URL (localhost:8080)
-     * https://pinecone-production-cc62.up.railway.app
-     * http://localhost:8080
-     */
+
     public BaseHttpClient() {
-        this("http://localhost:8080");
+        this(Config.BACKEND_URL);
     }
     
     /**
@@ -173,6 +175,53 @@ public abstract class BaseHttpClient {
         }
     }
     
+    /**
+     * Perform a multipart POST with a JSON part and an optional image file.
+     * The JSON object is sent as part named "article"; the file as "image".
+     */
+    protected <T, R> R postMultipart(String endpoint, T requestBody, File imageFile, Class<R> responseType) throws Exception {
+        String boundary = UUID.randomUUID().toString();
+        String jsonPart = objectMapper.writeValueAsString(requestBody);
+
+        List<byte[]> parts = new ArrayList<>();
+        String jsonHeader = "--" + boundary + "\r\nContent-Disposition: form-data; name=\"article\"\r\nContent-Type: application/json\r\n\r\n";
+        parts.add(jsonHeader.getBytes());
+        parts.add(jsonPart.getBytes());
+        parts.add("\r\n".getBytes());
+
+        if (imageFile != null && imageFile.exists()) {
+            String fileHeader = "--" + boundary + "\r\nContent-Disposition: form-data; name=\"image\"; filename=\"" + imageFile.getName() + "\"\r\nContent-Type: " + Files.probeContentType(imageFile.toPath()) + "\r\n\r\n";
+            parts.add(fileHeader.getBytes());
+            parts.add(Files.readAllBytes(imageFile.toPath()));
+            parts.add("\r\n".getBytes());
+        }
+
+        parts.add(("--" + boundary + "--\r\n").getBytes());
+
+        int totalLength = parts.stream().mapToInt(b -> b.length).sum();
+        byte[] body = new byte[totalLength];
+        int offset = 0;
+        for (byte[] part : parts) {
+            System.arraycopy(part, 0, body, offset, part.length);
+            offset += part.length;
+        }
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + endpoint))
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(body))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() >= 200 && response.statusCode() < 300) {
+            if (response.body() == null || response.body().isEmpty()) return null;
+            return objectMapper.readValue(response.body(), responseType);
+        } else {
+            throw new RuntimeException("HTTP request failed with status: " + response.statusCode() + ", body: " + response.body());
+        }
+    }
+
     /**
      * Perform a DELETE request
      * @param endpoint The API endpoint (relative to baseUrl)

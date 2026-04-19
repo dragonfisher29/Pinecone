@@ -20,6 +20,7 @@ public class Article {
     private Integer maxAge;
     private String sex;
     private String sexualOrientation;
+    private String imagePath;
 
     // No-arg constructor for Jackson deserialization
     public Article() {
@@ -165,5 +166,13 @@ public class Article {
 
     public void setSexualOrientation(String sexualOrientation) {
         this.sexualOrientation = sexualOrientation;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 }

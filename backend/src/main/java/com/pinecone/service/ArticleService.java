@@ -2,21 +2,48 @@ package com.pinecone.service;
 
 import com.pinecone.entity.Article;
 import com.pinecone.repository.ArticleRepository;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class ArticleService {
-    
+
+    private static final String UPLOAD_DIR = "uploads/articles/";
+
     private final ArticleRepository articleRepository;
+
+    @PostConstruct
+    public void init() throws IOException {
+        Files.createDirectories(Paths.get(UPLOAD_DIR));
+    }
+
+    public String saveImage(MultipartFile image) throws IOException {
+        String contentType = image.getContentType();
+        if (contentType == null || !contentType.matches("image/(jpeg|png|gif|bmp)")) {
+            throw new IllegalArgumentException("Unsupported image format. Please upload JPEG, PNG, GIF, or BMP.");
+        }
+        Path uploadPath = Paths.get(UPLOAD_DIR);
+        Files.createDirectories(uploadPath);
+        String filename = UUID.randomUUID() + "_" + image.getOriginalFilename();
+        Path filePath = uploadPath.resolve(filename);
+        Files.copy(image.getInputStream(), filePath);
+        return "/uploads/articles/" + filename;
+    }
     
     /**
      * Get all articles
@@ -51,6 +78,25 @@ public class ArticleService {
     }
     
     /**
+     * Update only the image of an existing article
+     */
+    @Transactional
+    public Optional<Article> updateArticleImage(Long id, MultipartFile image) throws IOException {
+        log.debug("Updating image for article with id: {}", id);
+        return articleRepository.findById(id)
+                .map(existingArticle -> {
+                    try {
+                        existingArticle.setImagePath(saveImage(image));
+                    } catch (IOException e) {
+                        throw new RuntimeException("Failed to save image", e);
+                    }
+                    Article updatedArticle = articleRepository.save(existingArticle);
+                    log.info("Article image updated successfully for id: {}", id);
+                    return updatedArticle;
+                });
+    }
+
+    /**
      * Update an existing article
      */
     @Transactional
@@ -63,6 +109,9 @@ public class ArticleService {
                     existingArticle.setShortDescription(articleDetails.getShortDescription());
                     existingArticle.setFullContent(articleDetails.getFullContent());
                     existingArticle.setAuthor(articleDetails.getAuthor());
+                    if (articleDetails.getImagePath() != null) {
+                        existingArticle.setImagePath(articleDetails.getImagePath());
+                    }
                     
                     // Handle publication status change
                     if (articleDetails.getPublished() != null) {

@@ -1,3 +1,6 @@
+# Environment config (use .env.example as template)
+.env
+
 # Maven build output
 target/
 

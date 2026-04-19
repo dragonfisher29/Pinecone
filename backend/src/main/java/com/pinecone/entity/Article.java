@@ -76,4 +76,7 @@ public class Article {
     @Column
     @Builder.Default
     private Integer viewCount = 0;
+
+    @Column(length = 500)
+    private String imagePath;
 }
