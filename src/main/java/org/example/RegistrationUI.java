@@ -114,6 +114,11 @@ public class RegistrationUI extends Application {
         phoneField.setPromptText("Enter your phone number");
         phoneField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
         phoneField.setPrefWidth(290);
+        phoneField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!newValue.matches("\\d*")) {
+                phoneField.setText(newValue.replaceAll("[^\\d]", ""));
+            }
+        });
         VBox phoneBox = new VBox(5, phoneLabel, phoneField);
         
         // Password field
