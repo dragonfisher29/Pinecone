@@ -522,6 +522,8 @@ public class PineconeUI extends Application {
 
         Label articlesInfo = new Label(getPersonalisedArticlesInfoText());
         articlesInfo.setWrapText(true);
+        articlesInfo.setMaxWidth(Double.MAX_VALUE);
+        articlesInfo.setPrefWidth(0);
         articlesInfo.setFont(Font.font("Arial", 12));
         content.getChildren().add(articlesInfo);
 
@@ -647,8 +649,11 @@ public class PineconeUI extends Application {
 
         header.getChildren().addAll(title, spacer, badge);
 
-        Text desc = new Text(article.getShortDescription());
+        Label desc = new Label(article.getShortDescription());
         desc.setFont(Font.font("Arial", 12));
+        desc.setWrapText(true);
+        desc.setMaxWidth(Double.MAX_VALUE);
+        desc.setPrefWidth(0);
 
         if (article.getImagePath() != null && !article.getImagePath().isBlank()) {
             ImageView thumb = loadArticleImage(article.getImagePath(), 90, 70);
@@ -656,12 +661,11 @@ public class PineconeUI extends Application {
             row.setAlignment(Pos.TOP_LEFT);
             VBox textCol = new VBox(5);
             HBox.setHgrow(textCol, Priority.ALWAYS);
-            desc.wrappingWidthProperty().bind(textCol.widthProperty().subtract(5));
+            HBox.setHgrow(desc, Priority.ALWAYS);
             textCol.getChildren().addAll(header, desc);
             row.getChildren().addAll(thumb, textCol);
             panel.getChildren().add(row);
         } else {
-            desc.wrappingWidthProperty().bind(panel.widthProperty().subtract(20));
             panel.getChildren().addAll(header, desc);
         }
 
@@ -717,19 +721,17 @@ public class PineconeUI extends Application {
 
         // Banner image
         if (currentArticle.getImagePath() != null && !currentArticle.getImagePath().isBlank()) {
-            ImageView banner = loadArticleImage(currentArticle.getImagePath(), 0, 200);
-            banner.setFitWidth(0);
-            banner.setFitHeight(200);
-            banner.setPreserveRatio(false);
-            banner.setSmooth(true);
-            banner.fitWidthProperty().bind(content.widthProperty());
-            banner.setStyle("-fx-background-radius: 8;");
-            Rectangle bannerClip = new Rectangle();
-            bannerClip.setArcWidth(12);
-            bannerClip.setArcHeight(12);
-            bannerClip.setHeight(200);
-            bannerClip.widthProperty().bind(content.widthProperty());
-            banner.setClip(bannerClip);
+            Region banner = new Region();
+            banner.setMinHeight(200);
+            banner.setPrefHeight(200);
+            banner.setMaxHeight(200);
+            banner.setMaxWidth(Double.MAX_VALUE);
+            banner.setStyle(
+                "-fx-background-image: url('" + Config.BACKEND_URL + currentArticle.getImagePath() + "');" +
+                "-fx-background-size: cover;" +
+                "-fx-background-position: center;" +
+                "-fx-background-radius: 10;"
+            );
             content.getChildren().add(banner);
         }
 
@@ -774,7 +776,7 @@ public class PineconeUI extends Application {
         body.setFont(Font.font("Arial", 15));
         body.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         body.setMaxWidth(Double.MAX_VALUE);
-
+        body.setPrefWidth(0);
         body.setTextOverrun(OverrunStyle.CLIP);
         body.setMinHeight(Region.USE_PREF_SIZE);
         body.setMaxHeight(Double.MAX_VALUE);
@@ -782,15 +784,11 @@ public class PineconeUI extends Application {
         content.getChildren().addAll(titleRow, author, date, sep, body);
 
         //scroll pane
-        ScrollPane scrollPane = new ScrollPane(content);
-        scrollPane.setFitToWidth(true);
+        ScrollPane scrollPane = new ScrollPane(content);        scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
 
-        body.prefWidthProperty().bind(
-                scrollPane.widthProperty().subtract(45)
-        );
         page.setCenter(scrollPane);
         return page;
     }
