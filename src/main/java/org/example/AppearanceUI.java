@@ -38,6 +38,7 @@ public class AppearanceUI {
 
         Label title = new Label("Appearance");
         title.setFont(Appearance.boldFont(24));
+        title.setWrapText(true);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -51,6 +52,7 @@ public class AppearanceUI {
 
         Label heading = new Label("Change Font Size");
         heading.setFont(Appearance.boldFont(18));
+        heading.setWrapText(true);
 
         Label subheading = new Label("Increase the text size to make app content easier to read.");
         subheading.setFont(Appearance.font(14));
@@ -75,6 +77,7 @@ public class AppearanceUI {
 
         Label previewLabel = new Label("Preview");
         previewLabel.setFont(Appearance.boldFont(16));
+        previewLabel.setWrapText(true);
 
         Separator separator = new Separator();
 

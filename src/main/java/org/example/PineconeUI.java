@@ -483,6 +483,7 @@ public class PineconeUI extends Application {
         
         Label welcomeLabel = new Label("Welcome");
         welcomeLabel.setFont(Appearance.boldFont(32));
+        welcomeLabel.setWrapText(true);
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -507,6 +508,7 @@ public class PineconeUI extends Application {
         
         Label articlesTitle = new Label("Personalised Articles");
         articlesTitle.setFont(Appearance.boldFont(24));
+        articlesTitle.setWrapText(true);
 
         Button viewAllBtn = new Button("View all");
         viewAllBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: " + Appearance.PRIMARY_HEX + "; -fx-underline: true; -fx-cursor: hand; -fx-padding: 0;");
@@ -574,6 +576,7 @@ public class PineconeUI extends Application {
         VBox textPanel = new VBox(5);
         Label title = new Label(currentUser.getName());
         title.setFont(Appearance.boldFont(20));
+        title.setWrapText(true);
         
         Text desc = new Text(getPersonalisedAdviceText());
         desc.setWrappingWidth(200);
@@ -952,6 +955,7 @@ public class PineconeUI extends Application {
 
         Label title = new Label("Manage your data");
         title.setFont(Appearance.boldFont(18));
+        title.setWrapText(true);
 
         Label description = new Label(
                 "You can delete all appointments and home test kit orders stored for your account.\n" +
@@ -1114,12 +1118,15 @@ public class PineconeUI extends Application {
         
         Label nameLabel = new Label("Name: " + currentUser.getName());
         nameLabel.setFont(Appearance.font(16));
-        
+        nameLabel.setWrapText(true);
+
         Label emailLabel = new Label("Email: " + currentUser.getEmail());
         emailLabel.setFont(Appearance.font(16));
+        emailLabel.setWrapText(true);
 
         Label personalisationTitle = new Label("Personal details for tailored advice");
         personalisationTitle.setFont(Appearance.boldFont(16));
+        personalisationTitle.setWrapText(true);
 
         Label personalisationInfo = new Label("Your age, sex and sexual orientation are only used inside this app to tailor advice. They are not shown to other people.");
         personalisationInfo.setWrapText(true);
@@ -1253,6 +1260,7 @@ public class PineconeUI extends Application {
         
         Label pinTitle = new Label("🔐 PIN Security");
         pinTitle.setFont(Appearance.boldFont(18));
+        pinTitle.setWrapText(true);
         
         PinManager pinManager = PinManager.getInstance();
         Label pinStatus = new Label();
@@ -1296,6 +1304,7 @@ public class PineconeUI extends Application {
         
         Label logoutTitle = new Label("🚪 Account");
         logoutTitle.setFont(Appearance.boldFont(18));
+        logoutTitle.setWrapText(true);
         
         Label logoutDesc = new Label("Sign out of your account. You'll need to sign in again to access the app.");
         logoutDesc.setFont(Appearance.font(14));
@@ -1377,6 +1386,7 @@ public class PineconeUI extends Application {
 
         Label typeLabel = new Label("Notification type");
         typeLabel.setFont(Appearance.boldFont(14));
+        typeLabel.setWrapText(true);
 
         ComboBox<CustomSettings.NotificationType> typeCombo = new ComboBox<>();
         typeCombo.getItems().addAll(CustomSettings.NotificationType.values());
@@ -1387,12 +1397,14 @@ public class PineconeUI extends Application {
 
         Label titleLabel = new Label("Type your custom title here");
         titleLabel.setFont(Appearance.boldFont(14));
+        titleLabel.setWrapText(true);
 
         TextField titleField = new TextField();
         titleField.setPromptText("e.g. Reminder, Update, Pinecone");
 
         Label bodyLabel = new Label("Type your notification description here");
         bodyLabel.setFont(Appearance.boldFont(14));
+        bodyLabel.setWrapText(true);
 
         TextArea bodyArea = new TextArea();
         bodyArea.setPromptText("e.g. Your appointment is on {date} at {time}");
@@ -1401,6 +1413,7 @@ public class PineconeUI extends Application {
 
         Label previewTitle = new Label();
         previewTitle.setFont(Appearance.boldFont(16));
+        previewTitle.setWrapText(true);
 
         Label previewBody = new Label();
         previewBody.setWrapText(true);
@@ -1822,6 +1835,7 @@ public class PineconeUI extends Application {
             Label emptyLabel = new Label("You have no appointments yet.");
             emptyLabel.setPadding(new Insets(20));
             emptyLabel.setFont(Appearance.font(16));
+            emptyLabel.setWrapText(true);
             emptyLabel.setTextFill(Color.GRAY);
             content.getChildren().add(emptyLabel);
         } else {
@@ -1839,18 +1853,21 @@ public class PineconeUI extends Application {
                         : "Appointment";
                 Label titleLabel = new Label(title);
                 titleLabel.setFont(Appearance.boldFont(16));
+                titleLabel.setWrapText(true);
 
                 Region spacer = new Region();
                 HBox.setHgrow(spacer, Priority.ALWAYS);
 
                 Label dateLabel = new Label(appt.getDateTime().format(dateTimeFormatter));
                 dateLabel.setFont(Appearance.font(12));
+                dateLabel.setWrapText(true);
                 dateLabel.setTextFill(Color.GRAY);
 
                 topRow.getChildren().addAll(titleLabel, spacer, dateLabel);
 
                 Label locationLabel = new Label("Location: " + appt.getLocation());
                 locationLabel.setFont(Appearance.font(14));
+                locationLabel.setWrapText(true);
                 locationLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
 
                 item.getChildren().addAll(topRow, locationLabel);
@@ -1894,6 +1911,7 @@ public class PineconeUI extends Application {
         // Kit Selection
         Label kitLabel = new Label("Select Test Kit:");
         kitLabel.setFont(Appearance.boldFont(16));
+        kitLabel.setWrapText(true);
         
         ComboBox<String> kitCombo = new ComboBox<>();
         List<HomeKitClient.BackendHomeKit> availableKits = new ArrayList<>();
@@ -1922,6 +1940,7 @@ public class PineconeUI extends Application {
         // Shipping Address
         Label addressLabel = new Label("Shipping Address:");
         addressLabel.setFont(Appearance.boldFont(16));
+        addressLabel.setWrapText(true);
         
         TextArea addressArea = new TextArea();
         addressArea.setPromptText("Enter your full address...");
@@ -1934,6 +1953,7 @@ public class PineconeUI extends Application {
         infoBox.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5;");
         Label infoTitle = new Label("How it works");
         infoTitle.setFont(Appearance.boldFont(14));
+        infoTitle.setWrapText(true);
         Label infoText = new Label("1. Order your discreetly packaged kit.\n2. Collect your samples at home.\n3. Return using the free postage label.\n4. Get results in this app within 3-5 days.");
         infoText.setWrapText(true);
         infoBox.getChildren().addAll(infoTitle, infoText);
@@ -2106,6 +2126,7 @@ public class PineconeUI extends Application {
             Label emptyLabel = new Label("No past orders.");
             emptyLabel.setPadding(new Insets(20));
             emptyLabel.setFont(Appearance.font(16));
+            emptyLabel.setWrapText(true);
             emptyLabel.setTextFill(Color.GRAY);
             content.getChildren().add(emptyLabel);
         } else {
@@ -2118,18 +2139,21 @@ public class PineconeUI extends Application {
                 
                 Label nameLabel = new Label(booking.getKitName());
                 nameLabel.setFont(Appearance.boldFont(16));
-                
+                nameLabel.setWrapText(true);
+
                 Region spacer = new Region();
                 HBox.setHgrow(spacer, Priority.ALWAYS);
-                
+
                 Label dateLabel = new Label(booking.getDateString());
                 dateLabel.setFont(Appearance.font(12));
                 dateLabel.setTextFill(Color.GRAY);
-                
+                dateLabel.setWrapText(true);
+
                 topRow.getChildren().addAll(nameLabel, spacer, dateLabel);
-                
+
                 Label statusLabel = new Label("Status: " + booking.getStatus());
                 statusLabel.setFont(Appearance.font(14));
+                statusLabel.setWrapText(true);
                 statusLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
                 
                 item.getChildren().addAll(topRow, statusLabel);
@@ -2191,6 +2215,7 @@ public class PineconeUI extends Application {
                 Label emptyLabel = new Label("No test results yet.");
                 emptyLabel.setPadding(new Insets(20, 0, 0, 0));
                 emptyLabel.setFont(Appearance.font(16));
+                emptyLabel.setWrapText(true);
                 emptyLabel.setTextFill(Color.GRAY);
                 content.getChildren().add(emptyLabel);
             } else {
@@ -2202,6 +2227,7 @@ public class PineconeUI extends Application {
                         currentMonth = month;
                         Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
                         monthLabel.setFont(Appearance.boldFont(16));
+                        monthLabel.setWrapText(true);
                         monthLabel.setPadding(new Insets(15, 0, 5, 0));
                         content.getChildren().add(monthLabel);
                     }
@@ -2223,10 +2249,12 @@ public class PineconeUI extends Application {
                     VBox info = new VBox(4);
                     Label typeLabel = new Label(result.getReason() == null || result.getReason().isBlank() ? "Test result" : result.getReason());
                     typeLabel.setFont(Appearance.boldFont(16));
+                    typeLabel.setWrapText(true);
 
                     Label dateLabel = new Label(localDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                     dateLabel.setTextFill(Color.GRAY);
                     dateLabel.setFont(Appearance.font(12));
+                    dateLabel.setWrapText(true);
 
                     info.getChildren().addAll(typeLabel, dateLabel);
 
@@ -2249,6 +2277,7 @@ public class PineconeUI extends Application {
                 Label emptyLabel = new Label("No test results yet.");
                 emptyLabel.setPadding(new Insets(20, 0, 0, 0));
                 emptyLabel.setFont(Appearance.font(16));
+                emptyLabel.setWrapText(true);
                 emptyLabel.setTextFill(Color.GRAY);
                 content.getChildren().add(emptyLabel);
             } else {
@@ -2259,6 +2288,7 @@ public class PineconeUI extends Application {
                         currentMonth = month;
                         Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
                         monthLabel.setFont(Appearance.boldFont(16));
+                        monthLabel.setWrapText(true);
                         monthLabel.setPadding(new Insets(15, 0, 5, 0));
                         content.getChildren().add(monthLabel);
                     }
@@ -2280,10 +2310,12 @@ public class PineconeUI extends Application {
                     VBox info = new VBox(4);
                     Label typeLabel = new Label(result.getTestType());
                     typeLabel.setFont(Appearance.boldFont(16));
+                    typeLabel.setWrapText(true);
 
                     Label dateLabel = new Label(result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                     dateLabel.setTextFill(Color.GRAY);
                     dateLabel.setFont(Appearance.font(12));
+                    dateLabel.setWrapText(true);
 
                     info.getChildren().addAll(typeLabel, dateLabel);
 
@@ -2342,22 +2374,26 @@ public class PineconeUI extends Application {
         // Test Type
         Label typeLabel = new Label(currentTestResult.getTestType());
         typeLabel.setFont(Appearance.boldFont(28));
-        
+        typeLabel.setWrapText(true);
+
         // Date
         Label dateLabel = new Label("Date: " + currentTestResult.getLocalDate().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
         dateLabel.setFont(Appearance.font(16));
         dateLabel.setTextFill(Color.GRAY);
-        
+        dateLabel.setWrapText(true);
+
         // Result Status
         VBox resultBox = new VBox(10);
         resultBox.setStyle("-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 10;");
-        
+
         Label statusTitle = new Label("Result");
         statusTitle.setFont(Appearance.boldFont(14));
         statusTitle.setTextFill(Color.GRAY);
-        
+        statusTitle.setWrapText(true);
+
         Label statusValue = new Label(currentTestResult.getResult());
         statusValue.setFont(Appearance.boldFont(20));
+        statusValue.setWrapText(true);
         
         // Simple color coding logic
         String res = currentTestResult.getResult().toLowerCase();
@@ -2400,6 +2436,7 @@ public class PineconeUI extends Application {
         Label meaningTitle = new Label("What this means");
         meaningTitle.setFont(Appearance.boldFont(14));
         meaningTitle.setTextFill(Color.GRAY);
+        meaningTitle.setWrapText(true);
 
         Label meaningText = new Label(meaningMsg);
         meaningText.setWrapText(true);
@@ -2413,6 +2450,7 @@ public class PineconeUI extends Application {
         Label nextTitle = new Label("What to do next");
         nextTitle.setFont(Appearance.boldFont(14));
         nextTitle.setTextFill(Color.GRAY);
+        nextTitle.setWrapText(true);
 
         Label nextText = new Label(nextMsg);
         nextText.setWrapText(true);
@@ -2522,6 +2560,7 @@ public class PineconeUI extends Application {
         Label meaningTitle = new Label("What this means");
         meaningTitle.setFont(Appearance.boldFont(14));
         meaningTitle.setTextFill(Color.GRAY);
+        meaningTitle.setWrapText(true);
 
         Label meaningText = new Label(meaningMsg);
         meaningText.setWrapText(true);
@@ -2534,6 +2573,7 @@ public class PineconeUI extends Application {
         Label nextTitle = new Label("What to do next");
         nextTitle.setFont(Appearance.boldFont(14));
         nextTitle.setTextFill(Color.GRAY);
+        nextTitle.setWrapText(true);
 
         Label nextText = new Label(nextMsg);
         nextText.setWrapText(true);
@@ -2791,11 +2831,11 @@ public class PineconeUI extends Application {
         
         Label titleLabel = new Label(title);
         titleLabel.setFont(Appearance.boldFont(24));
-        
+        titleLabel.setWrapText(true);
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        spacer.setMinWidth(0);
-        
+
         header.getChildren().addAll(titleLabel, spacer);
         return header;
     }
@@ -2885,7 +2925,8 @@ public class PineconeUI extends Application {
         
         Label textLabel = new Label(text);
         textLabel.setFont(Appearance.font(16));
-        
+        textLabel.setWrapText(true);
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         
