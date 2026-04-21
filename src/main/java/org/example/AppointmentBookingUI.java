@@ -10,8 +10,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
+
 import javafx.stage.Stage;
 
 import java.time.DayOfWeek;
@@ -37,7 +36,7 @@ public class AppointmentBookingUI extends Application {
 
         // 2. Header
         Label headerLabel = new Label("Book New Appointment");
-        headerLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        headerLabel.setFont(Appearance.boldFont(20));
         headerLabel.setStyle("-fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
         // 3. Form Grid
@@ -161,7 +160,7 @@ public class AppointmentBookingUI extends Application {
         }
 
         Button bookBtn = new Button("Book Appointment");
-        bookBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14px;");
+        bookBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "px;");
         bookBtn.setPadding(new Insets(10, 20, 10, 20));
         bookBtn.setMaxWidth(Double.MAX_VALUE);
 
@@ -264,10 +263,10 @@ public class AppointmentBookingUI extends Application {
 
         Button backBtn = new Button("←");
         backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand;");
-        backBtn.setFont(Font.font(24));
+        backBtn.setFont(Appearance.font(24));
 
         Label titleLabel = new Label("Book Appointment");
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        titleLabel.setFont(Appearance.boldFont(24));
 
         header.getChildren().addAll(backBtn, titleLabel);
         page.setTop(header);

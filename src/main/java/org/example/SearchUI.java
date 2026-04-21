@@ -23,6 +23,12 @@ public class SearchUI {
 	private static TextField cachedInput;
 	private static VBox cachedResultsBox;
 
+	public static void clearCache() {
+		cachedRoot = null;
+		cachedInput = null;
+		cachedResultsBox = null;
+	}
+
 	public static Node createSearchPage() {
 		if (cachedRoot != null) {
 			return cachedRoot;
@@ -36,10 +42,10 @@ public class SearchUI {
 		header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 		header.setPadding(new Insets(20));
 		Button backBtn = new Button("←");
-		backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-font-size: 24px;");
+		backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-font-size: " + Appearance.scaledSize(24) + "px;");
 		backBtn.setOnAction(e -> PineconeUI.openPage("welcome"));
 		Label titleLabel = new Label("Search");
-		titleLabel.setFont(javafx.scene.text.Font.font("Arial", javafx.scene.text.FontWeight.BOLD, 24));
+		titleLabel.setFont(Appearance.boldFont(24));
 		header.getChildren().addAll(backBtn, titleLabel);
 
 		cachedInput = new TextField();
@@ -48,7 +54,7 @@ public class SearchUI {
 
 		Button go = new Button("Go");
 		go.setPrefHeight(36);
-		go.setStyle("-fx-background-color: " + Appearance.PRIMARY_HEX + "; -fx-text-fill: " + Appearance.BACKGROUND_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px; -fx-font-weight: bold;");
+		go.setStyle("-fx-background-color: " + Appearance.PRIMARY_HEX + "; -fx-text-fill: " + Appearance.BACKGROUND_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold;");
 
 		// Filter for read length
 		javafx.scene.control.ComboBox<String> filterBox = new javafx.scene.control.ComboBox<>();
@@ -56,7 +62,7 @@ public class SearchUI {
 		filterBox.setValue("All");
 		filterBox.setPrefHeight(36);
 		filterBox.setPrefWidth(72);
-		filterBox.setStyle("-fx-background-color: white; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 14px;");
+		filterBox.setStyle("-fx-background-color: white; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: " + Appearance.scaledSize(14) + "px;");
 
 		cachedResultsBox = new VBox(8);
 
@@ -100,7 +106,7 @@ public class SearchUI {
 				title.setWrapText(true);
 
 				Label wordCount = new Label(getWordCountLabel(a));
-				wordCount.setStyle("-fx-font-size: 10px; -fx-text-fill: gray; -fx-border-color: gray; -fx-border-radius: 10; -fx-padding: 2 6;");
+				wordCount.setStyle("-fx-font-size: " + Appearance.scaledSize(10) + "px; -fx-text-fill: gray; -fx-border-color: gray; -fx-border-radius: 10; -fx-padding: 2 6;");
 				wordCount.setMinWidth(Region.USE_PREF_SIZE);
 				wordCount.setMaxWidth(Region.USE_PREF_SIZE);
 

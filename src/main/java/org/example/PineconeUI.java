@@ -47,7 +47,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
@@ -202,12 +201,12 @@ public class PineconeUI extends Application {
         dialogContent.setAlignment(Pos.CENTER);
         
         Label instructionLabel = new Label("Please enter your PIN to continue:");
-        instructionLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        instructionLabel.setFont(Appearance.font(14));
         
         PasswordField pinField = new PasswordField();
         pinField.setPromptText("Enter PIN");
         pinField.setMaxWidth(200);
-        pinField.setStyle("-fx-font-size: 24px; -fx-alignment: center;");
+        pinField.setStyle("-fx-font-size: " + Appearance.scaledSize(24) + "px; -fx-alignment: center;");
         
         // Limit input to 4 digits
         pinField.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -223,7 +222,7 @@ public class PineconeUI extends Application {
         // Show number of attempts
         final int[] attempts = {3};
         Label attemptsLabel = new Label("Attempts remaining: " + attempts[0]);
-        attemptsLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 12));
+        attemptsLabel.setFont(Appearance.font(12));
         attemptsLabel.setTextFill(Color.GRAY);
         
         dialogContent.getChildren().addAll(instructionLabel, pinField, errorLabel, attemptsLabel);
@@ -296,6 +295,12 @@ public class PineconeUI extends Application {
     public static void openPage(String pageId) {
         if (instance != null) {
             instance.navigateTo(pageId);
+        }
+    }
+
+    public static void refreshCurrentPage() {
+        if (instance != null && instance.currentPageId != null) {
+            instance.navigateTo(instance.currentPageId, false);
         }
     }
 
@@ -439,22 +444,18 @@ public class PineconeUI extends Application {
         if (!notification.getOpenStatus()) {
             Label dot = new Label("●");
             dot.setTextFill(Color.RED);
-            dot.setFont(Font.font(12));
+            dot.setFont(Appearance.font(12));
             topRow.getChildren().add(dot);
         }
         
         Label titleLabel = new Label(notification.displayTitle(notificationStyle));
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
-        titleLabel.setWrapText(true);
-        titleLabel.setMinWidth(0);
-        titleLabel.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(titleLabel, Priority.ALWAYS);
+        titleLabel.setFont(Appearance.boldFont(16));
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         
         Label timeLabel = new Label(notification.getTime());
-        timeLabel.setFont(Font.font("Arial", 12));
+        timeLabel.setFont(Appearance.font(12));
         timeLabel.setTextFill(Color.GRAY);
         timeLabel.setMinWidth(Region.USE_PREF_SIZE);
         timeLabel.setMaxWidth(Region.USE_PREF_SIZE);
@@ -462,7 +463,7 @@ public class PineconeUI extends Application {
         topRow.getChildren().addAll(titleLabel, spacer, timeLabel);
         
         Label msgLabel = new Label(notification.displayContents(notificationStyle));
-        msgLabel.setFont(Font.font("Arial", 14));
+        msgLabel.setFont(Appearance.font(14));
         msgLabel.setWrapText(true);
         
         item.getChildren().addAll(topRow, msgLabel);
@@ -481,7 +482,7 @@ public class PineconeUI extends Application {
         header.setSpacing(10);
         
         Label welcomeLabel = new Label("Welcome");
-        welcomeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 32));
+        welcomeLabel.setFont(Appearance.boldFont(32));
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -505,9 +506,7 @@ public class PineconeUI extends Application {
         content.getChildren().add(createAdvicePanel());
         
         Label articlesTitle = new Label("Personalised Articles");
-        articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
-        articlesTitle.setWrapText(true);
-        articlesTitle.setMaxWidth(Double.MAX_VALUE);
+        articlesTitle.setFont(Appearance.boldFont(24));
 
         Button viewAllBtn = new Button("View all");
         viewAllBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: " + Appearance.PRIMARY_HEX + "; -fx-underline: true; -fx-cursor: hand; -fx-padding: 0;");
@@ -527,9 +526,7 @@ public class PineconeUI extends Application {
 
         Label articlesInfo = new Label(getPersonalisedArticlesInfoText());
         articlesInfo.setWrapText(true);
-        articlesInfo.setMaxWidth(Double.MAX_VALUE);
-        articlesInfo.setPrefWidth(0);
-        articlesInfo.setFont(Font.font("Arial", 12));
+        articlesInfo.setFont(Appearance.font(12));
         content.getChildren().add(articlesInfo);
 
         List<Article> personalisedArticles = getPersonalisedArticles();
@@ -570,17 +567,17 @@ public class PineconeUI extends Application {
             imagePlaceholder.getChildren().add(iconView);
         } else {
             Label imgLabel = new Label("🖼");
-            imgLabel.setFont(Font.font(40));
+            imgLabel.setFont(Appearance.font(40));
             imagePlaceholder.getChildren().add(imgLabel);
         }
         
         VBox textPanel = new VBox(5);
         Label title = new Label(currentUser.getName());
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        title.setFont(Appearance.boldFont(20));
         
         Text desc = new Text(getPersonalisedAdviceText());
         desc.setWrappingWidth(200);
-        desc.setFont(Font.font("Arial", 12));
+        desc.setFont(Appearance.font(12));
         
         textPanel.getChildren().addAll(title, desc);
         panel.getChildren().addAll(imagePlaceholder, textPanel);
@@ -637,13 +634,13 @@ public class PineconeUI extends Application {
         header.setMaxWidth(Double.MAX_VALUE);
 
         Label title = new Label(article.getTitle());
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        title.setFont(Appearance.boldFont(16));
         title.setWrapText(true);
         title.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(title, Priority.ALWAYS);
 
         Label badge = new Label(getArticleWordCountLabel(article));
-        badge.setFont(Font.font("Arial", 10));
+        badge.setFont(Appearance.font(10));
         badge.setPadding(new Insets(2, 6, 2, 6));
         badge.setStyle("-fx-border-color: grey; -fx-border-radius: 10; -fx-text-fill: grey;");
         badge.setMinWidth(Region.USE_PREF_SIZE);
@@ -653,13 +650,11 @@ public class PineconeUI extends Application {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         header.getChildren().addAll(title, spacer, badge);
-
-        Label desc = new Label(article.getShortDescription());
-        desc.setFont(Font.font("Arial", 12));
-        desc.setWrapText(true);
-        desc.setMaxWidth(Double.MAX_VALUE);
-        desc.setPrefWidth(0);
-
+        
+        Text desc = new Text(article.getShortDescription());
+        desc.setFont(Appearance.font(12));
+        desc.wrappingWidthProperty().bind(panel.widthProperty().subtract(20));
+        
         if (article.getImagePath() != null && !article.getImagePath().isBlank()) {
             ImageView thumb = loadArticleImage(article.getImagePath(), 90, 70);
             HBox row = new HBox(10);
@@ -675,6 +670,7 @@ public class PineconeUI extends Application {
         }
 
         return panel;
+
     }
 
     private ImageView loadArticleImage(String imagePath, double width, double height) {
@@ -746,7 +742,7 @@ public class PineconeUI extends Application {
         titleRow.setMaxWidth(Double.MAX_VALUE);
 
         Label title = new Label(currentArticle.getTitle());
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 30));
+        title.setFont(Appearance.boldFont(30));
         title.setWrapText(true);
         title.setMaxWidth(Double.MAX_VALUE);
 
@@ -766,7 +762,7 @@ public class PineconeUI extends Application {
 
         //bibliography and date
         Label author = new Label("By " + currentArticle.getAuthor());
-        author.setFont(Font.font("Arial", javafx.scene.text.FontPosture.ITALIC, 14));
+        author.setFont(Appearance.italicFont(14));
         author.setTextFill(Color.GRAY);
         
         Label date = new Label(currentArticle.getDate());
@@ -778,7 +774,7 @@ public class PineconeUI extends Application {
         //Article body
         Label body = new Label(currentArticle.getFullContent());
         body.setWrapText(true);
-        body.setFont(Font.font("Arial", 15));
+        body.setFont(Appearance.font(15));
         body.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         body.setMaxWidth(Double.MAX_VALUE);
         body.setPrefWidth(0);
@@ -955,7 +951,7 @@ public class PineconeUI extends Application {
         content.setPadding(new Insets(20));
 
         Label title = new Label("Manage your data");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        title.setFont(Appearance.boldFont(18));
 
         Label description = new Label(
                 "You can delete all appointments and home test kit orders stored for your account.\n" +
@@ -968,7 +964,7 @@ public class PineconeUI extends Application {
         deleteButton.setStyle(
                 "-fx-background-color: " + Appearance.PRIMARY_HEX + ";" +
                 "-fx-text-fill: " + Appearance.BACKGROUND_HEX + ";" +
-                "-fx-font-size: 16px;" +
+                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
                 "-fx-font-weight: bold;" +
                 "-fx-padding: 12;" +
                 "-fx-cursor: hand;" +
@@ -1117,13 +1113,13 @@ public class PineconeUI extends Application {
         userInfo.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 5;");
         
         Label nameLabel = new Label("Name: " + currentUser.getName());
-        nameLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 16));
+        nameLabel.setFont(Appearance.font(16));
         
         Label emailLabel = new Label("Email: " + currentUser.getEmail());
-        emailLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 16));
+        emailLabel.setFont(Appearance.font(16));
 
         Label personalisationTitle = new Label("Personal details for tailored advice");
-        personalisationTitle.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        personalisationTitle.setFont(Appearance.boldFont(16));
 
         Label personalisationInfo = new Label("Your age, sex and sexual orientation are only used inside this app to tailor advice. They are not shown to other people.");
         personalisationInfo.setWrapText(true);
@@ -1170,7 +1166,7 @@ public class PineconeUI extends Application {
 
         Button saveDetailsButton = new Button("Save personal details");
         saveDetailsButton.setMaxWidth(Double.MAX_VALUE);
-        saveDetailsButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14px; -fx-padding: 8;");
+        saveDetailsButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-padding: 8;");
         saveDetailsButton.setOnAction(e -> {
             boolean updated = false;
             Integer backendAge = null;
@@ -1256,11 +1252,11 @@ public class PineconeUI extends Application {
         pinSection.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5;");
         
         Label pinTitle = new Label("🔐 PIN Security");
-        pinTitle.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        pinTitle.setFont(Appearance.boldFont(18));
         
         PinManager pinManager = PinManager.getInstance();
         Label pinStatus = new Label();
-        pinStatus.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        pinStatus.setFont(Appearance.font(14));
         pinStatus.setWrapText(true);
         
         if (pinManager.isPinSet()) {
@@ -1271,12 +1267,12 @@ public class PineconeUI extends Application {
         
         Button setPinBtn = new Button(pinManager.isPinSet() ? "Change PIN" : "Set Up PIN");
         setPinBtn.setMaxWidth(Double.MAX_VALUE);
-        setPinBtn.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: 16px; -fx-padding: 12;");
+        setPinBtn.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(16) + "px; -fx-padding: 12;");
         setPinBtn.setOnAction(e -> showSetupPinDialog());
         
         Button removePinBtn = new Button("Remove PIN");
         removePinBtn.setMaxWidth(Double.MAX_VALUE);
-        removePinBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14px; -fx-padding: 10;");
+        removePinBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-padding: 10;");
         removePinBtn.setOnAction(e -> {
             Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
             confirmAlert.setTitle("Remove PIN");
@@ -1299,15 +1295,15 @@ public class PineconeUI extends Application {
         logoutSection.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 5;");
         
         Label logoutTitle = new Label("🚪 Account");
-        logoutTitle.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        logoutTitle.setFont(Appearance.boldFont(18));
         
         Label logoutDesc = new Label("Sign out of your account. You'll need to sign in again to access the app.");
-        logoutDesc.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        logoutDesc.setFont(Appearance.font(14));
         logoutDesc.setWrapText(true);
         
         Button logoutBtn = new Button("Logout");
         logoutBtn.setMaxWidth(Double.MAX_VALUE);
-        logoutBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 16px; -fx-padding: 12;");
+        logoutBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(16) + "px; -fx-padding: 12;");
         logoutBtn.setOnAction(e -> handleLogout());
         
         logoutSection.getChildren().addAll(logoutTitle, logoutDesc, logoutBtn);
@@ -1343,7 +1339,7 @@ public class PineconeUI extends Application {
 
         javafx.scene.control.CheckBox neutralToggle = new javafx.scene.control.CheckBox("Neutral notifications");
         neutralToggle.setSelected(false);
-        neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+        neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
 
 
@@ -1368,35 +1364,35 @@ public class PineconeUI extends Application {
 
         javafx.scene.control.CheckBox customToggle = new javafx.scene.control.CheckBox("Custom notifications");
         customToggle.setSelected(false);
-        customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+        customToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
         Runnable updateToggleStyle = () -> {
             if (customToggle.isSelected()) {
-                customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
+                customToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
             } else {
-                customToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+                customToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
             }
         };
         updateToggleStyle.run();
 
         Label typeLabel = new Label("Notification type");
-        typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        typeLabel.setFont(Appearance.boldFont(14));
 
         ComboBox<CustomSettings.NotificationType> typeCombo = new ComboBox<>();
         typeCombo.getItems().addAll(CustomSettings.NotificationType.values());
         typeCombo.setMaxWidth(Double.MAX_VALUE);
 
         javafx.scene.control.CheckBox enabledCheck = new javafx.scene.control.CheckBox("Enabled");
-        enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+        enabledCheck.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
         Label titleLabel = new Label("Type your custom title here");
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        titleLabel.setFont(Appearance.boldFont(14));
 
         TextField titleField = new TextField();
         titleField.setPromptText("e.g. Reminder, Update, Pinecone");
 
         Label bodyLabel = new Label("Type your notification description here");
-        bodyLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        bodyLabel.setFont(Appearance.boldFont(14));
 
         TextArea bodyArea = new TextArea();
         bodyArea.setPromptText("e.g. Your appointment is on {date} at {time}");
@@ -1404,7 +1400,7 @@ public class PineconeUI extends Application {
         bodyArea.setPrefRowCount(4);
 
         Label previewTitle = new Label();
-        previewTitle.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        previewTitle.setFont(Appearance.boldFont(16));
 
         Label previewBody = new Label();
         previewBody.setWrapText(true);
@@ -1418,7 +1414,7 @@ public class PineconeUI extends Application {
         saveBtn.setStyle(
                 "-fx-background-color: " + Appearance.ACCENT_HEX + ";" +
                         "-fx-text-fill: " + Appearance.PRIMARY_HEX + ";" +
-                        "-fx-font-size: 14px;" +
+                        "-fx-font-size: " + Appearance.scaledSize(14) + "px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-padding: 10;" +
                         "-fx-background-radius: 6;" +
@@ -1430,7 +1426,7 @@ public class PineconeUI extends Application {
         resetBtn.setStyle(
                 "-fx-background-color: " + Appearance.PRIMARY_HEX + ";" +
                         "-fx-text-fill: " + Appearance.BACKGROUND_HEX + ";" +
-                        "-fx-font-size: 14px;" +
+                        "-fx-font-size: " + Appearance.scaledSize(14) + "px;" +
                         "-fx-font-weight: bold;" +
                         "-fx-padding: 10;" +
                         "-fx-background-radius: 6;" +
@@ -1439,9 +1435,9 @@ public class PineconeUI extends Application {
 
         Runnable updateEnabledStyle = () -> {
             if (enabledCheck.isSelected()) {
-                enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
+                enabledCheck.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
             } else {
-                enabledCheck.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+                enabledCheck.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
             }
         };
 
@@ -1546,13 +1542,13 @@ public class PineconeUI extends Application {
                 customToggle.setSelected(false);
                 advancedPanel.setVisible(false);
                 advancedPanel.setManaged(false);
-                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
+                neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
                 updateEnabledStyle.run();
                 updateToggleStyle.run();
                 notificationStyle = 1;
             }
             else{
-                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+                neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
                 notificationStyle = 0;
             }
             System.out.println(notificationStyle);
@@ -1566,7 +1562,7 @@ public class PineconeUI extends Application {
 
             if (on) {
                 neutralToggle.setSelected(false);
-                neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+                neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
                 if (typeCombo.getValue() == null) {
                     typeCombo.getSelectionModel().select(CustomSettings.NotificationType.APPOINTMENT_REMINDER);
                 }
@@ -1614,12 +1610,12 @@ public class PineconeUI extends Application {
         dialogContent.setAlignment(Pos.CENTER);
         
         Label instructionLabel = new Label("Please enter a 4-digit PIN:");
-        instructionLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        instructionLabel.setFont(Appearance.font(14));
         
         PasswordField pinField1 = new PasswordField();
         pinField1.setPromptText("Enter PIN");
         pinField1.setMaxWidth(200);
-        pinField1.setStyle("-fx-font-size: 20px; -fx-alignment: center;");
+        pinField1.setStyle("-fx-font-size: " + Appearance.scaledSize(20) + "px; -fx-alignment: center;");
         
         // Limit input to 4 digits
         pinField1.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -1629,12 +1625,12 @@ public class PineconeUI extends Application {
         });
         
         Label confirmLabel = new Label("Confirm PIN:");
-        confirmLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
+        confirmLabel.setFont(Appearance.font(14));
         
         PasswordField pinField2 = new PasswordField();
         pinField2.setPromptText("Confirm PIN");
         pinField2.setMaxWidth(200);
-        pinField2.setStyle("-fx-font-size: 20px; -fx-alignment: center;");
+        pinField2.setStyle("-fx-font-size: " + Appearance.scaledSize(20) + "px; -fx-alignment: center;");
         
         // Limit input to 4 digits
         pinField2.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -1825,7 +1821,7 @@ public class PineconeUI extends Application {
         if (appointments.isEmpty()) {
             Label emptyLabel = new Label("You have no appointments yet.");
             emptyLabel.setPadding(new Insets(20));
-            emptyLabel.setFont(Font.font("Arial", 16));
+            emptyLabel.setFont(Appearance.font(16));
             emptyLabel.setTextFill(Color.GRAY);
             content.getChildren().add(emptyLabel);
         } else {
@@ -1842,19 +1838,19 @@ public class PineconeUI extends Application {
                         ? appt.getTitle()
                         : "Appointment";
                 Label titleLabel = new Label(title);
-                titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                titleLabel.setFont(Appearance.boldFont(16));
 
                 Region spacer = new Region();
                 HBox.setHgrow(spacer, Priority.ALWAYS);
 
                 Label dateLabel = new Label(appt.getDateTime().format(dateTimeFormatter));
-                dateLabel.setFont(Font.font("Arial", 12));
+                dateLabel.setFont(Appearance.font(12));
                 dateLabel.setTextFill(Color.GRAY);
 
                 topRow.getChildren().addAll(titleLabel, spacer, dateLabel);
 
                 Label locationLabel = new Label("Location: " + appt.getLocation());
-                locationLabel.setFont(Font.font("Arial", 14));
+                locationLabel.setFont(Appearance.font(14));
                 locationLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
 
                 item.getChildren().addAll(topRow, locationLabel);
@@ -1897,7 +1893,7 @@ public class PineconeUI extends Application {
         
         // Kit Selection
         Label kitLabel = new Label("Select Test Kit:");
-        kitLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        kitLabel.setFont(Appearance.boldFont(16));
         
         ComboBox<String> kitCombo = new ComboBox<>();
         List<HomeKitClient.BackendHomeKit> availableKits = new ArrayList<>();
@@ -1921,23 +1917,23 @@ public class PineconeUI extends Application {
         }
         kitCombo.setPromptText("Choose a kit...");
         kitCombo.setMaxWidth(Double.MAX_VALUE);
-        kitCombo.setStyle("-fx-font-size: 14px; -fx-padding: 5;");
+        kitCombo.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-padding: 5;");
         
         // Shipping Address
         Label addressLabel = new Label("Shipping Address:");
-        addressLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        addressLabel.setFont(Appearance.boldFont(16));
         
         TextArea addressArea = new TextArea();
         addressArea.setPromptText("Enter your full address...");
         addressArea.setPrefRowCount(4);
         addressArea.setWrapText(true);
-        addressArea.setStyle("-fx-font-size: 14px;");
+        addressArea.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px;");
         
         // Information Box
         VBox infoBox = new VBox(10);
         infoBox.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5;");
         Label infoTitle = new Label("How it works");
-        infoTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        infoTitle.setFont(Appearance.boldFont(14));
         Label infoText = new Label("1. Order your discreetly packaged kit.\n2. Collect your samples at home.\n3. Return using the free postage label.\n4. Get results in this app within 3-5 days.");
         infoText.setWrapText(true);
         infoBox.getChildren().addAll(infoTitle, infoText);
@@ -1945,7 +1941,7 @@ public class PineconeUI extends Application {
         // Order Button
         Button orderBtn = new Button("Order Now");
         orderBtn.setMaxWidth(Double.MAX_VALUE);
-        orderBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 16px; -fx-padding: 12;");
+        orderBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(16) + "px; -fx-padding: 12;");
         
         orderBtn.setOnAction(e -> {
             String selectedKit = kitCombo.getValue();
@@ -2109,7 +2105,7 @@ public class PineconeUI extends Application {
         if (bookings.isEmpty()) {
             Label emptyLabel = new Label("No past orders.");
             emptyLabel.setPadding(new Insets(20));
-            emptyLabel.setFont(Font.font("Arial", 16));
+            emptyLabel.setFont(Appearance.font(16));
             emptyLabel.setTextFill(Color.GRAY);
             content.getChildren().add(emptyLabel);
         } else {
@@ -2121,19 +2117,19 @@ public class PineconeUI extends Application {
                 topRow.setAlignment(Pos.CENTER_LEFT);
                 
                 Label nameLabel = new Label(booking.getKitName());
-                nameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                nameLabel.setFont(Appearance.boldFont(16));
                 
                 Region spacer = new Region();
                 HBox.setHgrow(spacer, Priority.ALWAYS);
                 
                 Label dateLabel = new Label(booking.getDateString());
-                dateLabel.setFont(Font.font("Arial", 12));
+                dateLabel.setFont(Appearance.font(12));
                 dateLabel.setTextFill(Color.GRAY);
                 
                 topRow.getChildren().addAll(nameLabel, spacer, dateLabel);
                 
                 Label statusLabel = new Label("Status: " + booking.getStatus());
-                statusLabel.setFont(Font.font("Arial", 14));
+                statusLabel.setFont(Appearance.font(14));
                 statusLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
                 
                 item.getChildren().addAll(topRow, statusLabel);
@@ -2194,7 +2190,7 @@ public class PineconeUI extends Application {
             if (backendResults.isEmpty()) {
                 Label emptyLabel = new Label("No test results yet.");
                 emptyLabel.setPadding(new Insets(20, 0, 0, 0));
-                emptyLabel.setFont(Font.font("Arial", 16));
+                emptyLabel.setFont(Appearance.font(16));
                 emptyLabel.setTextFill(Color.GRAY);
                 content.getChildren().add(emptyLabel);
             } else {
@@ -2205,7 +2201,7 @@ public class PineconeUI extends Application {
                     if (currentMonth != month) {
                         currentMonth = month;
                         Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
-                        monthLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                        monthLabel.setFont(Appearance.boldFont(16));
                         monthLabel.setPadding(new Insets(15, 0, 5, 0));
                         content.getChildren().add(monthLabel);
                     }
@@ -2222,15 +2218,15 @@ public class PineconeUI extends Application {
 
                     Label bullet = new Label("•");
                     bullet.setTextFill(Color.GRAY);
-                    bullet.setFont(Font.font(20));
+                    bullet.setFont(Appearance.font(20));
 
                     VBox info = new VBox(4);
                     Label typeLabel = new Label(result.getReason() == null || result.getReason().isBlank() ? "Test result" : result.getReason());
-                    typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                    typeLabel.setFont(Appearance.boldFont(16));
 
                     Label dateLabel = new Label(localDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                     dateLabel.setTextFill(Color.GRAY);
-                    dateLabel.setFont(Font.font("Arial", 12));
+                    dateLabel.setFont(Appearance.font(12));
 
                     info.getChildren().addAll(typeLabel, dateLabel);
 
@@ -2239,7 +2235,7 @@ public class PineconeUI extends Application {
 
                     Label arrow = new Label("›");
                     arrow.setTextFill(Color.GRAY);
-                    arrow.setFont(Font.font(24));
+                    arrow.setFont(Appearance.font(24));
 
                     item.getChildren().addAll(bullet, info, spacer, arrow);
                     content.getChildren().add(item);
@@ -2252,7 +2248,7 @@ public class PineconeUI extends Application {
             if (results.isEmpty()) {
                 Label emptyLabel = new Label("No test results yet.");
                 emptyLabel.setPadding(new Insets(20, 0, 0, 0));
-                emptyLabel.setFont(Font.font("Arial", 16));
+                emptyLabel.setFont(Appearance.font(16));
                 emptyLabel.setTextFill(Color.GRAY);
                 content.getChildren().add(emptyLabel);
             } else {
@@ -2262,7 +2258,7 @@ public class PineconeUI extends Application {
                     if (currentMonth != month) {
                         currentMonth = month;
                         Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
-                        monthLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                        monthLabel.setFont(Appearance.boldFont(16));
                         monthLabel.setPadding(new Insets(15, 0, 5, 0));
                         content.getChildren().add(monthLabel);
                     }
@@ -2279,15 +2275,15 @@ public class PineconeUI extends Application {
 
                     Label bullet = new Label("•");
                     bullet.setTextFill(Color.GRAY);
-                    bullet.setFont(Font.font(20));
+                    bullet.setFont(Appearance.font(20));
 
                     VBox info = new VBox(4);
                     Label typeLabel = new Label(result.getTestType());
-                    typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+                    typeLabel.setFont(Appearance.boldFont(16));
 
                     Label dateLabel = new Label(result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                     dateLabel.setTextFill(Color.GRAY);
-                    dateLabel.setFont(Font.font("Arial", 12));
+                    dateLabel.setFont(Appearance.font(12));
 
                     info.getChildren().addAll(typeLabel, dateLabel);
 
@@ -2296,7 +2292,7 @@ public class PineconeUI extends Application {
 
                     Label arrow = new Label("›");
                     arrow.setTextFill(Color.GRAY);
-                    arrow.setFont(Font.font(24));
+                    arrow.setFont(Appearance.font(24));
 
                     item.getChildren().addAll(bullet, info, spacer, arrow);
                     content.getChildren().add(item);
@@ -2345,11 +2341,11 @@ public class PineconeUI extends Application {
         
         // Test Type
         Label typeLabel = new Label(currentTestResult.getTestType());
-        typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        typeLabel.setFont(Appearance.boldFont(28));
         
         // Date
         Label dateLabel = new Label("Date: " + currentTestResult.getLocalDate().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
-        dateLabel.setFont(Font.font("Arial", 16));
+        dateLabel.setFont(Appearance.font(16));
         dateLabel.setTextFill(Color.GRAY);
         
         // Result Status
@@ -2357,11 +2353,11 @@ public class PineconeUI extends Application {
         resultBox.setStyle("-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 10;");
         
         Label statusTitle = new Label("Result");
-        statusTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        statusTitle.setFont(Appearance.boldFont(14));
         statusTitle.setTextFill(Color.GRAY);
         
         Label statusValue = new Label(currentTestResult.getResult());
-        statusValue.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        statusValue.setFont(Appearance.boldFont(20));
         
         // Simple color coding logic
         String res = currentTestResult.getResult().toLowerCase();
@@ -2402,7 +2398,7 @@ public class PineconeUI extends Application {
         meaningBox.setStyle(Appearance.cardStyle());
 
         Label meaningTitle = new Label("What this means");
-        meaningTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        meaningTitle.setFont(Appearance.boldFont(14));
         meaningTitle.setTextFill(Color.GRAY);
 
         Label meaningText = new Label(meaningMsg);
@@ -2415,7 +2411,7 @@ public class PineconeUI extends Application {
         nextStepsBox.setStyle(Appearance.cardStyle());
 
         Label nextTitle = new Label("What to do next");
-        nextTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        nextTitle.setFont(Appearance.boldFont(14));
         nextTitle.setTextFill(Color.GRAY);
 
         Label nextText = new Label(nextMsg);
@@ -2428,7 +2424,7 @@ public class PineconeUI extends Application {
         contactBox.setStyle(Appearance.cardStyle());
 
         Label contactTitle = new Label("Contact");
-        contactTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        contactTitle.setFont(Appearance.boldFont(14));
         contactTitle.setTextFill(Color.GRAY);
 
         Label contactText = new Label("Mock Clinic\n+44 01234 56789");
@@ -2460,14 +2456,14 @@ public class PineconeUI extends Application {
         content.setPadding(new Insets(20));
 
         Label typeLabel = new Label(backendResult.getReason() == null || backendResult.getReason().isBlank() ? "Test result" : backendResult.getReason());
-        typeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        typeLabel.setFont(Appearance.boldFont(28));
 
         LocalDateTime resultDateTime = backendResult.getResultDate() != null ? backendResult.getResultDate() : backendResult.getAppointmentDate();
         String dateText = resultDateTime == null
                 ? "Date: (unknown)"
                 : "Date: " + resultDateTime.format(DateTimeFormatter.ofPattern("MMMM d, yyyy"));
         Label dateLabel = new Label(dateText);
-        dateLabel.setFont(Font.font("Arial", 16));
+        dateLabel.setFont(Appearance.font(16));
         dateLabel.setTextFill(Color.GRAY);
 
         String clinicName = backendResult.getClinic() != null && backendResult.getClinic().getName() != null
@@ -2475,7 +2471,7 @@ public class PineconeUI extends Application {
                 : null;
         if (clinicName != null && !clinicName.isBlank()) {
             Label clinicLabel = new Label("Clinic: " + clinicName);
-            clinicLabel.setFont(Font.font("Arial", 14));
+            clinicLabel.setFont(Appearance.font(14));
             clinicLabel.setTextFill(Color.GRAY);
             content.getChildren().addAll(typeLabel, dateLabel, clinicLabel);
         } else {
@@ -2486,12 +2482,12 @@ public class PineconeUI extends Application {
         resultBox.setStyle("-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 10; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 10;");
 
         Label statusTitle = new Label("Result");
-        statusTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        statusTitle.setFont(Appearance.boldFont(14));
         statusTitle.setTextFill(Color.GRAY);
 
         String resultText = backendResult.getResult() == null ? "" : backendResult.getResult();
         Label statusValue = new Label(resultText);
-        statusValue.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        statusValue.setFont(Appearance.boldFont(20));
 
         String res = resultText.toLowerCase();
         if (res.contains("negative") || res.contains("normal")) {
@@ -2524,7 +2520,7 @@ public class PineconeUI extends Application {
         meaningBox.setStyle(Appearance.cardStyle());
 
         Label meaningTitle = new Label("What this means");
-        meaningTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        meaningTitle.setFont(Appearance.boldFont(14));
         meaningTitle.setTextFill(Color.GRAY);
 
         Label meaningText = new Label(meaningMsg);
@@ -2536,7 +2532,7 @@ public class PineconeUI extends Application {
         nextStepsBox.setStyle(Appearance.cardStyle());
 
         Label nextTitle = new Label("What to do next");
-        nextTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        nextTitle.setFont(Appearance.boldFont(14));
         nextTitle.setTextFill(Color.GRAY);
 
         Label nextText = new Label(nextMsg);
@@ -2549,7 +2545,7 @@ public class PineconeUI extends Application {
             notesBox = new VBox(8);
             notesBox.setStyle(Appearance.cardStyle());
             Label notesTitle = new Label("Notes");
-            notesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+            notesTitle.setFont(Appearance.boldFont(14));
             notesTitle.setTextFill(Color.GRAY);
             Label notesText = new Label(backendResult.getNotes());
             notesText.setWrapText(true);
@@ -2567,7 +2563,7 @@ public class PineconeUI extends Application {
                 imageBox = new VBox(8);
                 imageBox.setStyle(Appearance.cardStyle());
                 Label imageTitle = new Label("Image");
-                imageTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+                imageTitle.setFont(Appearance.boldFont(14));
                 imageTitle.setTextFill(Color.GRAY);
                 imageBox.getChildren().addAll(imageTitle, iv);
             } catch (Exception ignored) {
@@ -2579,7 +2575,7 @@ public class PineconeUI extends Application {
         contactBox.setStyle(Appearance.cardStyle());
 
         Label contactTitle = new Label("Contact");
-        contactTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        contactTitle.setFont(Appearance.boldFont(14));
         contactTitle.setTextFill(Color.GRAY);
 
         String contactBody;
@@ -2794,11 +2790,7 @@ public class PineconeUI extends Application {
         }
         
         Label titleLabel = new Label(title);
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
-        titleLabel.setWrapText(true);
-        titleLabel.setMinWidth(0);
-        titleLabel.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(titleLabel, Priority.ALWAYS);
+        titleLabel.setFont(Appearance.boldFont(24));
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -2828,7 +2820,7 @@ public class PineconeUI extends Application {
         
         if (graphic == null) {
             Label label = new Label(fallbackEmoji);
-            label.setFont(Font.font(size));
+            label.setFont(Appearance.font(size));
             graphic = label;
         }
         
@@ -2843,7 +2835,7 @@ public class PineconeUI extends Application {
         btn.setPadding(new Insets(12, 15, 12, 15));
         
         String hexColor = toHexString(bgColor);
-        btn.setStyle("-fx-background-color: " + hexColor + "; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: 16px;");
+        btn.setStyle("-fx-background-color: " + hexColor + "; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-font-size: " + Appearance.scaledSize(16) + "px;");
         
         Node graphic = null;
         if (iconName != null) {
@@ -2858,7 +2850,7 @@ public class PineconeUI extends Application {
         }
         if (graphic == null) {
             Label l = new Label(fallbackEmoji);
-            l.setFont(Font.font(16));
+            l.setFont(Appearance.font(16));
             graphic = l;
         }
         btn.setGraphic(graphic);
@@ -2887,19 +2879,18 @@ public class PineconeUI extends Application {
         }
         if (graphic == null) {
             Label l = new Label(fallbackEmoji);
-            l.setFont(Font.font(20));
+            l.setFont(Appearance.font(20));
             graphic = l;
         }
         
         Label textLabel = new Label(text);
-        textLabel.setFont(Font.font(16));
-        textLabel.setWrapText(true);
-        textLabel.setMinWidth(0);
-        textLabel.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(textLabel, Priority.ALWAYS);
+        textLabel.setFont(Appearance.font(16));
+        
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
         
         Label arrow = new Label("›");
-        arrow.setFont(Font.font(24));
+        arrow.setFont(Appearance.font(24));
         arrow.setTextFill(Color.GRAY);
         arrow.setMinWidth(Region.USE_PREF_SIZE);
         arrow.setMaxWidth(Region.USE_PREF_SIZE);
@@ -2959,13 +2950,13 @@ public class PineconeUI extends Application {
         }
         if (graphic == null) {
             Label l = new Label(fallbackEmoji);
-            l.setFont(Font.font(24));
+            l.setFont(Appearance.font(24));
             graphic = l;
         }
         
         btn.setGraphic(graphic);
         btn.setText(text);
-        btn.setFont(Font.font(10));
+        btn.setFont(Appearance.font(10));
         btn.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         return btn;
     }

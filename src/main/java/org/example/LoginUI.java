@@ -15,8 +15,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
+
 import javafx.stage.Stage;
 
 /**
@@ -53,11 +52,11 @@ public class LoginUI extends Application {
         
         // Logo/Title
         Label titleLabel = new Label("Pinecone");
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 36));
+        titleLabel.setFont(Appearance.boldFont(36));
         titleLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         Label subtitleLabel = new Label("Sexual Health Platform");
-        subtitleLabel.setFont(Font.font("Arial", 14));
+        subtitleLabel.setFont(Appearance.font(14));
         subtitleLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         VBox titleBox = new VBox(5, titleLabel, subtitleLabel);
@@ -72,25 +71,25 @@ public class LoginUI extends Application {
         
         // Form title
         Label formTitle = new Label("Sign In");
-        formTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        formTitle.setFont(Appearance.boldFont(24));
         formTitle.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         // Email field
         Label emailLabel = new Label("Email");
-        emailLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        emailLabel.setFont(Appearance.semiBoldFont(12));
         emailField = new TextField();
         emailField.setPromptText("Enter your email");
-        emailField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
+        emailField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
         emailField.setPrefWidth(270);
         
         VBox emailBox = new VBox(5, emailLabel, emailField);
         
         // Password field
         Label passwordLabel = new Label("Password");
-        passwordLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        passwordLabel.setFont(Appearance.semiBoldFont(12));
         passwordField = new PasswordField();
         passwordField.setPromptText("Enter your password");
-        passwordField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
+        passwordField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
         passwordField.setPrefWidth(270);
         
         VBox passwordBox = new VBox(5, passwordLabel, passwordField);
@@ -98,25 +97,25 @@ public class LoginUI extends Application {
         // Error label
         errorLabel = new Label();
         errorLabel.setTextFill(Color.RED);
-        errorLabel.setFont(Font.font("Arial", 12));
+        errorLabel.setFont(Appearance.font(12));
         errorLabel.setWrapText(true);
         errorLabel.setVisible(false);
         errorLabel.setMaxWidth(270);
         
         // Login button
         loginButton = new Button("Sign In");
-        loginButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;");
+        loginButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;");
         loginButton.setPrefWidth(270);
         loginButton.setOnAction(e -> handleLogin());
         
         // Register link
         Hyperlink registerLink = new Hyperlink("Don't have an account? Register here");
-        registerLink.setFont(Font.font("Arial", 12));
+        registerLink.setFont(Appearance.font(12));
         registerLink.setOnAction(e -> openRegisterScreen());
         
         // Add hover effect to button
-        loginButton.setOnMouseEntered(e -> loginButton.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;"));
-        loginButton.setOnMouseExited(e -> loginButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;"));
+        loginButton.setOnMouseEntered(e -> loginButton.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;"));
+        loginButton.setOnMouseExited(e -> loginButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;"));
         
         // Allow Enter key to submit
         passwordField.setOnAction(e -> handleLogin());
