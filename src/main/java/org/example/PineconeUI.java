@@ -850,7 +850,7 @@ public class PineconeUI extends Application {
                 backendResults = null;
             }
         }
-        List<BackendResult> relevantResults = null;
+        List<BackendResult> relevantResults = new ArrayList<BackendResult>();
         if (backendResults != null) {
             backendResults.sort(Comparator.comparing(PineconeUI::backendResultLocalDate));
             LocalDate localDate = LocalDate.now();
@@ -871,11 +871,6 @@ public class PineconeUI extends Application {
             }
         }
 
-        try{
-        System.out.println(resultClient.getResultsForUser(userId));
-        System.out.println("a");
-        }
-        catch (Exception e){System.out.println("errorrrr");}
 
         for (Article article : articles) {
             table.put (article, personalisedPoints(article, relevantResults));
@@ -924,9 +919,14 @@ public class PineconeUI extends Application {
         }
 
         if (relevantResults != null) {
-        for (BackendResult result : relevantResults) {
+            System.out.println("a");
+
+            for (BackendResult result : relevantResults) {
             if (!result.getReason().isEmpty()){
-                if (articleContainsKeyword(article, result.getReason())) {
+                System.out.println("b" + result.getReason());
+
+                if (articleContainsKeyword(article, result.getReason().toLowerCase())) {
+                    System.out.println(result.getReason());
                     points++;
                     points++;
             }}
@@ -934,6 +934,8 @@ public class PineconeUI extends Application {
 
         return points;
     }
+
+
 
     private String getPersonalisedArticlesInfoText() {
         int age = currentUser.getAge();
@@ -2730,7 +2732,7 @@ public class PineconeUI extends Application {
             if (userId == null) {
                 return new ArrayList<>();
             }
-            return getList("/api/results/user/" + userId, BackendResult.class);
+            return getList("/api/results/user/"+userId, BackendResult.class);
         }
     }
 

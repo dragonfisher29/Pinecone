@@ -24,7 +24,7 @@ public class Search {
         return results;
     }
     
-    private static boolean articleContainsKeyword(Article article, String keyword) {
+    public static boolean articleContainsKeyword(Article article, String keyword) {
         if (article.getTitle() != null && article.getTitle().toLowerCase().contains(keyword)) {
             return true;
         }
