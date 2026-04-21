@@ -6,9 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 import org.example.auth.TokenManager;
 import org.example.client.AppointmentClient;
@@ -52,6 +50,8 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
+import static org.example.Search.articleContainsKeyword;
+
 // to run: type in command line
 // mvn clean compile exec:java "-Dexec.mainClass=org.example.PineconeUI"
 
@@ -63,14 +63,14 @@ public class PineconeUI extends Application {
     private Stage primaryStage;
     private BorderPane rootLayout;
     private StackPane contentArea;
-    
+
     private final User currentUser;
     private final List<Article> articles = new ArrayList<>();
     private final List<Notification> notifications = new ArrayList<>();
     private final AppointmentClient appointmentClient = new AppointmentClient();
     private final ResultHttpClient resultClient = new ResultHttpClient();
     private final TokenManager tokenManager = TokenManager.getInstance();
-    
+
     // Page identifiers
     private static final String WELCOME_PAGE = "welcome";
     private static final String NOTIFICATIONS_PAGE = "notifications";
@@ -88,7 +88,7 @@ public class PineconeUI extends Application {
     private static final String HOME_KIT_HISTORY_PAGE = "homeKitHistory";
     private static final String MY_DATA_PAGE = "myData";
     private static final String SEARCH_PAGE = "search";
-    
+
     private Article currentArticle;
     private TestResult currentTestResult;
     private BackendResult currentBackendResult;
@@ -99,7 +99,7 @@ public class PineconeUI extends Application {
     public PineconeUI() {
         // Create sample user data
         this.currentUser = new User("John Doe", "JDoe", "jdoe@gmail.com", "12345678", 29, "Male", "Straight");
-        
+
         // Add test results
         currentUser.addTestResult(new TestResult(1, "HIV", "available", LocalDate.of(2025, 9, 10)));
         currentUser.addTestResult(new TestResult(2, "Chlamydia", "available", LocalDate.of(2025, 9, 15)));
@@ -111,7 +111,7 @@ public class PineconeUI extends Application {
         // Add sample appointments
         currentUser.addAppointment(new Appointment(1, "General Checkup", "Checkup", "Main Clinic", LocalDateTime.now().plusDays(1).withHour(9).withMinute(0)));
         currentUser.addAppointment(new Appointment(2, "Sexual Health Screening", "Screening", "City Hospital", LocalDateTime.now().plusWeeks(1).withHour(14).withMinute(30)));
-        
+
         initializeNotificationsFromAppointments();
 
         // Add sample notifications
@@ -142,7 +142,7 @@ public class PineconeUI extends Application {
         // store instance for static access
         instance = this;
         this.primaryStage = stage;
-        
+
         // Check if user is authenticated before showing the main app
         if (!tokenManager.isAuthenticated()) {
             // Not authenticated - redirect to login
@@ -150,11 +150,11 @@ public class PineconeUI extends Application {
             welcomeApp.start(stage);
             return;
         }
-        
+
         stage.setTitle("Pinecone App");
-        
+
         initializeUI();
-        
+
         Scene scene = new Scene(rootLayout, 375, 667);
         stage.setScene(scene);
         stage.setResizable(true);
@@ -162,7 +162,7 @@ public class PineconeUI extends Application {
         stage.setMinHeight(667);
         stage.setMaxWidth(400);
         stage.setMaxHeight(667);
-        
+
         // Check if PIN is set and verify it BEFORE showing the stage
         PinManager pinManager = PinManager.getInstance();
         if (pinManager.isPinSet()) {
@@ -174,69 +174,69 @@ public class PineconeUI extends Application {
             stage.show();
         }
     }
-    
+
     private boolean showPinVerificationDialog() {
         Dialog<Boolean> dialog = new Dialog<>();
         dialog.setTitle("PIN Required");
         dialog.setHeaderText("Enter your 4-digit PIN");
         dialog.initOwner(primaryStage);
-        
+
         // Make dialog match app size for full coverage
         dialog.setWidth(375);
         dialog.setHeight(667);
         dialog.setResizable(false);
-        
+
         final boolean[] pinVerified = {false};
-        
+
         // Prevent dialog from being closed without entering correct PIN
         dialog.setOnCloseRequest(event -> {
             if (!pinVerified[0]) {
                 event.consume(); // Prevent closing only if PIN not verified
             }
         });
-        
+
         // Create the PIN input field
         VBox dialogContent = new VBox(15);
         dialogContent.setPadding(new Insets(20));
         dialogContent.setAlignment(Pos.CENTER);
-        
+
         Label instructionLabel = new Label("Please enter your PIN to continue:");
         instructionLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 14));
-        
+
         PasswordField pinField = new PasswordField();
         pinField.setPromptText("Enter PIN");
         pinField.setMaxWidth(200);
         pinField.setStyle("-fx-font-size: 24px; -fx-alignment: center;");
-        
+
         // Limit input to 4 digits
         pinField.textProperty().addListener((observable, oldValue, newValue) -> {
             if (!newValue.matches("\\d{0,4}")) {
                 pinField.setText(oldValue);
             }
         });
-        
+
         Label errorLabel = new Label();
         errorLabel.setTextFill(Color.RED);
         errorLabel.setVisible(false);
-        
+
         // Show number of attempts
         final int[] attempts = {3};
         Label attemptsLabel = new Label("Attempts remaining: " + attempts[0]);
         attemptsLabel.setFont(Font.font("Arial", FontWeight.NORMAL, 12));
         attemptsLabel.setTextFill(Color.GRAY);
-        
+
         dialogContent.getChildren().addAll(instructionLabel, pinField, errorLabel, attemptsLabel);
-        
+
         dialog.getDialogPane().setContent(dialogContent);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK);
-        
+
         // Handle OK button
         Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
-        
+
         okButton.setOnAction(event -> {
             String enteredPin = pinField.getText();
             PinManager pinManager = PinManager.getInstance();
-            
+
             if (enteredPin.length() != 4) {
                 errorLabel.setText("PIN must be 4 digits");
                 errorLabel.setVisible(true);
@@ -265,7 +265,7 @@ public class PineconeUI extends Application {
                 }
             }
         });
-        
+
         dialog.showAndWait();
         return pinVerified[0];
     }
@@ -273,13 +273,13 @@ public class PineconeUI extends Application {
     private void initializeUI() {
         rootLayout = new BorderPane();
         rootLayout.setStyle(Appearance.pageBackgroundStyle());
-        
+
         contentArea = new StackPane();
         rootLayout.setCenter(contentArea);
-        
+
         // Initial Page
         navigateTo(WELCOME_PAGE);
-        
+
         // Bottom Navigation
         rootLayout.setBottom(createBottomNavigation());
     }
@@ -382,15 +382,15 @@ public class PineconeUI extends Application {
     private Node createNotificationsPage() {
         BorderPane page = new BorderPane();
         page.setStyle(Appearance.pageBackgroundStyle());
-        
+
         HBox header = createHeader("Notifications", false);
         Button backBtn = createIconButton(null, "←", 24);
         backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         page.setTop(header);
-        
+
         VBox list = new VBox();
-        
+
         // Notifications from list
         for (int i = 0; i < notifications.size(); i++) {
             list.getChildren().add(createNotificationView(notifications.get(i)));
@@ -398,14 +398,14 @@ public class PineconeUI extends Application {
                 list.getChildren().add(createDivider());
             }
         }
-        
+
         ScrollPane scrollPane = new ScrollPane(list);
         scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
-        
+
         return page;
     }
 
@@ -413,54 +413,54 @@ public class PineconeUI extends Application {
         VBox item = new VBox(5);
         item.setPadding(new Insets(15));
         item.setStyle("-fx-cursor: hand;");
-        
+
         // Light blue background for unread (using !isOpened as unread)
         if (!notification.getOpenStatus()) {
              item.setStyle(item.getStyle() + "-fx-background-color: rgba(119,150,109,0.18);");
         } else {
              item.setStyle(item.getStyle() + "-fx-background-color: white;");
         }
-        
+
         item.setOnMouseClicked(e -> {
             if (!notification.getOpenStatus()) {
                 notification.setOpened(true);
                 navigateTo(NOTIFICATIONS_PAGE); // Refresh to show read status
             }
         });
-        
+
         HBox topRow = new HBox(10);
         topRow.setAlignment(Pos.CENTER_LEFT);
         topRow.setMaxWidth(Double.MAX_VALUE);
-            
+
         if (!notification.getOpenStatus()) {
             Label dot = new Label("●");
             dot.setTextFill(Color.RED);
             dot.setFont(Font.font(12));
             topRow.getChildren().add(dot);
         }
-        
+
         Label titleLabel = new Label(notification.displayTitle(notificationStyle));
         titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
         titleLabel.setWrapText(true);
         titleLabel.setMinWidth(0);
         titleLabel.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(titleLabel, Priority.ALWAYS);
-        
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        
+
         Label timeLabel = new Label(notification.getTime());
         timeLabel.setFont(Font.font("Arial", 12));
         timeLabel.setTextFill(Color.GRAY);
         timeLabel.setMinWidth(Region.USE_PREF_SIZE);
         timeLabel.setMaxWidth(Region.USE_PREF_SIZE);
-        
+
         topRow.getChildren().addAll(titleLabel, spacer, timeLabel);
-        
+
         Label msgLabel = new Label(notification.displayContents(notificationStyle));
         msgLabel.setFont(Font.font("Arial", 14));
         msgLabel.setWrapText(true);
-        
+
         item.getChildren().addAll(topRow, msgLabel);
         return item;
     }
@@ -475,13 +475,13 @@ public class PineconeUI extends Application {
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(20));
         header.setSpacing(10);
-        
+
         Label welcomeLabel = new Label("Welcome");
         welcomeLabel.setFont(Font.font("Arial", FontWeight.BOLD, 32));
-        
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        
+
         Button notifBtn = createIconButton("bell.png", "🔔", 24);
         notifBtn.setTooltip(new Tooltip("Notifications"));
         notifBtn.setOnAction(e -> navigateTo(NOTIFICATIONS_PAGE));
@@ -496,10 +496,10 @@ public class PineconeUI extends Application {
         // Content
         VBox content = new VBox(20);
         content.setPadding(new Insets(10, 20, 20, 20));
-        
+
         // Advice Section
         content.getChildren().add(createAdvicePanel());
-        
+
         Label articlesTitle = new Label("Personalised Articles");
         articlesTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
         articlesTitle.setWrapText(true);
@@ -544,7 +544,7 @@ public class PineconeUI extends Application {
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.setStyle(Appearance.scrollPaneStyle());
         page.setCenter(scrollPane);
-        
+
         return page;
     }
 
@@ -552,7 +552,7 @@ public class PineconeUI extends Application {
         HBox panel = new HBox(15);
         panel.setAlignment(Pos.CENTER_LEFT);
         panel.setPadding(new Insets(10, 0, 10, 0));
-        
+
         StackPane imagePlaceholder = new StackPane();
         imagePlaceholder.setPrefSize(100, 100);
         imagePlaceholder.setMinSize(100, 100);
@@ -569,18 +569,18 @@ public class PineconeUI extends Application {
             imgLabel.setFont(Font.font(40));
             imagePlaceholder.getChildren().add(imgLabel);
         }
-        
+
         VBox textPanel = new VBox(5);
         Label title = new Label(currentUser.getName());
         title.setFont(Font.font("Arial", FontWeight.BOLD, 20));
-        
+
         Text desc = new Text(getPersonalisedAdviceText());
         desc.setWrappingWidth(200);
         desc.setFont(Font.font("Arial", 12));
-        
+
         textPanel.getChildren().addAll(title, desc);
         panel.getChildren().addAll(imagePlaceholder, textPanel);
-        
+
         return panel;
     }
 
@@ -711,9 +711,9 @@ public class PineconeUI extends Application {
     private Node createArticleDetailPage() {
         BorderPane page = new BorderPane();
         page.setStyle(Appearance.pageBackgroundStyle());
-        
+
         page.setTop(createHeader("Article", true));
-        
+
         if (currentArticle == null) return page;
 
         VBox content = new VBox(14);
@@ -764,7 +764,7 @@ public class PineconeUI extends Application {
         Label author = new Label("By " + currentArticle.getAuthor());
         author.setFont(Font.font("Arial", javafx.scene.text.FontPosture.ITALIC, 14));
         author.setTextFill(Color.GRAY);
-        
+
         Label date = new Label(currentArticle.getDate());
         date.setTextFill(Color.GRAY);
 
@@ -809,6 +809,7 @@ public class PineconeUI extends Application {
         content.setPadding(new Insets(10, 20, 20, 20));
 
         List<Article> all = ArticleLibrary.getAllArticles();
+        all = orderPersonalisedArticles(all);
         for (Article a : all) {
             content.getChildren().add(createArticleItem(a));
         }
@@ -830,8 +831,108 @@ public class PineconeUI extends Application {
             if (articleMatchesCurrentUser(article)) {
                 personalised.add(article);
             }
+
         }
-        return personalised;
+        List<Article> orderedPersonalised = orderPersonalisedArticles(personalised);
+        return orderedPersonalised;
+    }
+
+    private List<Article> orderPersonalisedArticles(List<Article> articles) {
+
+        LinkedHashMap<Article, Integer> table = new LinkedHashMap<>();
+
+        List<BackendResult> backendResults = null;
+        Long userId = tokenManager.getUserId(); // what is tokenmanager
+        if (userId != null) {
+            try {
+                backendResults = resultClient.getResultsForUser(userId);
+            } catch (Exception e) {
+                backendResults = null;
+            }
+        }
+        List<BackendResult> relevantResults = null;
+        if (backendResults != null) {
+            backendResults.sort(Comparator.comparing(PineconeUI::backendResultLocalDate));
+            LocalDate localDate = LocalDate.now();
+            int currentYear = localDate.getYear();
+            int currentMonth = localDate.getMonthValue();
+            if (currentMonth < 6) {
+                for (BackendResult result : backendResults) {
+                    if (backendResultLocalDate(result).getYear() >= (currentYear - 1) && !result.getResult().equals("Negative")) {
+                        relevantResults.add(result);
+                    }
+                }
+            } else {
+                for (BackendResult result : backendResults) {
+                    if (backendResultLocalDate(result).getYear() == (currentYear) && !result.getResult().equals("Negative")) {
+                        relevantResults.add(result);
+                    }
+                }
+            }
+        }
+
+        try{
+        System.out.println(resultClient.getResultsForUser(userId));
+        System.out.println("a");
+        }
+        catch (Exception e){System.out.println("errorrrr");}
+
+        for (Article article : articles) {
+            table.put (article, personalisedPoints(article, relevantResults));
+        }
+
+
+        List<Map.Entry<Article, Integer> > list
+                = new ArrayList<Map.Entry<Article, Integer> >(table.entrySet());
+
+        Collections.sort(list, new Comparator<Map.Entry<Article, Integer> >() {
+            public int compare(Map.Entry<Article, Integer> o1, Map.Entry<Article, Integer> o2) {
+                return o2.getValue().compareTo(o1.getValue());
+            }
+        });
+
+        List<Article> result = new ArrayList<>();
+        for (Map.Entry<Article, Integer> entry : list) {
+            result.add(entry.getKey());
+        }
+        System.out.println(list);
+
+        return result;
+    }
+
+    private Integer personalisedPoints(Article article, List<BackendResult> relevantResults) {
+        int userAge = currentUser.getAge();
+
+        int points = 0;
+
+        Integer minAge = article.getMinAge();
+        Integer maxAge = article.getMaxAge();
+        String articleSex = normalize(article.getSex());
+        String articleOrientation = normalize(article.getSexualOrientation());
+
+        if (minAge != null && maxAge != null) {
+            points++;
+            if (userAge <= (maxAge - 5) && userAge >= (minAge + 5)) {
+                points++;
+            }
+        }
+        if (articleSex != null) {
+            points++;
+        }
+        if (articleOrientation != null) {
+            points++;
+        }
+
+        if (relevantResults != null) {
+        for (BackendResult result : relevantResults) {
+            if (!result.getReason().isEmpty()){
+                if (articleContainsKeyword(article, result.getReason())) {
+                    points++;
+                    points++;
+            }}
+        }}
+
+        return points;
     }
 
     private String getPersonalisedArticlesInfoText() {
@@ -1338,26 +1439,15 @@ public class PineconeUI extends Application {
         neutralToggle.setSelected(false);
         neutralToggle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
 
-
-
-
         content.getChildren().addAll(neutralIntro, neutralToggle);
-
-
-
-        /// ////////////////
 
         //Custom notification settings
         CustomSettings.Store store = new CustomSettings.Store();
         CustomSettings.Formatter formatter = new CustomSettings.Formatter();
         CustomSettings settings = store.load();
 
-        //VBox content = new VBox(14);
-        //content.setPadding(new Insets(20));
-
         Label intro = new Label("Customise notification titles and messages.");
         intro.setTextFill(Color.GRAY);
-
 
         javafx.scene.control.CheckBox customToggle = new javafx.scene.control.CheckBox("Custom notifications");
         customToggle.setSelected(false);
@@ -1446,6 +1536,10 @@ public class PineconeUI extends Application {
             titleField.setText(settings.getTitleTemplate(t));
             bodyArea.setText(settings.getBodyTemplate(t));
             updateEnabledStyle.run();
+        };
+
+        Runnable updateNeutral = () -> {
+            /// /////////
         };
 
         java.util.function.Function<CustomSettings.NotificationType, java.util.Map<String, String>> previewTokensFor = (t) -> {
