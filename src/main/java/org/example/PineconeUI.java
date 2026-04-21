@@ -87,6 +87,7 @@ public class PineconeUI extends Application {
     private static final String HOME_TEST_KIT_PAGE = "homeTestKit";
     private static final String HOME_KIT_HISTORY_PAGE = "homeKitHistory";
     private static final String MY_DATA_PAGE = "myData";
+    private static final String APPEARANCE_PAGE = "appearance";
     private static final String SEARCH_PAGE = "search";
     
     private Article currentArticle;
@@ -321,6 +322,9 @@ public class PineconeUI extends Application {
                 break;
             case PROFILE_PAGE:
                 page = createProfilePage();
+                break;
+            case APPEARANCE_PAGE:
+                page = AppearanceUI.createAppearancePage(() -> goBack());
                 break;
             case NOTIF_SETTINGS_PAGE:
                 page = createNotifSettingsPage();
@@ -913,6 +917,9 @@ public class PineconeUI extends Application {
             HBox item = createListItem(icons[i], emojis[i], items[i]);
             if (items[i].equals("Profile")) {
                 item.setOnMouseClicked(e -> navigateTo(PROFILE_PAGE));
+            }
+            else if (items[i].equals("Appearance")) {
+                item.setOnMouseClicked(e -> navigateTo(APPEARANCE_PAGE));
             }
             else if (items[i].equals("Notifications")) {
                 item.setOnMouseClicked(e -> navigateTo(NOTIF_SETTINGS_PAGE));
