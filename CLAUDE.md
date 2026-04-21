@@ -38,6 +38,7 @@ mvn test
 mvn test -Dtest=UserControllerTest
 
 # Run the admin web UI (for entering results/appointments)
+cd backend
 mvn -DskipTests compile
 java -cp target/classes com.pinecone.cli.ResultEntryBrowser --backendUrl=http://localhost:8080 --port=3001
 ```
