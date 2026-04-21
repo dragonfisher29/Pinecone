@@ -1065,7 +1065,17 @@ public class PineconeUI extends Application {
             });
         });
 
-        content.getChildren().addAll(title, description, deleteButton);
+        Label explanationTitle = new Label("How we use your data");
+        explanationTitle.setFont(Appearance.boldFont(18));
+        explanationTitle.setWrapText(true);
+
+        Label dataExplanation = new Label(
+                "We collect a small amount of personal information to help tailor your experience within the app. This includes your name, age, sex, and sexual orientation. We use this information to personalise the articles and guidance shown on your home page, helping ensure the content you see is relevant and appropriate for you.\n" + //
+                "Your data is stored securely in a protected database and is only accessible to authorised systems. We do not sell your information or use it for advertising purposes. If you choose to book an appointment with a clinic through the app, relevant details you have provided may be shared with that clinic to support your care. You can request to delete your data at any time within the app settings."
+        );
+        dataExplanation.setWrapText(true);
+
+        content.getChildren().addAll(title, description, deleteButton, explanationTitle, dataExplanation);
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
