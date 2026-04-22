@@ -1,6 +1,10 @@
 package org.example;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.io.ByteArrayInputStream;
+import java.io.PrintWriter;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -49,6 +53,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 // to run: type in command line
@@ -2192,9 +2197,10 @@ public class PineconeUI extends Application {
         currentClinicTest = null;
         
         HBox header = createHeader("Test Results", true);
-        Button editBtn = createIconButton("edit.png", "✎", 20);
-        Button delBtn = createIconButton("delete.png", "🗑", 20);
-        HBox icons = new HBox(10, editBtn, delBtn);
+        Button editBtn = createIconButton("edit.png", "✎", 15);
+        Button delBtn = createIconButton("delete.png", "🗑", 15);
+        Button downloadBtn = createIconButton(null, "⬇", 15);
+        HBox icons = new HBox(10, editBtn, delBtn, downloadBtn);
         header.getChildren().add(icons);
         page.setTop(header);
         
@@ -2218,6 +2224,56 @@ public class PineconeUI extends Application {
                 backendResults = null;
             }
         }
+
+        final List<BackendResult> finalBackendResults = backendResults;
+        downloadBtn.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Save Test Results");
+            fileChooser.setInitialFileName("test_results.txt");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files", "*.txt"));
+            File file = fileChooser.showSaveDialog(primaryStage);
+            if (file == null) return;
+            try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
+                writer.println("TEST RESULTS");
+                writer.println("============");
+                writer.println("Generated: " + LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
+                writer.println();
+                if (finalBackendResults != null) {
+                    if (finalBackendResults.isEmpty()) {
+                        writer.println("No test results found.");
+                    }
+                    for (BackendResult result : finalBackendResults) {
+                        LocalDateTime dt = result.getResultDate() != null ? result.getResultDate() : result.getAppointmentDate();
+                        String dateStr = dt != null ? dt.format(DateTimeFormatter.ofPattern("MMMM d, yyyy")) : "Unknown date";
+                        String reason = result.getReason() != null && !result.getReason().isBlank() ? result.getReason() : "Test result";
+                        writer.println("Test: " + reason);
+                        writer.println("Date: " + dateStr);
+                        if (result.getResult() != null && !result.getResult().isBlank()) {
+                            writer.println("Result: " + result.getResult());
+                        }
+                        if (result.getNotes() != null && !result.getNotes().isBlank()) {
+                            writer.println("Notes: " + result.getNotes());
+                        }
+                        if (result.getClinic() != null && result.getClinic().getName() != null) {
+                            writer.println("Clinic: " + result.getClinic().getName());
+                        }
+                        writer.println("---");
+                    }
+                } else {
+                    for (TestResult result : currentUser.getTestResults()) {
+                        writer.println("Test: " + result.getTestType());
+                        writer.println("Date: " + result.getLocalDate().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
+                        writer.println("Result: " + result.getResult());
+                        writer.println("---");
+                    }
+                }
+            } catch (IOException ex) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Download Failed");
+                alert.setContentText("Could not save file: " + ex.getMessage());
+                alert.showAndWait();
+            }
+        });
 
         if (backendResults != null) {
             backendResults.sort(Comparator.comparing(PineconeUI::backendResultLocalDate));
