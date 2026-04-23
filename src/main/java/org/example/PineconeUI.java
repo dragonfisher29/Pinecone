@@ -35,6 +35,7 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TextArea;
@@ -119,7 +120,7 @@ public class PineconeUI extends Application {
     private static final String HOME_BORDER_HEX = "#E8E8E5";
     private static final String HOME_RED_HEX = "#E3342F";
     private static final int PHONE_VIEWPORT_WIDTH = 405;
-    private static final int PHONE_VIEWPORT_HEIGHT = 760;
+    private static final int PHONE_VIEWPORT_HEIGHT = 800;
 
     // Constructor for JavaFX (no-args required)
     public PineconeUI() {
@@ -507,7 +508,7 @@ public class PineconeUI extends Application {
         page.setStyle("-fx-background-color: " + HOME_BG_HEX + ";");
 
         VBox content = new VBox(22);
-        content.setPadding(new Insets(0, 22, 28, 22));
+        content.setPadding(new Insets(14, 22, 28, 22));
         content.setMaxWidth(Double.MAX_VALUE);
 
         HBox header = new HBox(12);
@@ -753,20 +754,32 @@ public class PineconeUI extends Application {
 
     private Button createHomeCircleButton(String iconType, String tooltip) {
         Button button = new Button();
-        button.setMinSize(54, 54);
-        button.setPrefSize(54, 54);
-        button.setMaxSize(54, 54);
+        button.setMinSize(50, 50);
+        button.setPrefSize(50, 50);
+        button.setMaxSize(50, 50);
         button.setTooltip(new Tooltip(tooltip));
-        button.setGraphic(createHomeLineIcon(iconType, Color.web("#727888"), 27));
+        button.setGraphic(createTopRightHomeIcon(iconType, 22));
         button.setStyle(
                 "-fx-background-color: #F7F7F5;" +
                 "-fx-border-color: #E0E0DD;" +
                 "-fx-border-width: 1.2;" +
-                "-fx-background-radius: 999;" +
-                "-fx-border-radius: 999;" +
+                "-fx-background-radius: 18;" +
+                "-fx-border-radius: 18;" +
                 "-fx-cursor: hand;"
         );
         return button;
+    }
+
+    private Node createTopRightHomeIcon(String iconType, double size) {
+        String iconName = switch (iconType) {
+            case "bell" -> "bell.png";
+            case "profile" -> "profile.png";
+            default -> null;
+        };
+        if (iconName != null) {
+            return createTintedPngIcon(iconName, Color.web("#727888"), size);
+        }
+        return createHomeLineIcon(iconType, Color.web("#727888"), size);
     }
 
     private StackPane createPineIcon() {
@@ -776,26 +789,43 @@ public class PineconeUI extends Application {
         box.setMaxSize(52, 52);
         box.setStyle("-fx-background-color: #DDF3E3; -fx-background-radius: 14;");
 
-        StackPane tree = new StackPane();
-        tree.setMinSize(34, 42);
-        tree.setPrefSize(34, 42);
-        Rectangle trunk = new Rectangle(6, 16, Color.web(HOME_GREEN_DARK_HEX));
-        trunk.setArcWidth(4);
-        trunk.setArcHeight(4);
-        StackPane.setAlignment(trunk, Pos.BOTTOM_CENTER);
+        Node graphic = null;
+        try (InputStream is = getClass().getResourceAsStream("/icons/pinecone.png")) {
+            if (is != null) {
+                ImageView iv = new ImageView(new Image(is));
+                iv.setFitWidth(28);
+                iv.setFitHeight(36);
+                iv.setPreserveRatio(true);
+                graphic = iv;
+            }
+        } catch (Exception e) {
+            // Ignore and use fallback.
+        }
 
-        Circle c1 = new Circle(8, Color.web("#39AD59"));
-        Circle c2 = new Circle(8, Color.web("#39AD59"));
-        Circle c3 = new Circle(9, Color.web("#43BC63"));
-        Circle c4 = new Circle(8, Color.web("#2FA84F"));
-        Circle c5 = new Circle(7, Color.web("#2FA84F"));
-        StackPane.setMargin(c1, new Insets(0, 14, 18, 0));
-        StackPane.setMargin(c2, new Insets(0, 0, 18, 14));
-        StackPane.setMargin(c3, new Insets(0, 0, 28, 0));
-        StackPane.setMargin(c4, new Insets(10, 16, 6, 0));
-        StackPane.setMargin(c5, new Insets(12, 0, 4, 16));
-        tree.getChildren().addAll(trunk, c1, c2, c3, c4, c5);
-        box.getChildren().add(tree);
+        if (graphic == null) {
+            StackPane tree = new StackPane();
+            tree.setMinSize(34, 42);
+            tree.setPrefSize(34, 42);
+            Rectangle trunk = new Rectangle(6, 16, Color.web(HOME_GREEN_DARK_HEX));
+            trunk.setArcWidth(4);
+            trunk.setArcHeight(4);
+            StackPane.setAlignment(trunk, Pos.BOTTOM_CENTER);
+
+            Circle c1 = new Circle(8, Color.web("#39AD59"));
+            Circle c2 = new Circle(8, Color.web("#39AD59"));
+            Circle c3 = new Circle(9, Color.web("#43BC63"));
+            Circle c4 = new Circle(8, Color.web("#2FA84F"));
+            Circle c5 = new Circle(7, Color.web("#2FA84F"));
+            StackPane.setMargin(c1, new Insets(0, 14, 18, 0));
+            StackPane.setMargin(c2, new Insets(0, 0, 18, 14));
+            StackPane.setMargin(c3, new Insets(0, 0, 28, 0));
+            StackPane.setMargin(c4, new Insets(10, 16, 6, 0));
+            StackPane.setMargin(c5, new Insets(12, 0, 4, 16));
+            tree.getChildren().addAll(trunk, c1, c2, c3, c4, c5);
+            graphic = tree;
+        }
+
+        box.getChildren().add(graphic);
         return box;
     }
 
@@ -1685,18 +1715,18 @@ public class PineconeUI extends Application {
         identityCard.setSpacing(22);
 
         Label infoNameTitle = new Label("Name");
-        infoNameTitle.setFont(Appearance.font(18));
+        infoNameTitle.setFont(Appearance.font(20));
         infoNameTitle.setTextFill(Color.web(HOME_MUTED_HEX));
         Label infoNameValue = new Label(getCurrentDisplayName());
-        infoNameValue.setFont(Appearance.font(20));
+        infoNameValue.setFont(Appearance.boldFont(16));
         infoNameValue.setTextFill(Color.web(HOME_TEXT_HEX));
         infoNameValue.setWrapText(true);
 
         Label infoEmailTitle = new Label("Email");
-        infoEmailTitle.setFont(Appearance.font(18));
+        infoEmailTitle.setFont(Appearance.font(20));
         infoEmailTitle.setTextFill(Color.web(HOME_MUTED_HEX));
         Label infoEmailValue = new Label(getCurrentDisplayEmail());
-        infoEmailValue.setFont(Appearance.font(20));
+        infoEmailValue.setFont(Appearance.boldFont(16));
         infoEmailValue.setTextFill(Color.web(HOME_TEXT_HEX));
         infoEmailValue.setWrapText(true);
 
@@ -1715,10 +1745,10 @@ public class PineconeUI extends Application {
         adviceBody.setLineSpacing(4);
 
         VBox formCard = createSurfaceCard(28);
-        formCard.setSpacing(18);
+        formCard.setSpacing(16);
 
         Label ageLabel = new Label("Age");
-        ageLabel.setFont(Appearance.font(18));
+        ageLabel.setFont(Appearance.boldFont(16));
         ageLabel.setTextFill(Color.web(HOME_MUTED_HEX));
         TextField ageField = new TextField();
         if (currentUser.getAge() > 0) {
@@ -1729,9 +1759,10 @@ public class PineconeUI extends Application {
         ageField.setMinHeight(52);
         ageField.setPrefHeight(52);
         ageField.setStyle(createFilledInputStyle());
+        VBox ageGroup = new VBox(6, ageLabel, ageField);
 
         Label sexLabel = new Label("Sex");
-        sexLabel.setFont(Appearance.font(18));
+        sexLabel.setFont(Appearance.boldFont(16));
         sexLabel.setTextFill(Color.web(HOME_MUTED_HEX));
         ComboBox<String> sexCombo = new ComboBox<>();
         sexCombo.getItems().addAll("Female", "Male", "Intersex", "Prefer not to say");
@@ -1742,9 +1773,10 @@ public class PineconeUI extends Application {
         sexCombo.setMinHeight(56);
         sexCombo.setPrefHeight(56);
         sexCombo.setStyle(createOutlinedInputStyle());
+        VBox sexGroup = new VBox(6, sexLabel, sexCombo);
 
         Label orientationLabel = new Label("Sexual orientation");
-        orientationLabel.setFont(Appearance.font(18));
+        orientationLabel.setFont(Appearance.boldFont(16));
         orientationLabel.setTextFill(Color.web(HOME_MUTED_HEX));
         ComboBox<String> orientationCombo = new ComboBox<>();
         orientationCombo.getItems().addAll(
@@ -1762,6 +1794,7 @@ public class PineconeUI extends Application {
         orientationCombo.setMinHeight(56);
         orientationCombo.setPrefHeight(56);
         orientationCombo.setStyle(createOutlinedInputStyle());
+        VBox orientationGroup = new VBox(6, orientationLabel, orientationCombo);
 
         Button saveDetailsButton = new Button("Save details");
         saveDetailsButton.setMaxWidth(Double.MAX_VALUE);
@@ -1845,12 +1878,9 @@ public class PineconeUI extends Application {
         });
 
         formCard.getChildren().addAll(
-                ageLabel,
-                ageField,
-                sexLabel,
-                sexCombo,
-                orientationLabel,
-                orientationCombo,
+                ageGroup,
+                sexGroup,
+                orientationGroup,
                 saveDetailsButton
         );
 
@@ -1951,9 +1981,7 @@ public class PineconeUI extends Application {
 
         Label neutralIntro = createSectionBody("Choose how explicit Pinecone notifications should be on your device.");
 
-        javafx.scene.control.CheckBox neutralToggle = new javafx.scene.control.CheckBox("Neutral notifications");
-        neutralToggle.setSelected(false);
-        neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+        RadioButton neutralToggle = createCircularOptionToggle("Neutral notifications", false);
 
         //Custom notification settings
         CustomSettings.Store store = new CustomSettings.Store();
@@ -1961,59 +1989,62 @@ public class PineconeUI extends Application {
         CustomSettings settings = store.load();
 
         Label intro = createSectionBody("Customise notification titles and messages.");
-
-
-        javafx.scene.control.CheckBox customToggle = new javafx.scene.control.CheckBox("Custom notifications");
-        customToggle.setSelected(false);
-        customToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+        RadioButton customToggle = createCircularOptionToggle("Custom notifications", false);
 
         Runnable updateToggleStyle = () -> {
-            if (customToggle.isSelected()) {
-                customToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
-            } else {
-                customToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
-            }
+            setCircularOptionToggleStyle(customToggle, customToggle.isSelected());
         };
         updateToggleStyle.run();
 
-        Label typeLabel = new Label("Notification type");
-        typeLabel.setFont(Appearance.boldFont(14));
-        typeLabel.setWrapText(true);
+        Label typeLabel = createFieldLabel("Notification type");
 
         ComboBox<CustomSettings.NotificationType> typeCombo = new ComboBox<>();
         typeCombo.getItems().addAll(CustomSettings.NotificationType.values());
         typeCombo.setMaxWidth(Double.MAX_VALUE);
+        typeCombo.setMinHeight(56);
+        typeCombo.setPrefHeight(56);
+        typeCombo.setStyle(createOutlinedInputStyle());
 
-        javafx.scene.control.CheckBox enabledCheck = new javafx.scene.control.CheckBox("Enabled");
-        enabledCheck.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+        RadioButton enabledCheck = createCircularOptionToggle("Enabled", false);
 
-        Label titleLabel = new Label("Type your custom title here");
-        titleLabel.setFont(Appearance.boldFont(14));
-        titleLabel.setWrapText(true);
+        Label titleLabel = createFieldLabel("Type your custom title here");
 
         TextField titleField = new TextField();
         titleField.setPromptText("e.g. Reminder, Update, Pinecone");
+        titleField.setMinHeight(56);
+        titleField.setPrefHeight(56);
+        titleField.setStyle(createOutlinedInputStyle());
 
-        Label bodyLabel = new Label("Type your notification description here");
-        bodyLabel.setFont(Appearance.boldFont(14));
-        bodyLabel.setWrapText(true);
+        Label bodyLabel = createFieldLabel("Type your notification description here");
 
         TextArea bodyArea = new TextArea();
         bodyArea.setPromptText("e.g. Your appointment is on {date} at {time}");
         bodyArea.setWrapText(true);
         bodyArea.setPrefRowCount(4);
+        bodyArea.setPrefHeight(150);
+        bodyArea.setStyle(createOutlinedTextAreaStyle());
 
         Label previewTitle = new Label();
         previewTitle.setFont(Appearance.boldFont(16));
+        previewTitle.setTextFill(Color.web(HOME_TEXT_HEX));
         previewTitle.setWrapText(true);
 
         Label previewBody = new Label();
+        previewBody.setFont(Appearance.font(16));
+        previewBody.setTextFill(Color.web(HOME_MUTED_HEX));
         previewBody.setWrapText(true);
 
         Label previewLabel = createSectionTitle("Preview");
-        VBox previewBox = new VBox(6, previewLabel, previewTitle, previewBody);
-        previewBox.setPadding(new Insets(20));
-        previewBox.setStyle("-fx-background-color: #F7F7F5; -fx-border-color: " + HOME_BORDER_HEX + "; -fx-border-radius: 18; -fx-background-radius: 18;");
+        VBox previewBox = createSurfaceCard(24);
+        previewBox.setSpacing(12);
+        previewBox.setStyle(
+                "-fx-background-color: #F7F7F5;" +
+                "-fx-border-color: " + HOME_BORDER_HEX + ";" +
+                "-fx-border-width: 1.2;" +
+                "-fx-background-radius: 22;" +
+                "-fx-border-radius: 22;"
+        );
+        previewBox.getChildren().addAll(previewLabel, previewTitle, previewBody);
 
         Button saveBtn = new Button("Save");
         saveBtn.setMaxWidth(Double.MAX_VALUE);
@@ -2026,11 +2057,7 @@ public class PineconeUI extends Application {
         resetBtn.setStyle(createOutlineActionButtonStyle(HOME_GREEN_HEX, false));
 
         Runnable updateEnabledStyle = () -> {
-            if (enabledCheck.isSelected()) {
-                enabledCheck.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
-            } else {
-                enabledCheck.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
-            }
+            setCircularOptionToggleStyle(enabledCheck, enabledCheck.isSelected());
         };
 
         Runnable loadSelectedIntoUI = () -> {
@@ -2116,13 +2143,16 @@ public class PineconeUI extends Application {
             updatePreview.run();
         });
 
-
         VBox advancedPanel = createSurfaceCard(28);
+        advancedPanel.setSpacing(18);
+        VBox typeGroup = new VBox(6, typeLabel, typeCombo);
+        VBox titleGroup = new VBox(6, titleLabel, titleField);
+        VBox bodyGroup = new VBox(6, bodyLabel, bodyArea);
         advancedPanel.getChildren().addAll(
-                typeLabel, typeCombo,
+                typeGroup,
                 enabledCheck,
-                titleLabel, titleField,
-                bodyLabel, bodyArea,
+                titleGroup,
+                bodyGroup,
                 previewBox,
                 saveBtn, resetBtn
         );
@@ -2135,13 +2165,13 @@ public class PineconeUI extends Application {
                 customToggle.setSelected(false);
                 advancedPanel.setVisible(false);
                 advancedPanel.setManaged(false);
-                neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.ACCENT_HEX + ";");
+                setCircularOptionToggleStyle(neutralToggle, true);
                 updateEnabledStyle.run();
                 updateToggleStyle.run();
                 notificationStyle = 1;
             }
             else{
-                neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+                setCircularOptionToggleStyle(neutralToggle, false);
                 notificationStyle = 0;
             }
             System.out.println(notificationStyle);
@@ -2155,7 +2185,7 @@ public class PineconeUI extends Application {
 
             if (on) {
                 neutralToggle.setSelected(false);
-                neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
+                setCircularOptionToggleStyle(neutralToggle, false);
                 if (typeCombo.getValue() == null) {
                     typeCombo.getSelectionModel().select(CustomSettings.NotificationType.APPOINTMENT_REMINDER);
                 }
@@ -2176,6 +2206,8 @@ public class PineconeUI extends Application {
         updateEnabledStyle.run();
 
         VBox modeCard = createSurfaceCard(28);
+        modeCard.setSpacing(12);
+        VBox.setMargin(intro, new Insets(10, 0, 0, 0));
         modeCard.getChildren().addAll(
                 createSectionTitle("Privacy mode"),
                 neutralIntro,
@@ -3462,13 +3494,39 @@ public class PineconeUI extends Application {
     private Button createIconButton(String iconName, String fallbackEmoji, int size) {
         Button btn = new Button();
         if (iconName == null && "←".equals(fallbackEmoji)) {
-            btn.setMinSize(48, 48);
-            btn.setPrefSize(48, 48);
-            btn.setMaxSize(48, 48);
-            Label arrow = new Label("←");
-            arrow.setFont(Appearance.font(30));
-            arrow.setTextFill(Color.web(HOME_TEXT_HEX));
-            btn.setGraphic(arrow);
+            btn.setMinSize(40, 40);
+            btn.setPrefSize(40, 40);
+            btn.setMaxSize(40, 40);
+            btn.setAlignment(Pos.CENTER);
+            btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+
+            Node graphic = null;
+            try (InputStream is = getClass().getResourceAsStream("/icons/arrow.png")) {
+                if (is != null) {
+                    ImageView iv = new ImageView(new Image(is));
+                    iv.setFitWidth(22);
+                    iv.setFitHeight(22);
+                    iv.setPreserveRatio(true);
+
+                    StackPane iconHolder = new StackPane(iv);
+                    iconHolder.setMinSize(22, 22);
+                    iconHolder.setPrefSize(22, 22);
+                    iconHolder.setMaxSize(22, 22);
+                    iconHolder.setAlignment(Pos.CENTER);
+                    graphic = iconHolder;
+                }
+            } catch (Exception e) {
+                // Ignore
+            }
+
+            if (graphic == null) {
+                Label arrow = new Label("←");
+                arrow.setFont(Appearance.font(30));
+                arrow.setTextFill(Color.web(HOME_TEXT_HEX));
+                graphic = arrow;
+            }
+
+            btn.setGraphic(graphic);
             btn.setStyle(
                     "-fx-background-color: #F7F7F5;" +
                     "-fx-border-color: #E0E0DD;" +
@@ -3608,10 +3666,12 @@ public class PineconeUI extends Application {
 
     private String createOutlinedTextAreaStyle() {
         return "-fx-background-color: white;" +
+                "-fx-control-inner-background: white;" +
                 "-fx-border-color: " + HOME_BORDER_HEX + ";" +
                 "-fx-border-width: 1.2;" +
                 "-fx-background-radius: 18;" +
                 "-fx-border-radius: 18;" +
+                "-fx-background-insets: 0;" +
                 "-fx-padding: 12 16 12 16;" +
                 "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
                 "-fx-text-fill: " + HOME_TEXT_HEX + ";";
@@ -3626,6 +3686,26 @@ public class PineconeUI extends Application {
                 "-fx-padding: 0 16 0 16;" +
                 "-fx-font-size: " + Appearance.scaledSize(17) + "px;" +
                 "-fx-text-fill: " + HOME_TEXT_HEX + ";";
+    }
+
+    private RadioButton createCircularOptionToggle(String text, boolean selected) {
+        RadioButton toggle = new RadioButton(text);
+        toggle.setSelected(selected);
+        toggle.setWrapText(true);
+        toggle.setGraphicTextGap(12);
+        toggle.setPadding(Insets.EMPTY);
+        setCircularOptionToggleStyle(toggle, selected);
+        return toggle;
+    }
+
+    private void setCircularOptionToggleStyle(RadioButton toggle, boolean active) {
+        toggle.setFont(Appearance.boldFont(14));
+        toggle.setTextFill(Color.web(active ? HOME_GREEN_HEX : Appearance.PRIMARY_HEX));
+        toggle.setStyle(
+                "-fx-cursor: hand;" +
+                "-fx-padding: 0;" +
+                "-fx-radio-color: white;"
+        );
     }
 
     private Button createOutlineActionButton(String text, String borderHex, boolean tinted) {
@@ -3705,29 +3785,38 @@ public class PineconeUI extends Application {
     private VBox createActionListCard(Node... items) {
         VBox card = new VBox();
         card.setMaxWidth(Double.MAX_VALUE);
+        card.setPadding(new Insets(1));
         card.setStyle(
-                "-fx-background-color: white;" +
-                "-fx-border-color: " + HOME_BORDER_HEX + ";" +
-                "-fx-border-width: 1.2;" +
+                "-fx-background-color: " + HOME_BORDER_HEX + ";" +
                 "-fx-background-radius: 24;" +
                 "-fx-border-radius: 24;"
         );
+
+        VBox inner = new VBox();
+        inner.setMaxWidth(Double.MAX_VALUE);
+        inner.setStyle(
+                "-fx-background-color: white;" +
+                "-fx-background-radius: 23;" +
+                "-fx-border-radius: 23;"
+        );
+
         Rectangle clip = new Rectangle();
-        clip.arcWidthProperty().set(52);
-        clip.arcHeightProperty().set(52);
-        clip.widthProperty().bind(card.widthProperty());
-        clip.heightProperty().bind(card.heightProperty());
-        card.setClip(clip);
+        clip.arcWidthProperty().set(50);
+        clip.arcHeightProperty().set(50);
+        clip.widthProperty().bind(inner.widthProperty());
+        clip.heightProperty().bind(inner.heightProperty());
+        inner.setClip(clip);
 
         for (int i = 0; i < items.length; i++) {
-            card.getChildren().add(items[i]);
+            inner.getChildren().add(items[i]);
             if (i < items.length - 1) {
                 Region divider = new Region();
                 divider.setPrefHeight(1);
                 divider.setStyle("-fx-background-color: " + HOME_BORDER_HEX + ";");
-                card.getChildren().add(divider);
+                inner.getChildren().add(divider);
             }
         }
+        card.getChildren().add(inner);
         return card;
     }
 

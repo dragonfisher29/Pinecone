@@ -1,12 +1,17 @@
 package org.example;
 
+import java.io.InputStream;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -170,13 +175,39 @@ public class AppearanceUI {
 
     private static Button createBackButton() {
         Button btn = new Button();
-        btn.setMinSize(48, 48);
-        btn.setPrefSize(48, 48);
-        btn.setMaxSize(48, 48);
-        Label arrow = new Label("←");
-        arrow.setFont(Appearance.font(30));
-        arrow.setTextFill(Color.web(TEXT_HEX));
-        btn.setGraphic(arrow);
+        btn.setMinSize(40, 40);
+        btn.setPrefSize(40, 40);
+        btn.setMaxSize(40, 40);
+        btn.setAlignment(Pos.CENTER);
+        btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+
+        Node graphic = null;
+        try (InputStream is = AppearanceUI.class.getResourceAsStream("/icons/arrow.png")) {
+            if (is != null) {
+                ImageView iv = new ImageView(new Image(is));
+                iv.setFitWidth(22);
+                iv.setFitHeight(22);
+                iv.setPreserveRatio(true);
+
+                StackPane iconHolder = new StackPane(iv);
+                iconHolder.setMinSize(22, 22);
+                iconHolder.setPrefSize(22, 22);
+                iconHolder.setMaxSize(22, 22);
+                iconHolder.setAlignment(Pos.CENTER);
+                graphic = iconHolder;
+            }
+        } catch (Exception e) {
+            // Ignore
+        }
+
+        if (graphic == null) {
+            Label arrow = new Label("←");
+            arrow.setFont(Appearance.font(30));
+            arrow.setTextFill(Color.web(TEXT_HEX));
+            graphic = arrow;
+        }
+
+        btn.setGraphic(graphic);
         btn.setStyle(
                 "-fx-background-color: #F7F7F5;" +
                 "-fx-border-color: #E0E0DD;" +

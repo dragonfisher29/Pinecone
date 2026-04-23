@@ -1,14 +1,19 @@
 package org.example;
 
+import java.io.InputStream;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import javafx.stage.Stage;
@@ -254,9 +259,7 @@ public class AppointmentBookingUI extends Application {
         header.setPadding(new Insets(20));
         header.setSpacing(10);
 
-        Button backBtn = new Button("←");
-        backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand;");
-        backBtn.setFont(Appearance.font(24));
+        Button backBtn = createBackButton();
 
         Label titleLabel = new Label("Book Appointment");
         titleLabel.setFont(Appearance.boldFont(24));
@@ -278,6 +281,52 @@ public class AppointmentBookingUI extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+
+    private static Button createBackButton() {
+        Button btn = new Button();
+        btn.setMinSize(40, 40);
+        btn.setPrefSize(40, 40);
+        btn.setMaxSize(40, 40);
+        btn.setAlignment(Pos.CENTER);
+        btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+
+        Node graphic = null;
+        try (InputStream is = AppointmentBookingUI.class.getResourceAsStream("/icons/arrow.png")) {
+            if (is != null) {
+                ImageView iv = new ImageView(new Image(is));
+                iv.setFitWidth(22);
+                iv.setFitHeight(22);
+                iv.setPreserveRatio(true);
+
+                StackPane iconHolder = new StackPane(iv);
+                iconHolder.setMinSize(22, 22);
+                iconHolder.setPrefSize(22, 22);
+                iconHolder.setMaxSize(22, 22);
+                iconHolder.setAlignment(Pos.CENTER);
+                graphic = iconHolder;
+            }
+        } catch (Exception e) {
+            // Ignore
+        }
+
+        if (graphic == null) {
+            Label arrow = new Label("←");
+            arrow.setFont(Appearance.font(30));
+            graphic = arrow;
+        }
+
+        btn.setGraphic(graphic);
+        btn.setStyle(
+                "-fx-background-color: #F7F7F5;" +
+                "-fx-border-color: #E0E0DD;" +
+                "-fx-border-width: 1.2;" +
+                "-fx-background-radius: 999;" +
+                "-fx-border-radius: 999;" +
+                "-fx-cursor: hand;" +
+                "-fx-padding: 0;"
+        );
+        return btn;
     }
 
     private static class BackendClinic {
