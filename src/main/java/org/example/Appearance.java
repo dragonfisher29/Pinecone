@@ -7,7 +7,7 @@ import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
 
 public class Appearance {
-    public static final String BACKGROUND_HEX = "#E0FBFC";
+    public static final String BACKGROUND_HEX = "#F7F7F4";
     public static final String ACCENT_HEX = "#77966D";
     public static final String PRIMARY_HEX = "#07393C";
 
