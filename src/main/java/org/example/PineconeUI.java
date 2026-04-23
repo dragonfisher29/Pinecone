@@ -533,6 +533,8 @@ public class PineconeUI extends Application {
 
         Label articlesInfo = new Label(getPersonalisedArticlesInfoText());
         articlesInfo.setWrapText(true);
+        articlesInfo.setMaxWidth(Double.MAX_VALUE);
+        articlesInfo.setPrefWidth(0);
         articlesInfo.setFont(Appearance.font(12));
         content.getChildren().add(articlesInfo);
 
@@ -659,9 +661,11 @@ public class PineconeUI extends Application {
 
         header.getChildren().addAll(title, spacer, badge);
 
-        Text desc = new Text(article.getShortDescription());
+        Label desc = new Label(article.getShortDescription());
         desc.setFont(Appearance.font(12));
-        desc.wrappingWidthProperty().bind(panel.widthProperty().subtract(20));
+        desc.setWrapText(true);
+        desc.setMaxWidth(Double.MAX_VALUE);
+        desc.setPrefWidth(0);
 
         if (article.getImagePath() != null && !article.getImagePath().isBlank()) {
             ImageView thumb = loadArticleImage(article.getImagePath(), 90, 70);
