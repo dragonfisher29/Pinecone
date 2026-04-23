@@ -890,7 +890,6 @@ public class PineconeUI extends Application {
         for (Map.Entry<Article, Integer> entry : list) {
             result.add(entry.getKey());
         }
-        System.out.println(list);
 
         return result;
     }
@@ -919,14 +918,11 @@ public class PineconeUI extends Application {
         }
 
         if (relevantResults != null) {
-            System.out.println("a");
 
             for (BackendResult result : relevantResults) {
             if (!result.getReason().isEmpty()){
-                System.out.println("b" + result.getReason());
 
                 if (articleContainsKeyword(article, result.getReason().toLowerCase())) {
-                    System.out.println(result.getReason());
                     points++;
                     points++;
             }}
