@@ -62,7 +62,7 @@ public class SearchUI {
             return cachedRoot;
         }
 
-        VBox content = new VBox(18);
+        VBox content = new VBox(14);
         content.setPadding(new Insets(18, 18, 24, 18));
         content.setStyle("-fx-background-color: " + PAGE_BG_HEX + ";");
 
@@ -72,16 +72,16 @@ public class SearchUI {
 
         cachedInput = new TextField();
         cachedInput.setPromptText("Search articles...");
-        cachedInput.setMinHeight(62);
-        cachedInput.setPrefHeight(62);
+        cachedInput.setMinHeight(52);
+        cachedInput.setPrefHeight(52);
         cachedInput.setStyle(
                 "-fx-background-color: white;" +
                 "-fx-border-color: #D9D9D3;" +
                 "-fx-border-width: 1.2;" +
                 "-fx-background-radius: 22;" +
                 "-fx-border-radius: 22;" +
-                "-fx-padding: 0 20 0 56;" +
-                "-fx-font-size: " + Appearance.scaledSize(17) + "px;" +
+                "-fx-padding: 0 18 0 52;" +
+                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
                 "-fx-prompt-text-fill: " + MUTED_HEX + ";" +
                 "-fx-text-fill: " + TEXT_HEX + ";"
         );
@@ -91,12 +91,12 @@ public class SearchUI {
         searchField.setMaxWidth(Double.MAX_VALUE);
         searchField.getChildren().add(cachedInput);
         Node searchIcon = createSearchIcon();
-        StackPane.setMargin(searchIcon, new Insets(0, 0, 0, 18));
+        StackPane.setMargin(searchIcon, new Insets(0, 0, 0, 16));
         searchField.getChildren().add(searchIcon);
 
         cachedFilterRow = new FlowPane();
-        cachedFilterRow.setHgap(12);
-        cachedFilterRow.setVgap(14);
+        cachedFilterRow.setHgap(8);
+        cachedFilterRow.setVgap(8);
         cachedFilterRow.setPrefWrapLength(350);
 
         String[] filters = {"All", "Short Read", "Quick Guide", "Long Read"};
@@ -127,11 +127,11 @@ public class SearchUI {
 
     private static Button createFilterChip(String filter) {
         Button chip = new Button(filter);
-        chip.setMinHeight(46);
-        chip.setPrefHeight(46);
+        chip.setMinHeight(42);
+        chip.setPrefHeight(42);
         chip.setStyle(getFilterChipStyle(filter.equals(selectedFilter)));
         chip.setTextFill(Color.web(filter.equals(selectedFilter) ? GREEN_HEX : MUTED_HEX));
-        chip.setFont(Appearance.font(16));
+        chip.setFont(Appearance.font(15));
         chip.setOnAction(e -> {
             selectedFilter = filter;
             refreshFilterStyles();
@@ -160,7 +160,7 @@ public class SearchUI {
                 "-fx-background-radius: 999;" +
                 "-fx-border-radius: 999;" +
                 "-fx-cursor: hand;" +
-                "-fx-padding: 0 24 0 24;";
+                "-fx-padding: 0 18 0 18;";
     }
 
     private static void runSearch() {
@@ -217,11 +217,13 @@ public class SearchUI {
         header.setAlignment(Pos.TOP_LEFT);
         header.setMaxWidth(Double.MAX_VALUE);
 
-        Label title = new Label(article.getTitle());
+        Label title = new Label(ellipsize(cleanTitle(article.getTitle()), 42));
         title.setFont(Appearance.boldFont(19));
         title.setTextFill(Color.web(TEXT_HEX));
         title.setWrapText(true);
         title.setMaxWidth(Double.MAX_VALUE);
+        title.setMaxHeight(54);
+        title.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
         HBox.setHgrow(title, Priority.ALWAYS);
 
         Label ageLabel = new Label(getArticleAgeLabel(article));
@@ -308,6 +310,13 @@ public class SearchUI {
             return text == null ? "" : text;
         }
         return text.substring(0, Math.max(0, maxChars - 3)).trim() + "...";
+    }
+
+    private static String cleanTitle(String title) {
+        if (title == null || title.isBlank()) {
+            return "Untitled";
+        }
+        return title.replaceFirst("\\s*\\(Entry \\d+\\)$", "");
     }
 
     private static String getArticleAgeLabel(Article article) {

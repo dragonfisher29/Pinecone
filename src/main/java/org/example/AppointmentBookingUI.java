@@ -7,8 +7,8 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import javafx.stage.Stage;
@@ -27,41 +27,42 @@ import org.example.client.BaseHttpClient;
 
 public class AppointmentBookingUI extends Application {
 
+    private static final String BG_HEX = "#F7F7F4";
+    private static final String TEXT_HEX = "#111214";
+    private static final String MUTED_HEX = "#707789";
+    private static final String GREEN_HEX = "#1bb353";
+    private static final String BORDER_HEX = "#E8E8E5";
+
     public static Node createBookingForm(Consumer<Appointment> onAppointmentBooked) {
-        // 1. Main Layout Container
-        VBox mainLayout = new VBox(20);
-        mainLayout.setPadding(new Insets(20));
-        mainLayout.setAlignment(Pos.TOP_CENTER);
-        mainLayout.setStyle("-fx-background-color: " + Appearance.BACKGROUND_HEX + ";");
+        VBox mainLayout = new VBox(22);
+        mainLayout.setPadding(new Insets(8, 18, 24, 18));
+        mainLayout.setAlignment(Pos.TOP_LEFT);
+        mainLayout.setStyle("-fx-background-color: " + BG_HEX + ";");
 
-        // 2. Header
-        Label headerLabel = new Label("Book New Appointment");
-        headerLabel.setFont(Appearance.boldFont(20));
-        headerLabel.setStyle("-fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
-
-        // 3. Form Grid
-        GridPane formGrid = new GridPane();
-        formGrid.setHgap(15);
-        formGrid.setVgap(15);
-        formGrid.setAlignment(Pos.TOP_CENTER);
-
-        // Form Fields
-
-        Label firstNameLabel = new Label("First Name:");
+        Label firstNameLabel = createFieldLabel("First name");
         TextField firstNameInput = new TextField();
         firstNameInput.setPromptText("Enter your first name");
+        firstNameInput.setStyle(createInputStyle());
+        firstNameInput.setPrefHeight(56);
 
-        Label lastNameLabel = new Label("Last Name:");
+        Label lastNameLabel = createFieldLabel("Last name");
         TextField lastNameInput = new TextField();
         lastNameInput.setPromptText("Enter your last name");
+        lastNameInput.setStyle(createInputStyle());
+        lastNameInput.setPrefHeight(56);
 
-        Label titleLabel = new Label("Reason for appointment:");
+        Label titleLabel = createFieldLabel("Reason for appointment");
         TextField titleInput = new TextField();
-        titleInput.setPromptText("");
+        titleInput.setPromptText("e.g. Sexual health screening");
+        titleInput.setStyle(createInputStyle());
+        titleInput.setPrefHeight(56);
 
-        Label locationLabel = new Label("Location:");
+        Label locationLabel = createFieldLabel("Location");
         ComboBox<String> locationCombo = new ComboBox<>();
         locationCombo.setPrefWidth(200);
+        locationCombo.setMaxWidth(Double.MAX_VALUE);
+        locationCombo.setPrefHeight(56);
+        locationCombo.setStyle(createInputStyle());
 
         try {
             ClinicHttpClient clinicClient = new ClinicHttpClient();
@@ -77,12 +78,13 @@ public class AppointmentBookingUI extends Application {
             locationCombo.getItems().addAll("Clinic A", "Clinic B", "Clinic C", "Clinic D");
         }
 
-        // Date Picker
-        Label dateLabel = new Label("Date:");
+        Label dateLabel = createFieldLabel("Date");
         DatePicker datePicker = new DatePicker();
         datePicker.setValue(LocalDate.now());
+        datePicker.setMaxWidth(Double.MAX_VALUE);
+        datePicker.setPrefHeight(56);
+        datePicker.setStyle(createInputStyle());
 
-        // Set British date format (dd/MM/yyyy)
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         datePicker.setConverter(new StringConverter<LocalDate>() {
             @Override
@@ -118,33 +120,16 @@ public class AppointmentBookingUI extends Application {
             }
         });
 
-        Label timeLabel = new Label("Time:");
+        Label timeLabel = createFieldLabel("Time");
         Spinner<Integer> hourSpinner = new Spinner<>(10, 15, 10);
         Spinner<Integer> minuteSpinner = new Spinner<>(0, 59, 0, 15);
-        hourSpinner.setPrefWidth(80);
-        minuteSpinner.setPrefWidth(80);
+        styleSpinner(hourSpinner);
+        styleSpinner(minuteSpinner);
 
         HBox timeBox = new HBox(10, hourSpinner, new Label(":"), minuteSpinner);
         timeBox.setAlignment(Pos.CENTER_LEFT);
-
-        // Add inputs to Grid (Column, Row)
-        formGrid.add(firstNameLabel, 0, 0);
-        formGrid.add(firstNameInput, 1, 0);
-
-        formGrid.add(lastNameLabel, 0, 1);
-        formGrid.add(lastNameInput, 1, 1);
-
-        formGrid.add(titleLabel, 0, 2);
-        formGrid.add(titleInput, 1, 2);
-
-        formGrid.add(locationLabel, 0, 3);
-        formGrid.add(locationCombo, 1, 3);
-
-        formGrid.add(dateLabel, 0, 4);
-        formGrid.add(datePicker, 1, 4);
-
-        formGrid.add(timeLabel, 0, 5);
-        formGrid.add(timeBox, 1, 5);
+        Label timeSeparator = (Label) timeBox.getChildren().get(1);
+        timeSeparator.setStyle("-fx-text-fill: " + MUTED_HEX + "; -fx-font-size: " + Appearance.scaledSize(18) + "px;");
 
         TokenManager tokenManager = TokenManager.getInstance();
         String storedFirstName = tokenManager.getUserFirstName();
@@ -159,19 +144,33 @@ public class AppointmentBookingUI extends Application {
             locationCombo.getSelectionModel().selectFirst();
         }
 
-        Button bookBtn = new Button("Book Appointment");
-        bookBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "px;");
-        bookBtn.setPadding(new Insets(10, 20, 10, 20));
-        bookBtn.setMaxWidth(Double.MAX_VALUE);
+        VBox introCard = createSurfaceCard();
+        introCard.getChildren().addAll(
+                createSectionTitle("Book a clinic appointment"),
+                createSectionBody("Choose a clinic, pick a date and time, and confirm your appointment in one place.")
+        );
 
-        Label statusLabel = new Label(""); // Feedback text
-        statusLabel.setStyle("-fx-text-fill: #d32f2f;"); // Red for errors initially
+        VBox formCard = createSurfaceCard();
+        formCard.getChildren().addAll(
+                firstNameLabel, firstNameInput,
+                lastNameLabel, lastNameInput,
+                titleLabel, titleInput,
+                locationLabel, locationCombo,
+                dateLabel, datePicker,
+                timeLabel, timeBox
+        );
+
+        Button bookBtn = new Button("Book Appointment");
+        bookBtn.setStyle(createPrimaryButtonStyle());
+        bookBtn.setMaxWidth(Double.MAX_VALUE);
+        bookBtn.setMinHeight(58);
+
+        Label statusLabel = new Label("");
+        statusLabel.setStyle("-fx-text-fill: #d32f2f; -fx-font-size: " + Appearance.scaledSize(14) + "px;");
         statusLabel.setWrapText(true);
 
-        // 5. Button Logic
         bookBtn.setOnAction(e -> {
             try {
-                // Validation
                 if(firstNameInput.getText().isEmpty() || lastNameInput.getText().isEmpty() ||
                    titleInput.getText().isEmpty() || locationCombo.getValue() == null ||
                    datePicker.getValue() == null) {
@@ -190,10 +189,7 @@ public class AppointmentBookingUI extends Application {
                     return;
                 }
 
-                // Format date as dd/MM/yyyy for CSV
                 String formattedDate = dateFormatter.format(date);
-
-                // Format time as HH:mm for CSV
                 DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
                 String formattedTime = time.format(timeFormatter);
 
@@ -229,9 +225,7 @@ public class AppointmentBookingUI extends Application {
                     onAppointmentBooked.accept(newAppt);
                 }
                 statusLabel.setText("Success! Appointment booked for " + firstNameInput.getText());
-                statusLabel.setStyle("-fx-text-fill: " + Appearance.ACCENT_HEX + ";");
-                firstNameInput.clear();
-                lastNameInput.clear();
+                statusLabel.setStyle("-fx-text-fill: " + GREEN_HEX + "; -fx-font-size: " + Appearance.scaledSize(14) + "px;");
                 titleInput.clear();
                 datePicker.setValue(LocalDate.now());
 
@@ -241,8 +235,7 @@ public class AppointmentBookingUI extends Application {
             }
         });
 
-        // Add everything to main layout
-        mainLayout.getChildren().addAll(headerLabel, formGrid, bookBtn, statusLabel);
+        mainLayout.getChildren().addAll(introCard, formCard, bookBtn, statusLabel);
 
         return mainLayout;
     }
@@ -316,5 +309,70 @@ public class AppointmentBookingUI extends Application {
         List<BackendClinic> getClinics() throws Exception {
             return getList("/api/clinics", BackendClinic.class);
         }
+    }
+
+    private static VBox createSurfaceCard() {
+        VBox card = new VBox(16);
+        card.setPadding(new Insets(28));
+        card.setStyle(
+                "-fx-background-color: white;" +
+                "-fx-border-color: " + BORDER_HEX + ";" +
+                "-fx-border-width: 1.2;" +
+                "-fx-background-radius: 22;" +
+                "-fx-border-radius: 22;"
+        );
+        return card;
+    }
+
+    private static Label createSectionTitle(String text) {
+        Label label = new Label(text);
+        label.setFont(Appearance.boldFont(20));
+        label.setStyle("-fx-text-fill: " + TEXT_HEX + ";");
+        label.setWrapText(true);
+        return label;
+    }
+
+    private static Label createSectionBody(String text) {
+        Label label = new Label(text);
+        label.setFont(Appearance.font(16));
+        label.setStyle("-fx-text-fill: " + MUTED_HEX + ";");
+        label.setWrapText(true);
+        return label;
+    }
+
+    private static Label createFieldLabel(String text) {
+        Label label = new Label(text);
+        label.setFont(Appearance.font(17));
+        label.setStyle("-fx-text-fill: " + MUTED_HEX + ";");
+        return label;
+    }
+
+    private static String createInputStyle() {
+        return "-fx-background-color: white;" +
+                "-fx-border-color: " + BORDER_HEX + ";" +
+                "-fx-border-width: 1.2;" +
+                "-fx-background-radius: 18;" +
+                "-fx-border-radius: 18;" +
+                "-fx-padding: 0 16 0 16;" +
+                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
+                "-fx-text-fill: " + TEXT_HEX + ";";
+    }
+
+    private static void styleSpinner(Spinner<Integer> spinner) {
+        spinner.setPrefWidth(90);
+        spinner.setPrefHeight(56);
+        spinner.setEditable(true);
+        spinner.setStyle(createInputStyle());
+        spinner.getEditor().setStyle("-fx-background-color: transparent; -fx-text-fill: " + TEXT_HEX + "; -fx-font-size: " + Appearance.scaledSize(16) + "px;");
+        HBox.setHgrow(spinner, Priority.NEVER);
+    }
+
+    private static String createPrimaryButtonStyle() {
+        return "-fx-background-color: " + GREEN_HEX + ";" +
+                "-fx-text-fill: " + TEXT_HEX + ";" +
+                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-background-radius: 999;" +
+                "-fx-cursor: hand;";
     }
 }

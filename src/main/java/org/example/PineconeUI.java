@@ -40,6 +40,9 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
+import javafx.scene.effect.Blend;
+import javafx.scene.effect.BlendMode;
+import javafx.scene.effect.ColorInput;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -60,6 +63,8 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import main.java.org.example.LoginUI;
+import main.java.org.example.PineconeApp;
 
 import static org.example.Search.articleContainsKeyword;
 
@@ -428,14 +433,12 @@ public class PineconeUI extends Application {
         header.getChildren().add(0, backBtn);
         page.setTop(header);
         
-        VBox list = new VBox();
+        VBox list = new VBox(14);
+        list.setPadding(new Insets(8, 18, 24, 18));
         
         // Notifications from list
         for (int i = 0; i < notifications.size(); i++) {
             list.getChildren().add(createNotificationView(notifications.get(i)));
-            if (i < notifications.size() - 1) {
-                list.getChildren().add(createDivider());
-            }
         }
         
         ScrollPane scrollPane = new ScrollPane(list);
@@ -449,16 +452,16 @@ public class PineconeUI extends Application {
     }
 
     private Node createNotificationView(Notification notification) {
-        VBox item = new VBox(5);
-        item.setPadding(new Insets(15));
-        item.setStyle("-fx-cursor: hand;");
-        
-        // Light blue background for unread (using !isOpened as unread)
-        if (!notification.getOpenStatus()) {
-             item.setStyle(item.getStyle() + "-fx-background-color: rgba(119,150,109,0.18);");
-        } else {
-             item.setStyle(item.getStyle() + "-fx-background-color: white;");
-        }
+        VBox item = new VBox(10);
+        item.setPadding(new Insets(20));
+        item.setStyle(
+                "-fx-cursor: hand;" +
+                "-fx-background-color: " + (!notification.getOpenStatus() ? "#F2FAF4" : "white") + ";" +
+                "-fx-border-color: " + HOME_BORDER_HEX + ";" +
+                "-fx-border-width: 1.2;" +
+                "-fx-background-radius: 18;" +
+                "-fx-border-radius: 18;"
+        );
         
         item.setOnMouseClicked(e -> {
             if (!notification.getOpenStatus()) {
@@ -470,30 +473,31 @@ public class PineconeUI extends Application {
         HBox topRow = new HBox(10);
         topRow.setAlignment(Pos.CENTER_LEFT);
         topRow.setMaxWidth(Double.MAX_VALUE);
-            
-        if (!notification.getOpenStatus()) {
-            Label dot = new Label("●");
-            dot.setTextFill(Color.RED);
-            dot.setFont(Appearance.font(12));
-            topRow.getChildren().add(dot);
-        }
+
+        StackPane iconBox = new StackPane(createHomeLineIcon("bell", Color.web(HOME_GREEN_HEX), 20));
+        iconBox.setMinSize(42, 42);
+        iconBox.setPrefSize(42, 42);
+        iconBox.setStyle("-fx-background-color: " + (!notification.getOpenStatus() ? "#EAF8EE" : "#F3F4F6") + "; -fx-background-radius: 14;");
         
         Label titleLabel = new Label(notification.displayTitle(notificationStyle));
-        titleLabel.setFont(Appearance.boldFont(16));
+        titleLabel.setFont(Appearance.boldFont(17));
+        titleLabel.setTextFill(Color.web(HOME_TEXT_HEX));
+        titleLabel.setWrapText(true);
         
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         
         Label timeLabel = new Label(notification.getTime());
-        timeLabel.setFont(Appearance.font(12));
-        timeLabel.setTextFill(Color.GRAY);
+        timeLabel.setFont(Appearance.font(13));
+        timeLabel.setTextFill(Color.web(HOME_MUTED_HEX));
         timeLabel.setMinWidth(Region.USE_PREF_SIZE);
         timeLabel.setMaxWidth(Region.USE_PREF_SIZE);
         
-        topRow.getChildren().addAll(titleLabel, spacer, timeLabel);
+        topRow.getChildren().addAll(iconBox, titleLabel, spacer, timeLabel);
         
         Label msgLabel = new Label(notification.displayContents(notificationStyle));
-        msgLabel.setFont(Appearance.font(14));
+        msgLabel.setFont(Appearance.font(16));
+        msgLabel.setTextFill(Color.web(HOME_MUTED_HEX));
         msgLabel.setWrapText(true);
         
         item.getChildren().addAll(topRow, msgLabel);
@@ -545,16 +549,16 @@ public class PineconeUI extends Application {
 
         HBox actionRow1 = new HBox(10);
         actionRow1.setMaxWidth(Double.MAX_VALUE);
-        Node bookTile = createHomeActionTile("calendar", "Book\nAppointment", true, () -> navigateTo(BOOK_APPOINTMENT_PAGE));
-        Node kitTile = createHomeActionTile("kit", "Order\nTest Kit", false, () -> navigateTo(HOME_TEST_KIT_PAGE));
+        Node bookTile = createHomeActionTile("calendar.png", "calendar", "Book\nAppointment", true, () -> navigateTo(BOOK_APPOINTMENT_PAGE));
+        Node kitTile = createHomeActionTile("medicine-kit.png", "kit", "Order\nTest Kit", false, () -> navigateTo(HOME_TEST_KIT_PAGE));
         HBox.setHgrow(bookTile, Priority.ALWAYS);
         HBox.setHgrow(kitTile, Priority.ALWAYS);
         actionRow1.getChildren().addAll(bookTile, kitTile);
 
         HBox actionRow2 = new HBox(10);
         actionRow2.setMaxWidth(Double.MAX_VALUE);
-        Node resultsTile = createHomeActionTile("document", "My Results", false, () -> navigateTo(TEST_RESULTS_PAGE));
-        Node appointmentsTile = createHomeActionTile("bell", "My\nAppointments", false, () -> navigateTo(MY_APPOINTMENTS_PAGE));
+        Node resultsTile = createHomeActionTile("file.png", "document", "My Results", false, () -> navigateTo(TEST_RESULTS_PAGE));
+        Node appointmentsTile = createHomeActionTile("bell.png", "bell", "My\nAppointments", false, () -> navigateTo(MY_APPOINTMENTS_PAGE));
         HBox.setHgrow(resultsTile, Priority.ALWAYS);
         HBox.setHgrow(appointmentsTile, Priority.ALWAYS);
         actionRow2.getChildren().addAll(resultsTile, appointmentsTile);
@@ -638,8 +642,8 @@ public class PineconeUI extends Application {
         panel.setMaxWidth(Double.MAX_VALUE);
         panel.setStyle(
                 "-fx-background-color: " + HOME_GREEN_FILL_HEX + ";" +
-                "-fx-border-color: #BFF0CB;" +
-                "-fx-border-width: 1.4;" +
+                "-fx-border-color: #C2EDCD;" +
+                "-fx-border-width: 1;" +
                 "-fx-background-radius: 22;" +
                 "-fx-border-radius: 22;"
         );
@@ -653,7 +657,7 @@ public class PineconeUI extends Application {
         title.setTextFill(Color.web(HOME_GREEN_HEX));
 
         Label body = new Label("Add your details in Profile to unlock\npersonalised health advice.");
-        body.setFont(Appearance.font(17));
+        body.setFont(Appearance.font(14));
         body.setLineSpacing(4);
         body.setTextFill(Color.web(HOME_MUTED_HEX));
         body.setWrapText(true);
@@ -664,8 +668,8 @@ public class PineconeUI extends Application {
         return panel;
     }
 
-    private Node createHomeActionTile(String iconType, String title, boolean primary, Runnable action) {
-        VBox tile = new VBox(16);
+    private Node createHomeActionTile(String iconName, String fallbackIconType, String title, boolean primary, Runnable action) {
+        VBox tile = new VBox();
         tile.setAlignment(Pos.TOP_LEFT);
         tile.setPadding(new Insets(22, 24, 20, 24));
         tile.setMinHeight(128);
@@ -692,72 +696,39 @@ public class PineconeUI extends Application {
         text.setLineSpacing(2);
         text.setMaxWidth(Double.MAX_VALUE);
 
-        tile.getChildren().addAll(createHomeLineIcon(iconType, iconColor, 25), text);
+        Node icon = createHomeTileIcon(iconName, fallbackIconType, iconColor, 25);
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        tile.getChildren().addAll(icon, spacer, text);
         return tile;
     }
 
+    private Node createHomeTileIcon(String iconName, String fallbackIconType, Color tintColor, double size) {
+        if (iconName != null) {
+            try (InputStream is = getClass().getResourceAsStream("/icons/" + iconName)) {
+                if (is != null) {
+                    ImageView iv = new ImageView(new Image(is));
+                    iv.setFitWidth(size);
+                    iv.setFitHeight(size);
+                    iv.setPreserveRatio(true);
+                    if (tintColor != null) {
+                        iv.setEffect(new Blend(
+                                BlendMode.SRC_ATOP,
+                                null,
+                                new ColorInput(0, 0, size, size, tintColor)
+                        ));
+                    }
+                    return iv;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return createHomeLineIcon(fallbackIconType, tintColor, size);
+    }
+
     private Node createHomeArticleItem(Article article) {
-        HBox card = new HBox(14);
-        card.setAlignment(Pos.TOP_LEFT);
-        card.setPadding(new Insets(16, 20, 16, 20));
-        card.setMinHeight(146);
-        card.setPrefHeight(146);
-        card.setMaxHeight(146);
-        card.setMaxWidth(Double.MAX_VALUE);
-        card.setStyle(
-                "-fx-background-color: white;" +
-                "-fx-border-color: " + HOME_BORDER_HEX + ";" +
-                "-fx-border-width: 1.2;" +
-                "-fx-background-radius: 18;" +
-                "-fx-border-radius: 18;" +
-                "-fx-cursor: hand;"
-        );
-        card.setOnMouseClicked(e -> {
-            currentArticle = article;
-            navigateTo(ARTICLE_DETAIL_PAGE);
-        });
-
-        StackPane iconBox = new StackPane(createHomeLineIcon("document", Color.web(HOME_GREEN_HEX), 24));
-        iconBox.setMinSize(44, 44);
-        iconBox.setPrefSize(44, 44);
-        iconBox.setMaxSize(44, 44);
-        iconBox.setStyle("-fx-background-color: #EFFAF2; -fx-background-radius: 14;");
-
-        VBox textCol = new VBox(7);
-        textCol.setAlignment(Pos.TOP_LEFT);
-        HBox.setHgrow(textCol, Priority.ALWAYS);
-
-        Label title = new Label(ellipsize(cleanHomeArticleTitle(article.getTitle()), 52));
-        title.setFont(Appearance.boldFont(17));
-        title.setTextFill(Color.web(HOME_TEXT_HEX));
-        title.setWrapText(true);
-        title.setMaxWidth(Double.MAX_VALUE);
-        title.setMaxHeight(42);
-        title.setTextOverrun(OverrunStyle.ELLIPSIS);
-
-        Label desc = new Label(ellipsize(article.getShortDescription(), 68));
-        desc.setFont(Appearance.font(15));
-        desc.setTextFill(Color.web(HOME_MUTED_HEX));
-        desc.setWrapText(true);
-        desc.setMaxWidth(Double.MAX_VALUE);
-        desc.setMaxHeight(38);
-        desc.setTextOverrun(OverrunStyle.ELLIPSIS);
-
-        Label readType = new Label(article.getReadType() == null || article.getReadType().isBlank() ? "Short Read" : article.getReadType());
-        readType.setFont(Appearance.boldFont(13));
-        readType.setTextFill(Color.web(HOME_MUTED_HEX));
-        readType.setPadding(new Insets(4, 14, 4, 14));
-        readType.setStyle("-fx-background-color: #EFEFED; -fx-background-radius: 999;");
-
-        textCol.getChildren().addAll(title, desc, readType);
-
-        Label age = new Label(getArticleAgeLabel(article));
-        age.setFont(Appearance.font(15));
-        age.setTextFill(Color.web(HOME_MUTED_HEX));
-        age.setMinWidth(Region.USE_PREF_SIZE);
-
-        card.getChildren().addAll(iconBox, textCol, age);
-        return card;
+        return createArticleItem(article);
     }
 
     private String cleanHomeArticleTitle(String title) {
@@ -882,6 +853,9 @@ public class PineconeUI extends Application {
                 path = "M3 11 L12 3 L21 11 V21 H15 V15 H9 V21 H3 Z";
                 filled = true;
                 break;
+            case "download":
+                path = "M12 4 V16 M8 12 L12 16 L16 12 M5 20 H19";
+                break;
             case "lock":
                 path = "M8 11 V8 C8 5.8 9.8 4 12 4 C14.2 4 16 5.8 16 8 V11 M7 11 H17 V20 H7 Z";
                 break;
@@ -996,6 +970,8 @@ public class PineconeUI extends Application {
         panel.setAlignment(Pos.TOP_LEFT);
         panel.setPadding(new Insets(20));
         panel.setMaxWidth(Double.MAX_VALUE);
+        panel.setMinHeight(158);
+        panel.setPrefHeight(158);
         panel.setStyle(
                 "-fx-background-color: white;" +
                 "-fx-cursor: hand;" +
@@ -1014,11 +990,13 @@ public class PineconeUI extends Application {
         header.setAlignment(Pos.TOP_LEFT);
         header.setMaxWidth(Double.MAX_VALUE);
 
-        Label title = new Label(article.getTitle());
+        Label title = new Label(ellipsize(cleanHomeArticleTitle(article.getTitle()), 42));
         title.setFont(Appearance.boldFont(19));
         title.setTextFill(Color.web(HOME_TEXT_HEX));
         title.setWrapText(true);
         title.setMaxWidth(Double.MAX_VALUE);
+        title.setMaxHeight(54);
+        title.setTextOverrun(OverrunStyle.ELLIPSIS);
         HBox.setHgrow(title, Priority.ALWAYS);
 
         Label ageLabel = new Label(getArticleAgeLabel(article));
@@ -1038,7 +1016,9 @@ public class PineconeUI extends Application {
         desc.setWrapText(true);
         desc.setMaxWidth(Double.MAX_VALUE);
         desc.setPrefWidth(0);
-        desc.setText(ellipsize(desc.getText(), 72));
+        desc.setText(ellipsize(desc.getText(), 54));
+        desc.setMaxHeight(54);
+        desc.setTextOverrun(OverrunStyle.ELLIPSIS);
 
         Label readType = new Label(article.getReadType() == null || article.getReadType().isBlank() ? "Short Read" : article.getReadType());
         readType.setFont(Appearance.boldFont(13));
@@ -1403,11 +1383,11 @@ public class PineconeUI extends Application {
         content.setPadding(new Insets(8, 18, 24, 18));
         content.getChildren().add(createActionListCard(
                 createActionListItem("profile", "Profile", "Personal details", true, () -> navigateTo(PROFILE_PAGE)),
-                createActionListItem("settings", "Appearance", "Text size and display", false, () -> navigateTo(APPEARANCE_PAGE)),
-                createActionListItem("bell", "Notifications", "Notification preferences", false, () -> navigateTo(NOTIF_SETTINGS_PAGE)),
-                createActionListItem("lock", "Pin Security", "Protect result downloads", false, () -> navigateTo(PIN_SECURITY_PAGE)),
-                createActionListItem("document", "My Data", "Download or delete saved data", false, () -> navigateTo(MY_DATA_PAGE)),
-                createActionListItem("logout", "Logout", "Sign out of your account", false, this::handleLogout)
+                createActionListItem("settings", "Appearance", "Text size and display", true, () -> navigateTo(APPEARANCE_PAGE)),
+                createActionListItem("bell", "Notifications", "Notification preferences", true, () -> navigateTo(NOTIF_SETTINGS_PAGE)),
+                createActionListItem("lock", "Pin Security", "Protect result downloads", true, () -> navigateTo(PIN_SECURITY_PAGE)),
+                createActionListItem("document", "My Data", "Download or delete saved data", true, () -> navigateTo(MY_DATA_PAGE)),
+                createActionListItem("logout", "Logout", "Sign out of your account", true, this::handleLogout)
         ));
         
         ScrollPane scrollPane = new ScrollPane(content);
@@ -1430,32 +1410,17 @@ public class PineconeUI extends Application {
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
-        VBox content = new VBox(20);
-        content.setPadding(new Insets(20));
+        VBox content = new VBox(22);
+        content.setPadding(new Insets(8, 18, 24, 18));
 
         // View section
-        Label viewTitle = new Label("View your stored data");
-        viewTitle.setFont(Appearance.boldFont(18));
-
-        Label viewDesc = new Label(
-                "See the appointments and home test kit orders saved to your account."
-        );
-        viewDesc.setWrapText(true);
+        Label viewTitle = createSectionTitle("View your stored data");
+        Label viewDesc = createSectionBody("See the appointments and home test kit orders saved to your account.");
 
         Button viewButton = new Button("View my stored data");
         viewButton.setMaxWidth(Double.MAX_VALUE);
-        viewButton.setStyle(
-                "-fx-background-color: white;" +
-                "-fx-text-fill: " + Appearance.PRIMARY_HEX + ";" +
-                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-padding: 12;" +
-                "-fx-cursor: hand;" +
-                "-fx-border-color: " + Appearance.PRIMARY_HEX + ";" +
-                "-fx-border-width: 2;" +
-                "-fx-border-radius: 5;" +
-                "-fx-background-radius: 5;"
-        );
+        viewButton.setMinHeight(58);
+        viewButton.setStyle(createOutlineActionButtonStyle(HOME_GREEN_HEX, false));
         viewButton.setOnAction(e -> {
             StringBuilder sb = new StringBuilder();
             sb.append("MY STORED DATA\n");
@@ -1496,28 +1461,13 @@ public class PineconeUI extends Application {
         });
 
         // Download section
-        Label downloadTitle = new Label("Download your stored data");
-        downloadTitle.setFont(Appearance.boldFont(18));
-
-        Label downloadDesc = new Label(
-                "Download a copy of your saved appointments and home test kit orders."
-        );
-        downloadDesc.setWrapText(true);
+        Label downloadTitle = createSectionTitle("Download your stored data");
+        Label downloadDesc = createSectionBody("Download a copy of your saved appointments and home test kit orders.");
 
         Button downloadButton = new Button("Download my stored data");
         downloadButton.setMaxWidth(Double.MAX_VALUE);
-        downloadButton.setStyle(
-                "-fx-background-color: white;" +
-                "-fx-text-fill: " + Appearance.PRIMARY_HEX + ";" +
-                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-padding: 12;" +
-                "-fx-cursor: hand;" +
-                "-fx-border-color: " + Appearance.PRIMARY_HEX + ";" +
-                "-fx-border-width: 2;" +
-                "-fx-border-radius: 5;" +
-                "-fx-background-radius: 5;"
-        );
+        downloadButton.setMinHeight(58);
+        downloadButton.setStyle(createOutlineActionButtonStyle(HOME_GREEN_HEX, false));
         downloadButton.setOnAction(e -> {
             FileChooser fileChooser = new FileChooser();
             fileChooser.setTitle("Save My Data");
@@ -1571,26 +1521,16 @@ public class PineconeUI extends Application {
         });
 
         // Delete section
-        Label deleteTitle = new Label("Delete your stored data");
-        deleteTitle.setFont(Appearance.boldFont(18));
-
-        Label description = new Label(
+        Label deleteTitle = createSectionTitle("Delete your stored data");
+        Label description = createSectionBody(
                 "You can delete all appointments and home test kit orders stored for your account.\n" +
                 "Your login and account details will remain, but this action cannot be undone."
         );
-        description.setWrapText(true);
 
         Button deleteButton = new Button("Delete all my stored data");
         deleteButton.setMaxWidth(Double.MAX_VALUE);
-        deleteButton.setStyle(
-                "-fx-background-color: " + Appearance.PRIMARY_HEX + ";" +
-                "-fx-text-fill: " + Appearance.BACKGROUND_HEX + ";" +
-                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-padding: 12;" +
-                "-fx-cursor: hand;" +
-                "-fx-background-radius: 5;"
-        );
+        deleteButton.setMinHeight(58);
+        deleteButton.setStyle(createOutlineActionButtonStyle(HOME_RED_HEX, true));
 
         deleteButton.setOnAction(e -> {
             Long userId = tokenManager.getUserId();
@@ -1683,17 +1623,22 @@ public class PineconeUI extends Application {
         });
 
         // How we use your data section
-        Label explanationTitle = new Label("How we use your data");
-        explanationTitle.setFont(Appearance.boldFont(18));
-        explanationTitle.setWrapText(true);
-
-        Label dataExplanation = new Label(
+        Label explanationTitle = createSectionTitle("How we use your data");
+        Label dataExplanation = createSectionBody(
                 "We collect a small amount of personal information to help tailor your experience within the app. This includes your name, age, sex, and sexual orientation. We use this information to personalise the articles and guidance shown on your home page, helping ensure the content you see is relevant and appropriate for you.\n" +
                 "Your data is stored securely in a protected database and is only accessible to authorised systems. We do not sell your information or use it for advertising purposes. If you choose to book an appointment with a clinic through the app, relevant details you have provided may be shared with that clinic to support your care. You can request to delete your data at any time within the app settings."
         );
-        dataExplanation.setWrapText(true);
 
-        content.getChildren().addAll(viewTitle, viewDesc, viewButton, downloadTitle, downloadDesc, downloadButton, deleteTitle, description, deleteButton, explanationTitle, dataExplanation);
+        VBox viewCard = createSurfaceCard(28);
+        viewCard.getChildren().addAll(viewTitle, viewDesc, viewButton);
+        VBox downloadCard = createSurfaceCard(28);
+        downloadCard.getChildren().addAll(downloadTitle, downloadDesc, downloadButton);
+        VBox deleteCard = createSurfaceCard(28);
+        deleteCard.getChildren().addAll(deleteTitle, description, deleteButton);
+        VBox infoCard = createSurfaceCard(28);
+        infoCard.getChildren().addAll(explanationTitle, dataExplanation);
+
+        content.getChildren().addAll(viewCard, downloadCard, deleteCard, infoCard);
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
@@ -2004,36 +1949,21 @@ public class PineconeUI extends Application {
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
-        //Neutral notification settings
-        VBox content = new VBox(14);
-        content.setPadding(new Insets(20));
+        VBox content = new VBox(22);
+        content.setPadding(new Insets(8, 18, 24, 18));
 
-        Label neutralIntro = new Label("Change content of notifications to be non explicit.");
-        neutralIntro.setTextFill(Color.GRAY);
+        Label neutralIntro = createSectionBody("Choose how explicit Pinecone notifications should be on your device.");
 
         javafx.scene.control.CheckBox neutralToggle = new javafx.scene.control.CheckBox("Neutral notifications");
         neutralToggle.setSelected(false);
         neutralToggle.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-font-weight: bold; -fx-text-fill: " + Appearance.PRIMARY_HEX + ";");
-
-
-
-
-        content.getChildren().addAll(neutralIntro, neutralToggle);
-
-
-
-        /// ////////////////
 
         //Custom notification settings
         CustomSettings.Store store = new CustomSettings.Store();
         CustomSettings.Formatter formatter = new CustomSettings.Formatter();
         CustomSettings settings = store.load();
 
-        //VBox content = new VBox(14);
-        //content.setPadding(new Insets(20));
-
-        Label intro = new Label("Customise notification titles and messages.");
-        intro.setTextFill(Color.GRAY);
+        Label intro = createSectionBody("Customise notification titles and messages.");
 
 
         javafx.scene.control.CheckBox customToggle = new javafx.scene.control.CheckBox("Custom notifications");
@@ -2083,33 +2013,20 @@ public class PineconeUI extends Application {
         Label previewBody = new Label();
         previewBody.setWrapText(true);
 
-        VBox previewBox = new VBox(6, new Label("Preview"), previewTitle, previewBody);
-        previewBox.setPadding(new Insets(12));
-        previewBox.setStyle("-fx-background-color: white; -fx-border-color: rgba(7,57,60,0.12); -fx-border-radius: 10; -fx-background-radius: 10;");
+        Label previewLabel = createSectionTitle("Preview");
+        VBox previewBox = new VBox(6, previewLabel, previewTitle, previewBody);
+        previewBox.setPadding(new Insets(20));
+        previewBox.setStyle("-fx-background-color: #F7F7F5; -fx-border-color: " + HOME_BORDER_HEX + "; -fx-border-radius: 18; -fx-background-radius: 18;");
 
         Button saveBtn = new Button("Save");
         saveBtn.setMaxWidth(Double.MAX_VALUE);
-        saveBtn.setStyle(
-                "-fx-background-color: " + Appearance.ACCENT_HEX + ";" +
-                        "-fx-text-fill: " + Appearance.PRIMARY_HEX + ";" +
-                        "-fx-font-size: " + Appearance.scaledSize(14) + "px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 10;" +
-                        "-fx-background-radius: 6;" +
-                        "-fx-cursor: hand;"
-        );
+        saveBtn.setMinHeight(58);
+        saveBtn.setStyle(createGreenButtonStyle());
 
         Button resetBtn = new Button("Reset to defaults");
         resetBtn.setMaxWidth(Double.MAX_VALUE);
-        resetBtn.setStyle(
-                "-fx-background-color: " + Appearance.PRIMARY_HEX + ";" +
-                        "-fx-text-fill: " + Appearance.BACKGROUND_HEX + ";" +
-                        "-fx-font-size: " + Appearance.scaledSize(14) + "px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-padding: 10;" +
-                        "-fx-background-radius: 6;" +
-                        "-fx-cursor: hand;"
-        );
+        resetBtn.setMinHeight(58);
+        resetBtn.setStyle(createOutlineActionButtonStyle(HOME_GREEN_HEX, false));
 
         Runnable updateEnabledStyle = () -> {
             if (enabledCheck.isSelected()) {
@@ -2203,7 +2120,8 @@ public class PineconeUI extends Application {
         });
 
 
-        VBox advancedPanel = new VBox(14,
+        VBox advancedPanel = createSurfaceCard(28);
+        advancedPanel.getChildren().addAll(
                 typeLabel, typeCombo,
                 enabledCheck,
                 titleLabel, titleField,
@@ -2260,11 +2178,16 @@ public class PineconeUI extends Application {
         updatePreview.run();
         updateEnabledStyle.run();
 
-        content.getChildren().addAll(
+        VBox modeCard = createSurfaceCard(28);
+        modeCard.getChildren().addAll(
+                createSectionTitle("Privacy mode"),
+                neutralIntro,
+                neutralToggle,
                 intro,
-                customToggle,
-                advancedPanel
+                customToggle
         );
+
+        content.getChildren().addAll(modeCard, advancedPanel);
 
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
@@ -2407,8 +2330,8 @@ public class PineconeUI extends Application {
         content.setPadding(new Insets(8, 18, 24, 18));
         content.getChildren().add(createActionListCard(
                 createActionListItem("calendar", "Book an appointment", "Find a clinic near you", true, () -> navigateTo(BOOK_APPOINTMENT_PAGE)),
-                createActionListItem("calendar", "My appointments", "View upcoming & past", false, () -> navigateTo(MY_APPOINTMENTS_PAGE)),
-                createActionListItem("kit", "Order home test kit", "Delivered in 2-3 days", false, () -> navigateTo(HOME_TEST_KIT_PAGE)),
+                createActionListItem("calendar", "My appointments", "View upcoming & past", true, () -> navigateTo(MY_APPOINTMENTS_PAGE)),
+                createActionListItem("kit", "Order home test kit", "Delivered in 2-3 days", true, () -> navigateTo(HOME_TEST_KIT_PAGE)),
                 createActionListItem("document", "My test results", "View & download results", true, () -> navigateTo(TEST_RESULTS_PAGE))
         ));
 
@@ -2468,8 +2391,8 @@ public class PineconeUI extends Application {
         header.getChildren().add(0, backBtn);
         page.setTop(header);
 
-        VBox content = new VBox(0);
-        content.setPadding(new Insets(0));
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(8, 18, 24, 18));
 
         List<Appointment> appointments;
         try {
@@ -2485,19 +2408,23 @@ public class PineconeUI extends Application {
 
         appointments.sort(Comparator.comparing(Appointment::getDateTime));
 
+        VBox introCard = createSurfaceCard(28);
+        introCard.getChildren().addAll(
+                createSectionTitle("Your appointments"),
+                createSectionBody("Review your upcoming bookings and any previous visits saved to your account.")
+        );
+        content.getChildren().add(introCard);
+
         if (appointments.isEmpty()) {
-            Label emptyLabel = new Label("You have no appointments yet.");
-            emptyLabel.setPadding(new Insets(20));
-            emptyLabel.setFont(Appearance.font(16));
-            emptyLabel.setWrapText(true);
-            emptyLabel.setTextFill(Color.GRAY);
-            content.getChildren().add(emptyLabel);
+            VBox emptyCard = createSurfaceCard(28);
+            emptyCard.getChildren().add(createSectionBody("You have no appointments yet."));
+            content.getChildren().add(emptyCard);
         } else {
             DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy • HH:mm");
 
             for (Appointment appt : appointments) {
-                VBox item = new VBox(5);
-                item.setPadding(new Insets(15, 20, 15, 20));
+                VBox item = createSurfaceCard(24);
+                item.setSpacing(10);
 
                 HBox topRow = new HBox(10);
                 topRow.setAlignment(Pos.CENTER_LEFT);
@@ -2506,28 +2433,26 @@ public class PineconeUI extends Application {
                         ? appt.getTitle()
                         : "Appointment";
                 Label titleLabel = new Label(title);
-                titleLabel.setFont(Appearance.boldFont(16));
+                titleLabel.setFont(Appearance.boldFont(18));
+                titleLabel.setTextFill(Color.web(HOME_TEXT_HEX));
                 titleLabel.setWrapText(true);
 
                 Region spacer = new Region();
                 HBox.setHgrow(spacer, Priority.ALWAYS);
 
                 Label dateLabel = new Label(appt.getDateTime().format(dateTimeFormatter));
-                dateLabel.setFont(Appearance.font(12));
+                dateLabel.setFont(Appearance.font(13));
                 dateLabel.setWrapText(true);
-                dateLabel.setTextFill(Color.GRAY);
+                dateLabel.setTextFill(Color.web(HOME_MUTED_HEX));
 
                 topRow.getChildren().addAll(titleLabel, spacer, dateLabel);
 
-                Label locationLabel = new Label("Location: " + appt.getLocation());
-                locationLabel.setFont(Appearance.font(14));
-                locationLabel.setWrapText(true);
-                locationLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
+                Label locationLabel = createSectionBody("Location: " + appt.getLocation());
+                locationLabel.setFont(Appearance.font(16));
 
                 item.getChildren().addAll(topRow, locationLabel);
 
                 content.getChildren().add(item);
-                content.getChildren().add(createDivider());
             }
         }
 
@@ -2559,13 +2484,16 @@ public class PineconeUI extends Application {
         
         page.setTop(header);
         
-        VBox content = new VBox(20);
-        content.setPadding(new Insets(20));
+        VBox content = new VBox(22);
+        content.setPadding(new Insets(8, 18, 24, 18));
+
+        VBox introCard = createSurfaceCard(28);
+        introCard.getChildren().addAll(
+                createSectionTitle("Order a home kit"),
+                createSectionBody("Choose a test kit, add your address, and Pinecone will track the order in the app.")
+        );
         
-        // Kit Selection
-        Label kitLabel = new Label("Select Test Kit:");
-        kitLabel.setFont(Appearance.boldFont(16));
-        kitLabel.setWrapText(true);
+        Label kitLabel = createFieldLabel("Select test kit");
         
         ComboBox<String> kitCombo = new ComboBox<>();
         List<HomeKitClient.BackendHomeKit> availableKits = new ArrayList<>();
@@ -2589,33 +2517,30 @@ public class PineconeUI extends Application {
         }
         kitCombo.setPromptText("Choose a kit...");
         kitCombo.setMaxWidth(Double.MAX_VALUE);
-        kitCombo.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px; -fx-padding: 5;");
+        kitCombo.setMinHeight(56);
+        kitCombo.setPrefHeight(56);
+        kitCombo.setStyle(createOutlinedInputStyle());
         
-        // Shipping Address
-        Label addressLabel = new Label("Shipping Address:");
-        addressLabel.setFont(Appearance.boldFont(16));
-        addressLabel.setWrapText(true);
+        Label addressLabel = createFieldLabel("Shipping address");
         
         TextArea addressArea = new TextArea();
         addressArea.setPromptText("Enter your full address...");
         addressArea.setPrefRowCount(4);
         addressArea.setWrapText(true);
-        addressArea.setStyle("-fx-font-size: " + Appearance.scaledSize(14) + "px;");
+        addressArea.setStyle(createOutlinedTextAreaStyle());
         
-        // Information Box
-        VBox infoBox = new VBox(10);
-        infoBox.setStyle("-fx-background-color: white; -fx-padding: 15; -fx-background-radius: 5; -fx-border-color: " + Appearance.ACCENT_HEX + "; -fx-border-radius: 5;");
-        Label infoTitle = new Label("How it works");
-        infoTitle.setFont(Appearance.boldFont(14));
-        infoTitle.setWrapText(true);
-        Label infoText = new Label("1. Order your discreetly packaged kit.\n2. Collect your samples at home.\n3. Return using the free postage label.\n4. Get results in this app within 3-5 days.");
-        infoText.setWrapText(true);
+        VBox formCard = createSurfaceCard(28);
+        formCard.getChildren().addAll(kitLabel, kitCombo, addressLabel, addressArea);
+
+        VBox infoBox = createSurfaceCard(28);
+        Label infoTitle = createSectionTitle("How it works");
+        Label infoText = createSectionBody("1. Order your discreetly packaged kit.\n2. Collect your samples at home.\n3. Return using the free postage label.\n4. Get results in this app within 3-5 days.");
         infoBox.getChildren().addAll(infoTitle, infoText);
         
-        // Order Button
         Button orderBtn = new Button("Order Now");
         orderBtn.setMaxWidth(Double.MAX_VALUE);
-        orderBtn.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(16) + "px; -fx-padding: 12;");
+        orderBtn.setMinHeight(58);
+        orderBtn.setStyle(createGreenButtonStyle());
         
         orderBtn.setOnAction(e -> {
             String selectedKit = kitCombo.getValue();
@@ -2709,7 +2634,7 @@ public class PineconeUI extends Application {
             navigateTo(BOOKINGS_AND_RESULTS_PAGE);
         });
         
-        content.getChildren().addAll(kitLabel, kitCombo, addressLabel, addressArea, infoBox, orderBtn);
+        content.getChildren().addAll(introCard, formCard, infoBox, orderBtn);
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
@@ -2835,24 +2760,23 @@ public class PineconeUI extends Application {
         currentBackendResult = null;
         currentClinicTest = null;
         
-        HBox header = createHeader("Test Results", true);
-        Button editBtn = createIconButton("edit.png", "✎", 15);
-        Button delBtn = createIconButton("delete.png", "🗑", 15);
-        Button downloadBtn = createIconButton(null, "⬇", 15);
-        HBox icons = new HBox(10, editBtn, delBtn, downloadBtn);
-        header.getChildren().add(icons);
+        HBox header = createHeader("Test Results", false);
+        Button backBtn = createIconButton(null, "←", 24);
+        backBtn.setOnAction(e -> goBack());
+        header.getChildren().add(0, backBtn);
+        Button downloadBtn = createHomeCircleButton("download", "Download");
+        header.getChildren().add(downloadBtn);
         page.setTop(header);
         
-        VBox content = new VBox(5);
-        content.setPadding(new Insets(20));
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(8, 18, 24, 18));
         
-        // Alert Text
-        Label alertLabel = new Label("Click on a test below to reveal your results.");
-        alertLabel.setTextFill(Color.RED);
-        alertLabel.setWrapText(true);
-        alertLabel.setMaxWidth(335); // Approx width for mobile view
-        alertLabel.setPadding(new Insets(0, 0, 10, 0));
-        content.getChildren().add(alertLabel);
+        VBox introCard = createSurfaceCard(28);
+        introCard.getChildren().addAll(
+                createSectionTitle("Your results"),
+                createSectionBody("Tap a test result below to open the full details. Downloads require your account password.")
+        );
+        content.getChildren().add(introCard);
         
         List<BackendResult> backendResults = null;
         Long userId = tokenManager.getUserId();
@@ -2967,12 +2891,9 @@ public class PineconeUI extends Application {
         if (backendResults != null) {
             backendResults.sort(Comparator.comparing(PineconeUI::backendResultLocalDate));
             if (backendResults.isEmpty()) {
-                Label emptyLabel = new Label("No test results yet.");
-                emptyLabel.setPadding(new Insets(20, 0, 0, 0));
-                emptyLabel.setFont(Appearance.font(16));
-                emptyLabel.setWrapText(true);
-                emptyLabel.setTextFill(Color.GRAY);
-                content.getChildren().add(emptyLabel);
+                VBox emptyCard = createSurfaceCard(28);
+                emptyCard.getChildren().add(createSectionBody("No test results yet."));
+                content.getChildren().add(emptyCard);
             } else {
                 Month currentMonth = null;
                 for (BackendResult result : backendResults) {
@@ -2981,47 +2902,21 @@ public class PineconeUI extends Application {
                     if (currentMonth != month) {
                         currentMonth = month;
                         Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
-                        monthLabel.setFont(Appearance.boldFont(16));
+                        monthLabel.setFont(Appearance.boldFont(18));
+                        monthLabel.setTextFill(Color.web(HOME_MUTED_HEX));
                         monthLabel.setWrapText(true);
-                        monthLabel.setPadding(new Insets(15, 0, 5, 0));
+                        monthLabel.setPadding(new Insets(10, 0, 0, 2));
                         content.getChildren().add(monthLabel);
                     }
-
-                    HBox item = new HBox(15);
-                    item.setAlignment(Pos.CENTER_LEFT);
-                    item.setPadding(new Insets(10, 5, 10, 5));
-                    item.setStyle("-fx-cursor: hand; -fx-background-color: transparent;");
-                    item.setOnMouseClicked(e -> {
-                        currentBackendResult = result;
-                        currentTestResult = null;
-                        navigateTo(TEST_RESULT_DETAIL_PAGE);
-                    });
-
-                    Label bullet = new Label("•");
-                    bullet.setTextFill(Color.GRAY);
-                    bullet.setFont(Appearance.font(20));
-
-                    VBox info = new VBox(4);
-                    Label typeLabel = new Label(result.getReason() == null || result.getReason().isBlank() ? "Test result" : result.getReason());
-                    typeLabel.setFont(Appearance.boldFont(16));
-                    typeLabel.setWrapText(true);
-
-                    Label dateLabel = new Label(localDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-                    dateLabel.setTextFill(Color.GRAY);
-                    dateLabel.setFont(Appearance.font(12));
-                    dateLabel.setWrapText(true);
-
-                    info.getChildren().addAll(typeLabel, dateLabel);
-
-                    Region spacer = new Region();
-                    HBox.setHgrow(spacer, Priority.ALWAYS);
-
-                    Label arrow = new Label("›");
-                    arrow.setTextFill(Color.GRAY);
-                    arrow.setFont(Appearance.font(24));
-
-                    item.getChildren().addAll(bullet, info, spacer, arrow);
-                    content.getChildren().add(item);
+                    content.getChildren().add(createResultListCard(
+                            result.getReason() == null || result.getReason().isBlank() ? "Test result" : result.getReason(),
+                            localDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")),
+                            () -> {
+                                currentBackendResult = result;
+                                currentTestResult = null;
+                                navigateTo(TEST_RESULT_DETAIL_PAGE);
+                            }
+                    ));
                 }
             }
         } else {
@@ -3029,12 +2924,9 @@ public class PineconeUI extends Application {
             results.sort(Comparator.comparing(TestResult::getLocalDate));
 
             if (results.isEmpty()) {
-                Label emptyLabel = new Label("No test results yet.");
-                emptyLabel.setPadding(new Insets(20, 0, 0, 0));
-                emptyLabel.setFont(Appearance.font(16));
-                emptyLabel.setWrapText(true);
-                emptyLabel.setTextFill(Color.GRAY);
-                content.getChildren().add(emptyLabel);
+                VBox emptyCard = createSurfaceCard(28);
+                emptyCard.getChildren().add(createSectionBody("No test results yet."));
+                content.getChildren().add(emptyCard);
             } else {
                 Month currentMonth = null;
                 for (TestResult result : results) {
@@ -3042,47 +2934,21 @@ public class PineconeUI extends Application {
                     if (currentMonth != month) {
                         currentMonth = month;
                         Label monthLabel = new Label(month.name().charAt(0) + month.name().substring(1).toLowerCase());
-                        monthLabel.setFont(Appearance.boldFont(16));
+                        monthLabel.setFont(Appearance.boldFont(18));
+                        monthLabel.setTextFill(Color.web(HOME_MUTED_HEX));
                         monthLabel.setWrapText(true);
-                        monthLabel.setPadding(new Insets(15, 0, 5, 0));
+                        monthLabel.setPadding(new Insets(10, 0, 0, 2));
                         content.getChildren().add(monthLabel);
                     }
-
-                    HBox item = new HBox(15);
-                    item.setAlignment(Pos.CENTER_LEFT);
-                    item.setPadding(new Insets(10, 5, 10, 5));
-                    item.setStyle("-fx-cursor: hand; -fx-background-color: transparent;");
-                    item.setOnMouseClicked(e -> {
-                        currentTestResult = result;
-                        currentBackendResult = null;
-                        navigateTo(TEST_RESULT_DETAIL_PAGE);
-                    });
-
-                    Label bullet = new Label("•");
-                    bullet.setTextFill(Color.GRAY);
-                    bullet.setFont(Appearance.font(20));
-
-                    VBox info = new VBox(4);
-                    Label typeLabel = new Label(result.getTestType());
-                    typeLabel.setFont(Appearance.boldFont(16));
-                    typeLabel.setWrapText(true);
-
-                    Label dateLabel = new Label(result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-                    dateLabel.setTextFill(Color.GRAY);
-                    dateLabel.setFont(Appearance.font(12));
-                    dateLabel.setWrapText(true);
-
-                    info.getChildren().addAll(typeLabel, dateLabel);
-
-                    Region spacer = new Region();
-                    HBox.setHgrow(spacer, Priority.ALWAYS);
-
-                    Label arrow = new Label("›");
-                    arrow.setTextFill(Color.GRAY);
-                    arrow.setFont(Appearance.font(24));
-
-                    item.getChildren().addAll(bullet, info, spacer, arrow);
-                    content.getChildren().add(item);
+                    content.getChildren().add(createResultListCard(
+                            result.getTestType(),
+                            result.getLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")),
+                            () -> {
+                                currentTestResult = result;
+                                currentBackendResult = null;
+                                navigateTo(TEST_RESULT_DETAIL_PAGE);
+                            }
+                    ));
                 }
             }
         }
@@ -3688,6 +3554,50 @@ public class PineconeUI extends Application {
         return card;
     }
 
+    private Label createSectionTitle(String text) {
+        Label label = new Label(text);
+        label.setFont(Appearance.boldFont(20));
+        label.setTextFill(Color.web(HOME_TEXT_HEX));
+        label.setWrapText(true);
+        return label;
+    }
+
+    private Label createSectionBody(String text) {
+        Label label = new Label(text);
+        label.setFont(Appearance.font(16));
+        label.setTextFill(Color.web(HOME_MUTED_HEX));
+        label.setWrapText(true);
+        label.setLineSpacing(4);
+        return label;
+    }
+
+    private Label createFieldLabel(String text) {
+        Label label = new Label(text);
+        label.setFont(Appearance.font(17));
+        label.setTextFill(Color.web(HOME_MUTED_HEX));
+        label.setWrapText(true);
+        return label;
+    }
+
+    private String createGreenButtonStyle() {
+        return "-fx-background-color: " + HOME_GREEN_HEX + ";" +
+                "-fx-text-fill: " + HOME_TEXT_HEX + ";" +
+                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-background-radius: 999;" +
+                "-fx-cursor: hand;";
+    }
+
+    private String createOutlineActionButtonStyle(String borderHex, boolean tinted) {
+        return "-fx-background-color: " + (tinted ? "#FFF1F0" : "white") + ";" +
+                "-fx-border-color: " + borderHex + ";" +
+                "-fx-border-width: 2;" +
+                "-fx-border-radius: 999;" +
+                "-fx-background-radius: 999;" +
+                "-fx-text-fill: " + borderHex + ";" +
+                "-fx-cursor: hand; -fx-font-size: " + Appearance.scaledSize(16) + "px; -fx-font-weight: bold;";
+    }
+
     private String createOutlinedInputStyle() {
         return "-fx-background-color: white;" +
                 "-fx-border-color: " + HOME_BORDER_HEX + ";" +
@@ -3696,6 +3606,17 @@ public class PineconeUI extends Application {
                 "-fx-border-radius: 18;" +
                 "-fx-padding: 0 16 0 16;" +
                 "-fx-font-size: " + Appearance.scaledSize(17) + "px;" +
+                "-fx-text-fill: " + HOME_TEXT_HEX + ";";
+    }
+
+    private String createOutlinedTextAreaStyle() {
+        return "-fx-background-color: white;" +
+                "-fx-border-color: " + HOME_BORDER_HEX + ";" +
+                "-fx-border-width: 1.2;" +
+                "-fx-background-radius: 18;" +
+                "-fx-border-radius: 18;" +
+                "-fx-padding: 12 16 12 16;" +
+                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
                 "-fx-text-fill: " + HOME_TEXT_HEX + ";";
     }
 
@@ -3715,18 +3636,49 @@ public class PineconeUI extends Application {
         button.setMaxWidth(Double.MAX_VALUE);
         button.setMinHeight(58);
         button.setPrefHeight(58);
-        button.setStyle(
-                "-fx-background-color: " + (tinted ? "#FFF1F0" : "white") + ";" +
-                "-fx-border-color: " + borderHex + ";" +
-                "-fx-border-width: 2;" +
-                "-fx-background-radius: 999;" +
-                "-fx-border-radius: 999;" +
-                "-fx-text-fill: " + borderHex + ";" +
-                "-fx-font-size: " + Appearance.scaledSize(17) + "px;" +
-                "-fx-font-weight: bold;" +
+        button.setStyle(createOutlineActionButtonStyle(borderHex, tinted));
+        return button;
+    }
+
+    private Node createResultListCard(String title, String subtitle, Runnable action) {
+        HBox item = new HBox(16);
+        item.setAlignment(Pos.CENTER_LEFT);
+        item.setPadding(new Insets(20));
+        item.setMaxWidth(Double.MAX_VALUE);
+        item.setStyle(
+                "-fx-background-color: white;" +
+                "-fx-border-color: " + HOME_BORDER_HEX + ";" +
+                "-fx-border-width: 1.2;" +
+                "-fx-background-radius: 18;" +
+                "-fx-border-radius: 18;" +
                 "-fx-cursor: hand;"
         );
-        return button;
+        item.setOnMouseClicked(e -> action.run());
+
+        StackPane iconBox = new StackPane(createHomeLineIcon("document", Color.web(HOME_GREEN_HEX), 22));
+        iconBox.setMinSize(42, 42);
+        iconBox.setPrefSize(42, 42);
+        iconBox.setMaxSize(42, 42);
+        iconBox.setStyle("-fx-background-color: #EFFAF2; -fx-background-radius: 14;");
+
+        VBox labels = new VBox(4);
+        HBox.setHgrow(labels, Priority.ALWAYS);
+        Label titleLabel = new Label(title);
+        titleLabel.setFont(Appearance.boldFont(17));
+        titleLabel.setTextFill(Color.web(HOME_TEXT_HEX));
+        titleLabel.setWrapText(true);
+
+        Label subtitleLabel = new Label(subtitle);
+        subtitleLabel.setFont(Appearance.font(14));
+        subtitleLabel.setTextFill(Color.web(HOME_MUTED_HEX));
+
+        labels.getChildren().addAll(titleLabel, subtitleLabel);
+
+        Label arrow = new Label("›");
+        arrow.setFont(Appearance.font(28));
+        arrow.setTextFill(Color.web("#D3D8E0"));
+        item.getChildren().addAll(iconBox, labels, arrow);
+        return item;
     }
 
     private String getCurrentDisplayName() {
@@ -3763,6 +3715,12 @@ public class PineconeUI extends Application {
                 "-fx-background-radius: 18;" +
                 "-fx-border-radius: 18;"
         );
+        Rectangle clip = new Rectangle();
+        clip.arcWidthProperty().set(36);
+        clip.arcHeightProperty().set(36);
+        clip.widthProperty().bind(card.widthProperty());
+        clip.heightProperty().bind(card.heightProperty());
+        card.setClip(clip);
 
         for (int i = 0; i < items.length; i++) {
             card.getChildren().add(items[i]);
@@ -3789,7 +3747,7 @@ public class PineconeUI extends Application {
         }
 
         Color iconColor = greenIcon ? Color.web(HOME_GREEN_HEX) : Color.web("#727888");
-        StackPane iconBox = new StackPane(createHomeLineIcon(iconType, iconColor, 26));
+        StackPane iconBox = new StackPane(createActionListIcon(iconType, iconColor, 26));
         iconBox.setMinSize(46, 46);
         iconBox.setPrefSize(46, 46);
         iconBox.setMaxSize(46, 46);
@@ -3819,6 +3777,22 @@ public class PineconeUI extends Application {
 
         item.getChildren().addAll(iconBox, labels, arrow);
         return item;
+    }
+
+    private Node createActionListIcon(String iconType, Color tintColor, double size) {
+        String iconName = switch (iconType) {
+            case "profile" -> "profile.png";
+            case "settings" -> "settings.png";
+            case "bell" -> "bell.png";
+            case "document" -> "file.png";
+            case "calendar" -> "calendar.png";
+            case "kit" -> "medicine-kit.png";
+            default -> null;
+        };
+        if (iconName != null) {
+            return createTintedPngIcon(iconName, tintColor, size);
+        }
+        return createHomeLineIcon(iconType, tintColor, size);
     }
     
     private HBox createListItem(String iconName, String fallbackEmoji, String text) {
@@ -3931,7 +3905,7 @@ public class PineconeUI extends Application {
         VBox graphic = new VBox(4);
         graphic.setAlignment(Pos.CENTER);
         Color iconColor = selected ? Color.web(HOME_GREEN_HEX) : Color.web("#D4DAE4");
-        graphic.getChildren().add(createHomeLineIcon(iconType, iconColor, 25));
+        graphic.getChildren().add(createNavIcon(iconType, iconColor, 25));
         Circle dot = new Circle(3.2, selected ? iconColor : Color.TRANSPARENT);
         graphic.getChildren().add(dot);
         btn.setGraphic(graphic);
@@ -3942,6 +3916,39 @@ public class PineconeUI extends Application {
                 "-fx-padding: 0;"
         );
         return btn;
+    }
+
+    private Node createNavIcon(String iconType, Color tintColor, double size) {
+        String iconName = switch (iconType) {
+            case "calendar" -> "calendar.png";
+            case "settings" -> "settings.png";
+            default -> null;
+        };
+        if (iconName != null) {
+            return createTintedPngIcon(iconName, tintColor, size);
+        }
+        return createHomeLineIcon(iconType, tintColor, size);
+    }
+
+    private Node createTintedPngIcon(String iconName, Color tintColor, double size) {
+        try (InputStream is = getClass().getResourceAsStream("/icons/" + iconName)) {
+            if (is != null) {
+                ImageView iv = new ImageView(new Image(is));
+                iv.setFitWidth(size);
+                iv.setFitHeight(size);
+                iv.setPreserveRatio(true);
+                if (tintColor != null) {
+                    iv.setEffect(new Blend(
+                            BlendMode.SRC_ATOP,
+                            null,
+                            new ColorInput(0, 0, size, size, tintColor)
+                    ));
+                }
+                return iv;
+            }
+        } catch (Exception ignored) {
+        }
+        return createHomeLineIcon("document", tintColor, size);
     }
     
     private String toHexString(Color color) {
