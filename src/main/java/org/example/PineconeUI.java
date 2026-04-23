@@ -1080,11 +1080,42 @@ public class PineconeUI extends Application {
                 "-fx-background-radius: 5;"
         );
         viewButton.setOnAction(e -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Stored Data");
-            alert.setHeaderText("View stored data");
-            alert.setContentText("This will display all your appointments and home test kit orders.");
-            alert.showAndWait();
+            StringBuilder sb = new StringBuilder();
+            sb.append("MY STORED DATA\n");
+            sb.append("==============\n\n");
+            sb.append("APPOINTMENTS\n");
+            sb.append("------------\n");
+            if (currentUser.getAppointments() == null || currentUser.getAppointments().isEmpty()) {
+                sb.append("No appointments found.\n");
+            } else {
+                for (Object appointment : currentUser.getAppointments()) {
+                    sb.append(String.valueOf(appointment)).append("\n");
+                    sb.append("---\n");
+                }
+            }
+            sb.append("\nHOME TEST KIT ORDERS\n");
+            sb.append("--------------------\n");
+            if (currentUser.getBookingTestKits() == null || currentUser.getBookingTestKits().isEmpty()) {
+                sb.append("No home test kit orders found.\n");
+            } else {
+                for (Object kit : currentUser.getBookingTestKits()) {
+                    sb.append(String.valueOf(kit)).append("\n");
+                    sb.append("---\n");
+                }
+            }
+
+            TextArea textArea = new TextArea(sb.toString());
+            textArea.setWrapText(true);
+            textArea.setEditable(false);
+            textArea.setPrefWidth(500);
+            textArea.setPrefHeight(400);
+
+            Dialog<Void> dialog = new Dialog<>();
+            dialog.setTitle("My Stored Data");
+            dialog.setHeaderText("View stored data");
+            dialog.getDialogPane().setContent(textArea);
+            dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+            dialog.showAndWait();
         });
 
         // Download section
@@ -1111,11 +1142,55 @@ public class PineconeUI extends Application {
                 "-fx-background-radius: 5;"
         );
         downloadButton.setOnAction(e -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Download Stored Data");
-            alert.setHeaderText("Download stored data");
-            alert.setContentText("This will allow you to download your data as a file.");
-            alert.showAndWait();
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Save My Data");
+            fileChooser.setInitialFileName("my_data.txt");
+            fileChooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("Text Files", "*.txt")
+            );
+
+            File file = fileChooser.showSaveDialog(null);
+            if (file == null) return;
+
+            try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
+                writer.println("MY STORED DATA");
+                writer.println("==============");
+                writer.println();
+                writer.println("APPOINTMENTS");
+                writer.println("------------");
+                if (currentUser.getAppointments() == null || currentUser.getAppointments().isEmpty()) {
+                    writer.println("No appointments found.");
+                } else {
+                    for (Appointment appointment : currentUser.getAppointments()) {
+                        writer.println(appointment.toString());
+                        writer.println("---");
+                    }
+                }
+                writer.println();
+                writer.println("HOME TEST KIT ORDERS");
+                writer.println("--------------------");
+                if (currentUser.getBookingTestKits() == null || currentUser.getBookingTestKits().isEmpty()) {
+                    writer.println("No home test kit orders found.");
+                } else {
+                    for (Object kit : currentUser.getBookingTestKits()) {
+                        writer.println(String.valueOf(kit));
+                        writer.println("---");
+                    }
+                }
+
+                Alert success = new Alert(Alert.AlertType.INFORMATION);
+                success.setTitle("Download complete");
+                success.setHeaderText("Your data has been saved");
+                success.setContentText("File saved successfully.");
+                success.showAndWait();
+
+            } catch (IOException ex) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Download Failed");
+                alert.setHeaderText("Could not save file");
+                alert.setContentText(ex.getMessage());
+                alert.showAndWait();
+            }
         });
 
         // Delete section
