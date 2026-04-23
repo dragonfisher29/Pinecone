@@ -16,8 +16,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
+
 import javafx.stage.Stage;
 
 /**
@@ -58,11 +57,11 @@ public class RegistrationUI extends Application {
         
         // Logo/Title
         Label titleLabel = new Label("Pinecone");
-        titleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 36));
+        titleLabel.setFont(Appearance.boldFont(36));
         titleLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         Label subtitleLabel = new Label("Sexual Health Platform");
-        subtitleLabel.setFont(Font.font("Arial", 14));
+        subtitleLabel.setFont(Appearance.font(14));
         subtitleLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         VBox titleBox = new VBox(5, titleLabel, subtitleLabel);
@@ -77,42 +76,42 @@ public class RegistrationUI extends Application {
         
         // Form title
         Label formTitle = new Label("Create Account");
-        formTitle.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        formTitle.setFont(Appearance.boldFont(24));
         formTitle.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         
         // First Name field
         Label firstNameLabel = new Label("First Name");
-        firstNameLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        firstNameLabel.setFont(Appearance.semiBoldFont(12));
         firstNameField = new TextField();
         firstNameField.setPromptText("Enter your first name");
-        firstNameField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
+        firstNameField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
         firstNameField.setPrefWidth(290);
         VBox firstNameBox = new VBox(5, firstNameLabel, firstNameField);
         
         // Last Name field
         Label lastNameLabel = new Label("Last Name");
-        lastNameLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        lastNameLabel.setFont(Appearance.semiBoldFont(12));
         lastNameField = new TextField();
         lastNameField.setPromptText("Enter your last name");
-        lastNameField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
+        lastNameField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
         lastNameField.setPrefWidth(290);
         VBox lastNameBox = new VBox(5, lastNameLabel, lastNameField);
         
         // Email field
         Label emailLabel = new Label("Email");
-        emailLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        emailLabel.setFont(Appearance.semiBoldFont(12));
         emailField = new TextField();
         emailField.setPromptText("Enter your email");
-        emailField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
+        emailField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
         emailField.setPrefWidth(290);
         VBox emailBox = new VBox(5, emailLabel, emailField);
         
         // Phone field (optional)
         Label phoneLabel = new Label("Phone Number (optional)");
-        phoneLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        phoneLabel.setFont(Appearance.semiBoldFont(12));
         phoneField = new TextField();
         phoneField.setPromptText("Enter your phone number");
-        phoneField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
+        phoneField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
         phoneField.setPrefWidth(290);
         phoneField.textProperty().addListener((observable, oldValue, newValue) -> {
             if (!newValue.matches("\\d*")) {
@@ -123,44 +122,44 @@ public class RegistrationUI extends Application {
         
         // Password field
         Label passwordLabel = new Label("Password (minimum 8 characters)");
-        passwordLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        passwordLabel.setFont(Appearance.semiBoldFont(12));
         passwordField = new PasswordField();
         passwordField.setPromptText("Enter your password");
-        passwordField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
+        passwordField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
         passwordField.setPrefWidth(290);
         VBox passwordBox = new VBox(5, passwordLabel, passwordField);
         
         // Confirm Password field
         Label confirmPasswordLabel = new Label("Confirm Password");
-        confirmPasswordLabel.setFont(Font.font("Arial", FontWeight.SEMI_BOLD, 12));
+        confirmPasswordLabel.setFont(Appearance.semiBoldFont(12));
         confirmPasswordField = new PasswordField();
         confirmPasswordField.setPromptText("Confirm your password");
-        confirmPasswordField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: 14;");
+        confirmPasswordField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
         confirmPasswordField.setPrefWidth(290);
         VBox confirmPasswordBox = new VBox(5, confirmPasswordLabel, confirmPasswordField);
         
         // Error label
         errorLabel = new Label();
         errorLabel.setTextFill(Color.RED);
-        errorLabel.setFont(Font.font("Arial", 12));
+        errorLabel.setFont(Appearance.font(12));
         errorLabel.setWrapText(true);
         errorLabel.setVisible(false);
         errorLabel.setMaxWidth(290);
         
         // Register button
         registerButton = new Button("Create Account");
-        registerButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;");
+        registerButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;");
         registerButton.setPrefWidth(290);
         registerButton.setOnAction(e -> handleRegistration());
         
         // Login link
         Hyperlink loginLink = new Hyperlink("Already have an account? Sign in here");
-        loginLink.setFont(Font.font("Arial", 12));
+        loginLink.setFont(Appearance.font(12));
         loginLink.setOnAction(e -> openLoginScreen());
         
         // Add hover effect to button
-        registerButton.setOnMouseEntered(e -> registerButton.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;"));
-        registerButton.setOnMouseExited(e -> registerButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: 14; -fx-padding: 12 20;"));
+        registerButton.setOnMouseEntered(e -> registerButton.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;"));
+        registerButton.setOnMouseExited(e -> registerButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;"));
         
         // Allow Enter key to submit
         confirmPasswordField.setOnAction(e -> handleRegistration());

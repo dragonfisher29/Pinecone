@@ -159,7 +159,45 @@ The JAR will be created in `target/pinecone-backend-1.0.0.jar`
 java -jar target/pinecone-backend-1.0.0.jar
 ```
 
-## 🐳 Docker
+## �️ Admin Web UI (Result Entry Browser)
+
+A lightweight local web UI for clinic staff to manage appointments, home kit orders, and enter results.
+
+### Compile and run (local backend)
+```bash
+cd backend
+mvn -DskipTests compile
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser \
+  --backendUrl=http://localhost:8080 \
+  --port=3001
+```
+
+### Point at a remote / production backend
+```bash
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser \
+  --backendUrl=https://pinecone-production-cc62.up.railway.app \
+  --port=3001
+```
+
+### Make the UI accessible on your local network (not just localhost)
+```bash
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser \
+  --host=0.0.0.0 \
+  --backendUrl=http://localhost:8080 \
+  --port=3001
+```
+
+### CLI flags
+| Flag | Default | Description |
+|---|---|---|
+| `--backendUrl=` | `http://localhost:8080` | Base URL of the Spring Boot backend |
+| `--port=` | `3001` | Port the admin UI listens on |
+| `--host=` | `localhost` | Host/interface the admin UI binds to |
+| `--userId=` | _(none)_ | Pre-select a user on page load |
+
+The page opens automatically in your browser. Press `Ctrl+C` to stop.
+
+## �🐳 Docker
 
 ### Build Backend with Docker (if Dockerfile exists)
 ```bash

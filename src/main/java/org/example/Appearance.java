@@ -1,6 +1,10 @@
 package org.example;
 
+import java.util.prefs.Preferences;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontPosture;
+import javafx.scene.text.FontWeight;
 
 public class Appearance {
     public static final String BACKGROUND_HEX = "#E0FBFC";
@@ -10,6 +14,46 @@ public class Appearance {
     public static final Color BACKGROUND = Color.web(BACKGROUND_HEX);
     public static final Color ACCENT = Color.web(ACCENT_HEX);
     public static final Color PRIMARY = Color.web(PRIMARY_HEX);
+
+    private static int globalFontSize;
+
+    static {
+        Preferences prefs = Preferences.userNodeForPackage(Appearance.class);
+        globalFontSize = prefs.getInt("globalFontSize", 16);
+    }
+
+    public static int getFontSize() {
+        return globalFontSize;
+    }
+
+    public static void setFontSize(int size) {
+        globalFontSize = size;
+        Preferences.userNodeForPackage(Appearance.class).putInt("globalFontSize", size);
+    }
+
+    private static double scale(double baseSize) {
+        return baseSize * globalFontSize / 16.0;
+    }
+
+    public static int scaledSize(double baseSize) {
+        return (int) Math.round(scale(baseSize));
+    }
+
+    public static Font font(double baseSize) {
+        return Font.font("Arial", scale(baseSize));
+    }
+
+    public static Font boldFont(double baseSize) {
+        return Font.font("Arial", FontWeight.BOLD, scale(baseSize));
+    }
+
+    public static Font semiBoldFont(double baseSize) {
+        return Font.font("Arial", FontWeight.SEMI_BOLD, scale(baseSize));
+    }
+
+    public static Font italicFont(double baseSize) {
+        return Font.font("Arial", FontPosture.ITALIC, scale(baseSize));
+    }
 
     public static String pageBackgroundStyle() {
         return "-fx-background-color: " + BACKGROUND_HEX + ";";
