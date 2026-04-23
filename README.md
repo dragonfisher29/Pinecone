@@ -20,7 +20,7 @@ Start the local admin web browser (from the backend module):
 ```bash
 cd backend
 mvn -DskipTests compile
-java -cp target/classes com.pinecone.cli.ResultEntryBrowser --backendUrl=http://localhost:8080 --port=3001
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser --backendUrl=https://pinecone-production-cc62.up.railway.app --port=3001
 ```
 
 Step-by-step in the browser:
