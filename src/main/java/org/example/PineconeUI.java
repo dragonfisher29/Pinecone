@@ -63,9 +63,6 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import main.java.org.example.LoginUI;
-import main.java.org.example.PineconeApp;
-
 import static org.example.Search.articleContainsKeyword;
 
 // to run: type in command line
@@ -122,7 +119,7 @@ public class PineconeUI extends Application {
     private static final String HOME_BORDER_HEX = "#E8E8E5";
     private static final String HOME_RED_HEX = "#E3342F";
     private static final int PHONE_VIEWPORT_WIDTH = 405;
-    private static final int PHONE_VIEWPORT_HEIGHT = 720;
+    private static final int PHONE_VIEWPORT_HEIGHT = 760;
 
     // Constructor for JavaFX (no-args required)
     public PineconeUI() {
@@ -3712,12 +3709,12 @@ public class PineconeUI extends Application {
                 "-fx-background-color: white;" +
                 "-fx-border-color: " + HOME_BORDER_HEX + ";" +
                 "-fx-border-width: 1.2;" +
-                "-fx-background-radius: 18;" +
-                "-fx-border-radius: 18;"
+                "-fx-background-radius: 24;" +
+                "-fx-border-radius: 24;"
         );
         Rectangle clip = new Rectangle();
-        clip.arcWidthProperty().set(36);
-        clip.arcHeightProperty().set(36);
+        clip.arcWidthProperty().set(52);
+        clip.arcHeightProperty().set(52);
         clip.widthProperty().bind(card.widthProperty());
         clip.heightProperty().bind(card.heightProperty());
         card.setClip(clip);
@@ -3764,7 +3761,7 @@ public class PineconeUI extends Application {
 
         Label subtitleLabel = new Label(subtitle);
         subtitleLabel.setFont(Appearance.font(16));
-        subtitleLabel.setTextFill(Color.web(HOME_MUTED_HEX));
+        subtitleLabel.setTextFill(Color.web("#8B93A5"));
         subtitleLabel.setWrapText(true);
 
         labels.getChildren().addAll(titleLabel, subtitleLabel);
