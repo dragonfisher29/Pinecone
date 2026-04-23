@@ -1056,9 +1056,71 @@ public class PineconeUI extends Application {
         VBox content = new VBox(20);
         content.setPadding(new Insets(20));
 
-        Label title = new Label("Manage your data");
-        title.setFont(Appearance.boldFont(18));
-        title.setWrapText(true);
+        // View section
+        Label viewTitle = new Label("View your stored data");
+        viewTitle.setFont(Appearance.boldFont(18));
+
+        Label viewDesc = new Label(
+                "See the appointments and home test kit orders saved to your account."
+        );
+        viewDesc.setWrapText(true);
+
+        Button viewButton = new Button("View my stored data");
+        viewButton.setMaxWidth(Double.MAX_VALUE);
+        viewButton.setStyle(
+                "-fx-background-color: white;" +
+                "-fx-text-fill: " + Appearance.PRIMARY_HEX + ";" +
+                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 12;" +
+                "-fx-cursor: hand;" +
+                "-fx-border-color: " + Appearance.PRIMARY_HEX + ";" +
+                "-fx-border-width: 2;" +
+                "-fx-border-radius: 5;" +
+                "-fx-background-radius: 5;"
+        );
+        viewButton.setOnAction(e -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Stored Data");
+            alert.setHeaderText("View stored data");
+            alert.setContentText("This will display all your appointments and home test kit orders.");
+            alert.showAndWait();
+        });
+
+        // Download section
+        Label downloadTitle = new Label("Download your stored data");
+        downloadTitle.setFont(Appearance.boldFont(18));
+
+        Label downloadDesc = new Label(
+                "Download a copy of your saved appointments and home test kit orders."
+        );
+        downloadDesc.setWrapText(true);
+
+        Button downloadButton = new Button("Download my stored data");
+        downloadButton.setMaxWidth(Double.MAX_VALUE);
+        downloadButton.setStyle(
+                "-fx-background-color: white;" +
+                "-fx-text-fill: " + Appearance.PRIMARY_HEX + ";" +
+                "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-padding: 12;" +
+                "-fx-cursor: hand;" +
+                "-fx-border-color: " + Appearance.PRIMARY_HEX + ";" +
+                "-fx-border-width: 2;" +
+                "-fx-border-radius: 5;" +
+                "-fx-background-radius: 5;"
+        );
+        downloadButton.setOnAction(e -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Download Stored Data");
+            alert.setHeaderText("Download stored data");
+            alert.setContentText("This will allow you to download your data as a file.");
+            alert.showAndWait();
+        });
+
+        // Delete section
+        Label deleteTitle = new Label("Delete your stored data");
+        deleteTitle.setFont(Appearance.boldFont(18));
 
         Label description = new Label(
                 "You can delete all appointments and home test kit orders stored for your account.\n" +
@@ -1168,17 +1230,18 @@ public class PineconeUI extends Application {
             });
         });
 
+        // How we use your data section
         Label explanationTitle = new Label("How we use your data");
         explanationTitle.setFont(Appearance.boldFont(18));
         explanationTitle.setWrapText(true);
 
         Label dataExplanation = new Label(
-                "We collect a small amount of personal information to help tailor your experience within the app. This includes your name, age, sex, and sexual orientation. We use this information to personalise the articles and guidance shown on your home page, helping ensure the content you see is relevant and appropriate for you.\n" + //
+                "We collect a small amount of personal information to help tailor your experience within the app. This includes your name, age, sex, and sexual orientation. We use this information to personalise the articles and guidance shown on your home page, helping ensure the content you see is relevant and appropriate for you.\n" +
                 "Your data is stored securely in a protected database and is only accessible to authorised systems. We do not sell your information or use it for advertising purposes. If you choose to book an appointment with a clinic through the app, relevant details you have provided may be shared with that clinic to support your care. You can request to delete your data at any time within the app settings."
         );
         dataExplanation.setWrapText(true);
 
-        content.getChildren().addAll(title, description, deleteButton, explanationTitle, dataExplanation);
+        content.getChildren().addAll(viewTitle, viewDesc, viewButton, downloadTitle, downloadDesc, downloadButton, deleteTitle, description, deleteButton, explanationTitle, dataExplanation);
 
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
