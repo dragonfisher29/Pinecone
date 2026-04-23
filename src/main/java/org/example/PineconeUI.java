@@ -116,8 +116,8 @@ public class PineconeUI extends Application {
     private static final String HOME_GREEN_FILL_HEX = "#EEF9F0";
     private static final String HOME_BORDER_HEX = "#E8E8E5";
     private static final String HOME_RED_HEX = "#E3342F";
-    private static final int PHONE_VIEWPORT_WIDTH = 430;
-    private static final int PHONE_VIEWPORT_HEIGHT = 932;
+    private static final int PHONE_VIEWPORT_WIDTH = 405;
+    private static final int PHONE_VIEWPORT_HEIGHT = 720;
 
     // Constructor for JavaFX (no-args required)
     public PineconeUI() {
