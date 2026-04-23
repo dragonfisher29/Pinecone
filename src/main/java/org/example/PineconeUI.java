@@ -2325,52 +2325,102 @@ public class PineconeUI extends Application {
 
         final List<BackendResult> finalBackendResults = backendResults;
         downloadBtn.setOnAction(e -> {
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.setTitle("Save Test Results");
-            fileChooser.setInitialFileName("test_results.txt");
-            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files", "*.txt"));
-            File file = fileChooser.showSaveDialog(primaryStage);
-            if (file == null) return;
-            try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
-                writer.println("TEST RESULTS");
-                writer.println("============");
-                writer.println("Generated: " + LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
-                writer.println();
-                if (finalBackendResults != null) {
-                    if (finalBackendResults.isEmpty()) {
-                        writer.println("No test results found.");
-                    }
-                    for (BackendResult result : finalBackendResults) {
-                        LocalDateTime dt = result.getResultDate() != null ? result.getResultDate() : result.getAppointmentDate();
-                        String dateStr = dt != null ? dt.format(DateTimeFormatter.ofPattern("MMMM d, yyyy")) : "Unknown date";
-                        String reason = result.getReason() != null && !result.getReason().isBlank() ? result.getReason() : "Test result";
-                        writer.println("Test: " + reason);
-                        writer.println("Date: " + dateStr);
-                        if (result.getResult() != null && !result.getResult().isBlank()) {
-                            writer.println("Result: " + result.getResult());
-                        }
-                        if (result.getNotes() != null && !result.getNotes().isBlank()) {
-                            writer.println("Notes: " + result.getNotes());
-                        }
-                        if (result.getClinic() != null && result.getClinic().getName() != null) {
-                            writer.println("Clinic: " + result.getClinic().getName());
-                        }
-                        writer.println("---");
-                    }
-                } else {
-                    for (TestResult result : currentUser.getTestResults()) {
-                        writer.println("Test: " + result.getTestType());
-                        writer.println("Date: " + result.getLocalDate().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
-                        writer.println("Result: " + result.getResult());
-                        writer.println("---");
-                    }
+            String email = tokenManager.getUserEmail();
+            AuthenticationService authService = new AuthenticationService();
+
+            Dialog<String> passwordDialog = new Dialog<>();
+            passwordDialog.setTitle("Confirm your identity");
+            passwordDialog.setHeaderText("Enter your account password to download test results");
+
+            PasswordField passwordField = new PasswordField();
+            passwordField.setPromptText("Password");
+            passwordField.setMaxWidth(200);
+
+            Label errorLabel = new Label();
+            errorLabel.setTextFill(Color.RED);
+            errorLabel.setVisible(false);
+
+            VBox dialogContent = new VBox(10);
+            dialogContent.setPadding(new Insets(20));
+            dialogContent.setAlignment(Pos.CENTER);
+            dialogContent.getChildren().addAll(passwordField, errorLabel);
+
+            passwordDialog.getDialogPane().setContent(dialogContent);
+            passwordDialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+            passwordDialog.setResultConverter(buttonType ->
+                buttonType == ButtonType.OK ? passwordField.getText() : null);
+
+            Button okBtn = (Button) passwordDialog.getDialogPane().lookupButton(ButtonType.OK);
+            okBtn.addEventFilter(ActionEvent.ACTION, event -> {
+                String password = passwordField.getText();
+                errorLabel.setVisible(false);
+                if (password == null || password.isEmpty()) {
+                    errorLabel.setText("Password is required");
+                    errorLabel.setVisible(true);
+                    event.consume();
+                    return;
                 }
-            } catch (IOException ex) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Download Failed");
-                alert.setContentText("Could not save file: " + ex.getMessage());
-                alert.showAndWait();
-            }
+                LoginRequest loginRequest = new LoginRequest();
+                loginRequest.setEmail(email);
+                loginRequest.setPassword(password);
+                try {
+                    authService.login(loginRequest);
+                } catch (Exception ex) {
+                    errorLabel.setText("Incorrect password");
+                    errorLabel.setVisible(true);
+                    passwordField.clear();
+                    event.consume();
+                }
+            });
+
+            passwordDialog.showAndWait().ifPresent(pwd -> {
+                FileChooser fileChooser = new FileChooser();
+                fileChooser.setTitle("Save Test Results");
+                fileChooser.setInitialFileName("test_results.txt");
+                fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files", "*.txt"));
+                File file = fileChooser.showSaveDialog(primaryStage);
+                if (file == null) return;
+                try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
+                    writer.println("TEST RESULTS");
+                    writer.println("============");
+                    writer.println("Generated: " + LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
+                    writer.println();
+                    if (finalBackendResults != null) {
+                        if (finalBackendResults.isEmpty()) {
+                            writer.println("No test results found.");
+                        }
+                        for (BackendResult result : finalBackendResults) {
+                            LocalDateTime dt = result.getResultDate() != null ? result.getResultDate() : result.getAppointmentDate();
+                            String dateStr = dt != null ? dt.format(DateTimeFormatter.ofPattern("MMMM d, yyyy")) : "Unknown date";
+                            String reason = result.getReason() != null && !result.getReason().isBlank() ? result.getReason() : "Test result";
+                            writer.println("Test: " + reason);
+                            writer.println("Date: " + dateStr);
+                            if (result.getResult() != null && !result.getResult().isBlank()) {
+                                writer.println("Result: " + result.getResult());
+                            }
+                            if (result.getNotes() != null && !result.getNotes().isBlank()) {
+                                writer.println("Notes: " + result.getNotes());
+                            }
+                            if (result.getClinic() != null && result.getClinic().getName() != null) {
+                                writer.println("Clinic: " + result.getClinic().getName());
+                            }
+                            writer.println("---");
+                        }
+                    } else {
+                        for (TestResult result : currentUser.getTestResults()) {
+                            writer.println("Test: " + result.getTestType());
+                            writer.println("Date: " + result.getLocalDate().format(DateTimeFormatter.ofPattern("MMMM d, yyyy")));
+                            writer.println("Result: " + result.getResult());
+                            writer.println("---");
+                        }
+                    }
+                } catch (IOException ex) {
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+                    alert.setTitle("Download Failed");
+                    alert.setContentText("Could not save file: " + ex.getMessage());
+                    alert.showAndWait();
+                }
+            });
         });
 
         if (backendResults != null) {
