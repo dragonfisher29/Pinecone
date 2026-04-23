@@ -50,7 +50,7 @@ public class User {
     }
 
     public boolean updateAge(int age) {
-        if (age > 0) {
+        if (age > 10 && age < 100) {
             this.age = age;
             return true;
         }

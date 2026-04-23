@@ -1446,7 +1446,7 @@ public class PineconeUI extends Application {
                         Alert alert = new Alert(Alert.AlertType.ERROR);
                         alert.setTitle("Invalid age");
                         alert.setHeaderText(null);
-                        alert.setContentText("Please enter a valid age greater than 0.");
+                        alert.setContentText("Please enter a valid age greater than 10 and less than 100.");
                         alert.showAndWait();
                         return;
                     }
