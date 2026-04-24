@@ -75,6 +75,26 @@ Step-by-step in the browser:
     cd pinecone
     ```
 
+### Environment Setup
+
+The frontend reads the backend URL from a `.env` file. Copy the example file before running:
+
+```bash
+cp .env.example .env
+```
+
+Then open `.env` and choose your target backend:
+
+```dotenv
+# Local backend (default) — requires the backend running on your machine
+BACKEND_URL=http://localhost:8080
+
+# Remote/production backend — comment out the line above and uncomment this one
+# BACKEND_URL=https://pinecone-production-cc62.up.railway.app
+```
+
+To switch between local and remote, edit `.env` and swap which line is commented out.
+
 ### Running the Application
 
 #### Frontend (JavaFX UI)
