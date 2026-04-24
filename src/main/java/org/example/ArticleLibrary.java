@@ -68,7 +68,7 @@ public class ArticleLibrary {
     private static List<Article> getFallbackArticles() {
         List<Article> articles = new ArrayList<>();
 
-        articles.add(new Article(
+        Article chlamydiaBasics = new Article(
                 "Chlamydia: The basics",
                 "Short Read",
                 "Simple info on chlamydia: symptoms, testing, and treatment.",
@@ -84,9 +84,14 @@ public class ArticleLibrary {
                         """,
                 "Dr. Jane Smith",
                 "January 15, 2026"
-        ));
+        );
+        chlamydiaBasics.setMinAge(16);
+        chlamydiaBasics.setMaxAge(25);
+        chlamydiaBasics.setSex(null);
+        chlamydiaBasics.setSexualOrientation(null);
+        articles.add(chlamydiaBasics);
 
-        articles.add(new Article(
+        Article hivTesting = new Article(
                 "HIV: Testing and prevention",
                 "Long Read",
                 "Clear facts about HIV, how testing works, and how to reduce risk.",
@@ -103,7 +108,12 @@ public class ArticleLibrary {
                         """,
                 "Dr. John Doe",
                 "January 20, 2026"
-        ));
+        );
+        hivTesting.setMinAge(18);
+        hivTesting.setMaxAge(null);
+        hivTesting.setSex(null);
+        hivTesting.setSexualOrientation(null);
+        articles.add(hivTesting);
 
         return articles;
     }

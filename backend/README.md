@@ -87,10 +87,35 @@ GET    /api/appointments/user/{userId}   - Get appointments for a user
 GET    /api/appointments/status/{status} - Get appointments by status
 POST   /api/appointments/user/{userId}   - Create appointment for user
 PUT    /api/appointments/{id}            - Update appointment
+PATCH  /api/appointments/{id}/status     - Update appointment status only
 DELETE /api/appointments/{id}            - Delete appointment
 ```
 
 **Appointment Statuses:** `SCHEDULED`, `CONFIRMED`, `COMPLETED`, `CANCELLED`
+
+### Clinics API
+```
+GET    /api/clinics                       - Get all clinics
+```
+
+Clinic fields include `name`, plus optional `contact` and `email`.
+
+### Results API
+```
+POST   /api/results                       - Create a new result
+GET    /api/results/{id}                  - Get result by ID
+GET    /api/results/user/{userId}         - Get results for a user
+PUT    /api/results/{id}                  - Update an existing result
+```
+
+### Home Kit Orders API
+```
+POST   /api/home-kits/orders/user/{userId}  - Create a new home kit order for user
+GET    /api/home-kits/orders/user/{userId}  - Get home kit orders for a user
+PATCH  /api/home-kits/orders/{orderId}/status - Update order status only
+```
+
+**Order Statuses:** `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`
 
 ## 🧪 Testing
 
@@ -134,7 +159,45 @@ The JAR will be created in `target/pinecone-backend-1.0.0.jar`
 java -jar target/pinecone-backend-1.0.0.jar
 ```
 
-## 🐳 Docker
+## �️ Admin Web UI (Result Entry Browser)
+
+A lightweight local web UI for clinic staff to manage appointments, home kit orders, and enter results.
+
+### Compile and run (local backend)
+```bash
+cd backend
+mvn -DskipTests compile
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser \
+  --backendUrl=http://localhost:8080 \
+  --port=3001
+```
+
+### Point at a remote / production backend
+```bash
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser \
+  --backendUrl=https://pinecone-production-cc62.up.railway.app \
+  --port=3001
+```
+
+### Make the UI accessible on your local network (not just localhost)
+```bash
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser \
+  --host=0.0.0.0 \
+  --backendUrl=http://localhost:8080 \
+  --port=3001
+```
+
+### CLI flags
+| Flag | Default | Description |
+|---|---|---|
+| `--backendUrl=` | `http://localhost:8080` | Base URL of the Spring Boot backend |
+| `--port=` | `3001` | Port the admin UI listens on |
+| `--host=` | `localhost` | Host/interface the admin UI binds to |
+| `--userId=` | _(none)_ | Pre-select a user on page load |
+
+The page opens automatically in your browser. Press `Ctrl+C` to stop.
+
+## �🐳 Docker
 
 ### Build Backend with Docker (if Dockerfile exists)
 ```bash

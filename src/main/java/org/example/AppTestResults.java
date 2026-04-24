@@ -8,8 +8,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
+
 import javafx.stage.Stage;
 import javafx.scene.paint.Color;
 import java.io.FileReader;
@@ -74,7 +73,7 @@ public class AppTestResults {
         layout.setPadding(new Insets(20));
 
         Label title = new Label("Test Result: " + test.testType);
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 18));
+        title.setFont(Appearance.boldFont(18));
 
         Label address = new Label("Clinic Address: " + test.address);
         address.setTextFill(Color.GRAY);
@@ -83,7 +82,7 @@ public class AppTestResults {
         resultDate.setTextFill(Color.GRAY);
 
         Label result = new Label("Result: " + test.result);
-        result.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        result.setFont(Appearance.boldFont(16));
 
         // colours for results
             //red = positive
@@ -94,9 +93,9 @@ public class AppTestResults {
         if (r.contains("positive"))
             result.setTextFill(Color.RED);
         else if (r.contains("negative") || r.contains("normal"))
-            result.setTextFill(Color.GREEN);
+            result.setTextFill(Color.web(Appearance.ACCENT_HEX));
         else
-            result.setTextFill(Color.DARKBLUE);
+            result.setTextFill(Color.web(Appearance.PRIMARY_HEX));
         Label meaning = new Label("What this means:\nThis result was returned by the clinic.");
         Label nextSteps = new Label("What to do next:\nContact the clinic if you have questions.");
         Label contact = new Label("Contact:\nMock Clinic\n+44 01234 56789");

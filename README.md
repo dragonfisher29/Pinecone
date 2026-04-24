@@ -14,6 +14,22 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 *   **Education**: Access a library of articles written by health professionals.
 *   **User Management**: Secure user profile handling.
 
+### Local Admin Web (Appointments, Results, Home Kit Orders)
+
+Start the local admin web browser (from the backend module):
+```bash
+cd backend
+mvn -DskipTests compile
+java -cp target/classes com.pinecone.cli.ResultEntryBrowser --backendUrl=https://pinecone-production-cc62.up.railway.app --port=3001
+```
+
+Step-by-step in the browser:
+1.  Click **Load users**, then select a **User** (shown as `id - First Last`)
+2.  Use the right sidebar (**Manage**) to choose what you want to manage:
+    - **Appointments**: select an appointment, update its status, and create/update the result
+    - **Home kit orders**: select an order and update its status
+3.  If a result already exists for that appointment, the form loads it and **Save result updates the existing record**
+
 ## Technology Stack
 
 ### Frontend (JavaFX Desktop App)
@@ -43,12 +59,10 @@ Pinecone is a desktop application(for now, supposed to be a smartphone applicati
 ## Getting Started
 
 ### Unfinished Features on the UI
-* Search Information is showing clickable, but does not do anything
-* The Advice section is a placeholder for now
-* Basically everything in the settings page
-* The search button on the bottom tab
-* Booking and Results > My Appointments,not functional (,yet)
-* cant log in for now, UI uses a dummy user information
+* Search Information button on the Welcome screen is clickable but does not perform an action
+* The Advice section on the Welcome screen is a placeholder
+* Some sections in Settings (Appearance, Account, Privacy) are placeholders
+
 
 ### Installation
 

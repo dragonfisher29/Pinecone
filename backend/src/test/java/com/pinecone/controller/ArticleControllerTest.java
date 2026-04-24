@@ -1,6 +1,7 @@
 package com.pinecone.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pinecone.config.SecurityConfig;
 import com.pinecone.entity.Article;
 import com.pinecone.service.ArticleService;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,8 +9,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -23,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ArticleController.class)
+@Import(SecurityConfig.class)
 class ArticleControllerTest {
 
     @Autowired
@@ -264,5 +270,256 @@ class ArticleControllerTest {
                 .andExpect(jsonPath("$.viewCount").value(0));
 
         verify(articleService, times(1)).createArticle(any(Article.class));
+    }
+
+    // ---------------------------------------------------------------
+    // Multipart: create article with image
+    // ---------------------------------------------------------------
+
+    @Test
+    void testCreateArticleWithImage_WithValidImage_ShouldReturnCreatedArticleWithImagePath() throws Exception {
+        Article newArticle = Article.builder()
+                .title("Article With Image")
+                .readType("Educational")
+                .shortDescription("Article with an image")
+                .fullContent("Content...")
+                .author("Dr. Test")
+                .published(true)
+                .build();
+
+        Article createdArticle = Article.builder()
+                .id(10L)
+                .title("Article With Image")
+                .readType("Educational")
+                .shortDescription("Article with an image")
+                .fullContent("Content...")
+                .author("Dr. Test")
+                .published(true)
+                .imagePath("/uploads/articles/uuid_test.jpg")
+                .viewCount(0)
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        String articleJson = objectMapper.writeValueAsString(newArticle);
+        MockMultipartFile articlePart = new MockMultipartFile("article", "", "application/json", articleJson.getBytes());
+        MockMultipartFile imagePart = new MockMultipartFile("image", "test.jpg", "image/jpeg", "fake-image-bytes".getBytes());
+
+        when(articleService.saveImage(any(MultipartFile.class))).thenReturn("/uploads/articles/uuid_test.jpg");
+        when(articleService.createArticle(any(Article.class))).thenReturn(createdArticle);
+
+        mockMvc.perform(multipart("/api/articles")
+                .file(articlePart)
+                .file(imagePart))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.title").value("Article With Image"))
+                .andExpect(jsonPath("$.imagePath").value("/uploads/articles/uuid_test.jpg"));
+
+        verify(articleService, times(1)).saveImage(any(MultipartFile.class));
+        verify(articleService, times(1)).createArticle(any(Article.class));
+    }
+
+    @Test
+    void testCreateArticleWithImage_WithInvalidImageType_ShouldReturn400() throws Exception {
+        Article newArticle = Article.builder()
+                .title("Article With Bad Image")
+                .readType("Educational")
+                .shortDescription("Will fail due to bad image")
+                .fullContent("Content...")
+                .author("Dr. Test")
+                .published(true)
+                .build();
+
+        String articleJson = objectMapper.writeValueAsString(newArticle);
+        MockMultipartFile articlePart = new MockMultipartFile("article", "", "application/json", articleJson.getBytes());
+        MockMultipartFile badImagePart = new MockMultipartFile("image", "malware.exe", "application/octet-stream", "fake-exe-bytes".getBytes());
+
+        when(articleService.saveImage(any(MultipartFile.class)))
+                .thenThrow(new IllegalArgumentException("Invalid image type: application/octet-stream"));
+
+        mockMvc.perform(multipart("/api/articles")
+                .file(articlePart)
+                .file(badImagePart))
+                .andExpect(status().isBadRequest());
+
+        verify(articleService, times(1)).saveImage(any(MultipartFile.class));
+        verify(articleService, never()).createArticle(any(Article.class));
+    }
+
+    @Test
+    void testCreateArticleWithImage_WithoutImagePart_ShouldReturnCreatedArticleWithoutImagePath() throws Exception {
+        Article newArticle = Article.builder()
+                .title("Article Without Image")
+                .readType("Quick Read")
+                .shortDescription("No image provided")
+                .fullContent("Content...")
+                .author("Dr. Test")
+                .published(true)
+                .build();
+
+        Article createdArticle = Article.builder()
+                .id(11L)
+                .title("Article Without Image")
+                .readType("Quick Read")
+                .shortDescription("No image provided")
+                .fullContent("Content...")
+                .author("Dr. Test")
+                .published(true)
+                .viewCount(0)
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        String articleJson = objectMapper.writeValueAsString(newArticle);
+        MockMultipartFile articlePart = new MockMultipartFile("article", "", "application/json", articleJson.getBytes());
+
+        when(articleService.createArticle(any(Article.class))).thenReturn(createdArticle);
+
+        mockMvc.perform(multipart("/api/articles")
+                .file(articlePart))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(11))
+                .andExpect(jsonPath("$.title").value("Article Without Image"))
+                .andExpect(jsonPath("$.imagePath").doesNotExist());
+
+        verify(articleService, never()).saveImage(any(MultipartFile.class));
+        verify(articleService, times(1)).createArticle(any(Article.class));
+    }
+
+    // ---------------------------------------------------------------
+    // Multipart: update article image via PATCH /{id}/image
+    // ---------------------------------------------------------------
+
+    @Test
+    void testUpdateArticleImage_WhenArticleExists_ShouldReturnUpdatedArticle() throws Exception {
+        Article updatedArticle = Article.builder()
+                .id(1L)
+                .title("Understanding Sexual Health")
+                .readType("Educational")
+                .shortDescription("A comprehensive guide to sexual health")
+                .fullContent("Full content of the article...")
+                .author("Dr. Smith")
+                .published(true)
+                .imagePath("/uploads/articles/uuid_new.png")
+                .viewCount(100)
+                .createdAt(testArticle1.getCreatedAt())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        MockMultipartFile imagePart = new MockMultipartFile("image", "new.png", "image/png", "fake-png-bytes".getBytes());
+
+        when(articleService.updateArticleImage(eq(1L), any(MultipartFile.class)))
+                .thenReturn(Optional.of(updatedArticle));
+
+        mockMvc.perform(multipart(HttpMethod.PATCH, "/api/articles/1/image")
+                .file(imagePart))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.imagePath").value("/uploads/articles/uuid_new.png"));
+
+        verify(articleService, times(1)).updateArticleImage(eq(1L), any(MultipartFile.class));
+    }
+
+    @Test
+    void testUpdateArticleImage_WhenArticleNotFound_ShouldReturn404() throws Exception {
+        MockMultipartFile imagePart = new MockMultipartFile("image", "new.png", "image/png", "fake-png-bytes".getBytes());
+
+        when(articleService.updateArticleImage(eq(999L), any(MultipartFile.class)))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(multipart(HttpMethod.PATCH, "/api/articles/999/image")
+                .file(imagePart))
+                .andExpect(status().isNotFound());
+
+        verify(articleService, times(1)).updateArticleImage(eq(999L), any(MultipartFile.class));
+    }
+
+    @Test
+    void testUpdateArticleImage_WhenInvalidImageType_ShouldReturn400() throws Exception {
+        MockMultipartFile badImagePart = new MockMultipartFile("image", "script.js", "text/javascript", "alert('x')".getBytes());
+
+        when(articleService.updateArticleImage(eq(1L), any(MultipartFile.class)))
+                .thenThrow(new IllegalArgumentException("Invalid image type: text/javascript"));
+
+        mockMvc.perform(multipart(HttpMethod.PATCH, "/api/articles/1/image")
+                .file(badImagePart))
+                .andExpect(status().isBadRequest());
+
+        verify(articleService, times(1)).updateArticleImage(eq(1L), any(MultipartFile.class));
+    }
+
+    // ---------------------------------------------------------------
+    // Multipart: update article with image via PUT /{id}
+    // ---------------------------------------------------------------
+
+    @Test
+    void testUpdateArticleWithImage_WhenArticleExists_ShouldReturnUpdatedArticleWithImagePath() throws Exception {
+        Article updatedData = Article.builder()
+                .title("Updated Article With Image")
+                .readType("Educational")
+                .shortDescription("Updated with a new image")
+                .fullContent("Updated content...")
+                .author("Dr. Smith")
+                .published(true)
+                .build();
+
+        Article updatedArticle = Article.builder()
+                .id(1L)
+                .title("Updated Article With Image")
+                .readType("Educational")
+                .shortDescription("Updated with a new image")
+                .fullContent("Updated content...")
+                .author("Dr. Smith")
+                .published(true)
+                .imagePath("/uploads/articles/uuid_updated.jpg")
+                .viewCount(100)
+                .createdAt(testArticle1.getCreatedAt())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        String articleJson = objectMapper.writeValueAsString(updatedData);
+        MockMultipartFile articlePart = new MockMultipartFile("article", "", "application/json", articleJson.getBytes());
+        MockMultipartFile imagePart = new MockMultipartFile("image", "updated.jpg", "image/jpeg", "fake-image-bytes".getBytes());
+
+        when(articleService.saveImage(any(MultipartFile.class))).thenReturn("/uploads/articles/uuid_updated.jpg");
+        when(articleService.updateArticle(eq(1L), any(Article.class))).thenReturn(Optional.of(updatedArticle));
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/articles/1")
+                .file(articlePart)
+                .file(imagePart))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("Updated Article With Image"))
+                .andExpect(jsonPath("$.imagePath").value("/uploads/articles/uuid_updated.jpg"));
+
+        verify(articleService, times(1)).saveImage(any(MultipartFile.class));
+        verify(articleService, times(1)).updateArticle(eq(1L), any(Article.class));
+    }
+
+    @Test
+    void testUpdateArticleWithImage_WhenArticleNotFound_ShouldReturn404() throws Exception {
+        Article updatedData = Article.builder()
+                .title("Non-existent Article")
+                .readType("Educational")
+                .shortDescription("This article does not exist")
+                .fullContent("Content...")
+                .author("Unknown")
+                .published(true)
+                .build();
+
+        String articleJson = objectMapper.writeValueAsString(updatedData);
+        MockMultipartFile articlePart = new MockMultipartFile("article", "", "application/json", articleJson.getBytes());
+        MockMultipartFile imagePart = new MockMultipartFile("image", "photo.jpg", "image/jpeg", "fake-image-bytes".getBytes());
+
+        when(articleService.saveImage(any(MultipartFile.class))).thenReturn("/uploads/articles/uuid_photo.jpg");
+        when(articleService.updateArticle(eq(999L), any(Article.class))).thenReturn(Optional.empty());
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/articles/999")
+                .file(articlePart)
+                .file(imagePart))
+                .andExpect(status().isNotFound());
+
+        verify(articleService, times(1)).updateArticle(eq(999L), any(Article.class));
     }
 }

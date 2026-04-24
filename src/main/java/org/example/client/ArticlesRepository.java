@@ -1,5 +1,6 @@
 package org.example.client;
 
+import java.io.File;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -61,6 +62,13 @@ public class ArticlesRepository extends BaseHttpClient {
         return post(ARTICLES_ENDPOINT, article, Article.class);
     }
     
+    /**
+     * Create a new article with an optional image file using multipart form data.
+     */
+    public Article createArticleWithImage(Article article, File imageFile) throws Exception {
+        return postMultipart(ARTICLES_ENDPOINT, article, imageFile, Article.class);
+    }
+
     /**
      * Update an existing article
      * @param id The ID of the article to update

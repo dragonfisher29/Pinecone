@@ -6,6 +6,10 @@ public class Notification
     private String contents;
     private String time;
     private boolean isOpened;
+    private String neutralTitle;
+    private String neutralContents;
+    private String customTitle;
+    private String customContents;
 
     public Notification(String title, String contents, String time)
     {
@@ -13,6 +17,10 @@ public class Notification
         this.contents = contents;
         this.time = time;
         this.isOpened = false;
+        this.neutralTitle = "New message";
+        this.neutralContents = "You have one new message from this app";
+        this.customTitle = "New message";
+        this.customContents = "Set custom message in settings";
     }
 
     public Notification()
@@ -34,10 +42,31 @@ public class Notification
         this.isOpened = isOpened;
     }
 
-    public boolean displayContents()
+    public String displayTitle(int notifStyle){
+        switch(notifStyle){
+            case 0:
+                return title;
+            case 1:
+                return neutralTitle;
+            case 2:
+                return customTitle;
+            default:
+                return "New notification";
+        }
+    }
+
+    public String displayContents(int notifStyle)
     {
-        // Code to display contents of the notification to the user
-        return true;
+        switch(notifStyle){
+            case 0:
+                return contents;
+            case 1:
+                return neutralContents;
+            case 2:
+                return customContents;
+            default:
+                return "Failed to fetch notification";
+        }
     }
 
     public boolean getOpenStatus()

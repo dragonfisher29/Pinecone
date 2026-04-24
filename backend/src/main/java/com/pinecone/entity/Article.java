@@ -45,6 +45,18 @@ public class Article {
     
     @Column(length = 100)
     private String author;
+
+    @Column
+    private Integer minAge;
+
+    @Column
+    private Integer maxAge;
+
+    @Column(length = 20)
+    private String sex;
+
+    @Column(length = 50)
+    private String sexualOrientation;
     
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
@@ -64,4 +76,7 @@ public class Article {
     @Column
     @Builder.Default
     private Integer viewCount = 0;
+
+    @Column(length = 500)
+    private String imagePath;
 }

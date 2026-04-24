@@ -1,4 +1,4 @@
-package test.org.example;
+package org.example;
 
 import org.example.Notification;
 import org.junit.Test;
@@ -33,7 +33,9 @@ public class NotificationTest {
     
     @Test
     public void testDisplayContents() {
-        Notification note = new Notification();
-        assertTrue(note.displayContents());
+        Notification note = new Notification("Title", "Content", "Now");
+        assertEquals("Content", note.displayContents(0));
+        assertEquals("You have one new message from this app", note.displayContents(1));
+        assertEquals("Set custom message in settings", note.displayContents(2));
     }
 }
