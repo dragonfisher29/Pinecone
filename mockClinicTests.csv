@@ -1,8 +1,0 @@
-patient id , test type,address ,result ,date of result
-332, hiv ,"32, patient road" ,waiting ,waiting
-3423, chlamydia ,"the house, the road",positive ,"13/10/2025"
-332, a ,"32, patient road" ,waiting ,waiting
-332, chlamydia ,"the house, the road",positive ,"13/10/2025"
-"18","hep b","'the address, the address'","waiting","waiting"
-"13","hep c","'the address'","waiting","waiting"
-"13","hep c","'the address'","waiting","waiting"
