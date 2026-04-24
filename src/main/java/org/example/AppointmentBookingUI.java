@@ -411,8 +411,19 @@ public class AppointmentBookingUI extends Application {
         spinner.setPrefWidth(90);
         spinner.setPrefHeight(56);
         spinner.setEditable(true);
-        spinner.setStyle(createInputStyle());
-        spinner.getEditor().setStyle("-fx-background-color: transparent; -fx-text-fill: " + TEXT_HEX + "; -fx-font-size: " + Appearance.scaledSize(16) + "px;");
+        spinner.setStyle(
+            "-fx-background-color: white;" +
+            "-fx-border-color: " + BORDER_HEX + ";" +
+            "-fx-border-width: 1.2;" +
+            "-fx-background-radius: 18;" +
+            "-fx-border-radius: 18;"
+        );
+        spinner.getEditor().setStyle(
+            "-fx-background-color: transparent;" +
+            "-fx-text-fill: " + TEXT_HEX + ";" +
+            "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
+            "-fx-padding: 0 2 0 12;"
+        );
         HBox.setHgrow(spinner, Priority.NEVER);
     }
 

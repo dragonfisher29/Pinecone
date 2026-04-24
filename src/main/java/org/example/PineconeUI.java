@@ -192,8 +192,8 @@ public class PineconeUI extends Application {
         
         // Check if PIN is set and verify it BEFORE showing the stage
         PinManager pinManager = PinManager.getInstance();
+        stage.centerOnScreen();
         if (pinManager.isPinSet()) {
-            // Show PIN verification before displaying the app
             if (showPinVerificationDialog()) {
                 stage.show();
             }
@@ -203,97 +203,108 @@ public class PineconeUI extends Application {
     }
     
     private boolean showPinVerificationDialog() {
-        Dialog<Boolean> dialog = new Dialog<>();
-        dialog.setTitle("PIN Required");
-        dialog.setHeaderText("Enter your 4-digit PIN");
-        dialog.initOwner(primaryStage);
-        
-        // Make dialog match app size for full coverage
-        dialog.setWidth(375);
-        dialog.setHeight(667);
-        dialog.setResizable(false);
-        
+        Stage pinStage = new Stage();
+        pinStage.setTitle("Pinecone");
+        pinStage.initOwner(primaryStage);
+        pinStage.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+        pinStage.setResizable(false);
+        pinStage.setMinWidth(PHONE_VIEWPORT_WIDTH);
+        pinStage.setMinHeight(PHONE_VIEWPORT_HEIGHT);
+        pinStage.setMaxWidth(PHONE_VIEWPORT_WIDTH);
+        pinStage.setMaxHeight(PHONE_VIEWPORT_HEIGHT);
+
         final boolean[] pinVerified = {false};
-        
-        // Prevent dialog from being closed without entering correct PIN
-        dialog.setOnCloseRequest(event -> {
-            if (!pinVerified[0]) {
-                event.consume(); // Prevent closing only if PIN not verified
-            }
+
+        pinStage.setOnCloseRequest(event -> {
+            if (!pinVerified[0]) event.consume();
         });
-        
-        // Create the PIN input field
-        VBox dialogContent = new VBox(15);
-        dialogContent.setPadding(new Insets(20));
-        dialogContent.setAlignment(Pos.CENTER);
-        
-        Label instructionLabel = new Label("Please enter your PIN to continue:");
+
+        Label headingLabel = new Label("Enter your PIN");
+        headingLabel.setFont(Appearance.boldFont(22));
+        headingLabel.setTextFill(Color.web(HOME_TEXT_HEX));
+
+        Label instructionLabel = new Label("Please enter your 4-digit PIN to continue");
         instructionLabel.setFont(Appearance.font(14));
-        
+        instructionLabel.setTextFill(Color.web(HOME_MUTED_HEX));
+        instructionLabel.setWrapText(true);
+        instructionLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+
         PasswordField pinField = new PasswordField();
-        pinField.setPromptText("Enter PIN");
-        pinField.setMaxWidth(200);
-        pinField.setStyle("-fx-font-size: " + Appearance.scaledSize(24) + "px; -fx-alignment: center;");
-        
-        // Limit input to 4 digits
-        pinField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (!newValue.matches("\\d{0,4}")) {
-                pinField.setText(oldValue);
-            }
+        pinField.setPromptText("• • • •");
+        pinField.setMaxWidth(220);
+        pinField.setMinHeight(52);
+        pinField.setStyle(
+            "-fx-font-size: " + Appearance.scaledSize(22) + "px;" +
+            "-fx-alignment: center;" +
+            "-fx-background-color: white;" +
+            "-fx-border-color: " + HOME_BORDER_HEX + ";" +
+            "-fx-border-width: 1.2;" +
+            "-fx-background-radius: 14;" +
+            "-fx-border-radius: 14;" +
+            "-fx-text-fill: " + HOME_TEXT_HEX + ";"
+        );
+        pinField.textProperty().addListener((obs, old, nw) -> {
+            if (!nw.matches("\\d{0,4}")) pinField.setText(old);
         });
-        
+
         Label errorLabel = new Label();
-        errorLabel.setTextFill(Color.RED);
+        errorLabel.setTextFill(Color.web(HOME_RED_HEX));
+        errorLabel.setFont(Appearance.font(13));
         errorLabel.setVisible(false);
-        
-        // Show number of attempts
+        errorLabel.setManaged(false);
+
         final int[] attempts = {3};
-        Label attemptsLabel = new Label("Attempts remaining: " + attempts[0]);
+        Label attemptsLabel = new Label("3 attempts remaining");
         attemptsLabel.setFont(Appearance.font(12));
-        attemptsLabel.setTextFill(Color.GRAY);
-        
-        dialogContent.getChildren().addAll(instructionLabel, pinField, errorLabel, attemptsLabel);
-        
-        dialog.getDialogPane().setContent(dialogContent);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK);
-        
-        // Handle OK button
-        Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
-        
+        attemptsLabel.setTextFill(Color.web(HOME_MUTED_HEX));
+
+        Button okButton = new Button("Continue");
+        okButton.setMaxWidth(280);
+        okButton.setMinHeight(50);
+        okButton.setStyle(createGreenButtonStyle());
+
         okButton.setOnAction(event -> {
             String enteredPin = pinField.getText();
             PinManager pinManager = PinManager.getInstance();
-            
+            errorLabel.setVisible(false);
+            errorLabel.setManaged(false);
             if (enteredPin.length() != 4) {
                 errorLabel.setText("PIN must be 4 digits");
                 errorLabel.setVisible(true);
+                errorLabel.setManaged(true);
                 pinField.clear();
-                event.consume(); // Prevent dialog from closing
             } else if (pinManager.verifyPin(enteredPin)) {
-                // PIN is correct, allow dialog to close
                 pinVerified[0] = true;
-                // Don't consume event - let dialog close naturally
+                pinStage.close();
             } else {
                 attempts[0]--;
                 if (attempts[0] > 0) {
                     errorLabel.setText("Incorrect PIN. Try again.");
                     errorLabel.setVisible(true);
-                    attemptsLabel.setText("Attempts remaining: " + attempts[0]);
+                    errorLabel.setManaged(true);
+                    attemptsLabel.setText(attempts[0] + (attempts[0] == 1 ? " attempt" : " attempts") + " remaining");
                     pinField.clear();
-                    event.consume(); // Prevent dialog from closing
                 } else {
-                    // Too many failed attempts - close the app
-                    Alert alert = new Alert(Alert.AlertType.ERROR);
-                    alert.setTitle("Access Denied");
-                    alert.setHeaderText("Too Many Failed Attempts");
-                    alert.setContentText("The application will now close for security reasons.");
-                    alert.showAndWait();
+                    styledAlert(Alert.AlertType.ERROR, "Access Denied", "Too Many Failed Attempts",
+                            "The application will now close for security reasons.").showAndWait();
                     System.exit(0);
                 }
             }
         });
-        
-        dialog.showAndWait();
+        pinField.setOnAction(e -> okButton.fire());
+
+        VBox content = new VBox(16, headingLabel, instructionLabel, pinField, errorLabel, attemptsLabel, okButton);
+        content.setAlignment(Pos.CENTER);
+        content.setMaxWidth(300);
+
+        StackPane root = new StackPane(content);
+        root.setStyle("-fx-background-color: " + HOME_BG_HEX + ";");
+
+        Scene scene = new Scene(root, PHONE_VIEWPORT_WIDTH, PHONE_VIEWPORT_HEIGHT);
+        pinStage.setScene(scene);
+        pinStage.centerOnScreen();
+        pinStage.showAndWait();
+
         return pinVerified[0];
     }
 
@@ -1484,6 +1495,7 @@ public class PineconeUI extends Application {
             dialog.setHeaderText("View stored data");
             dialog.getDialogPane().setContent(textArea);
             dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+            dialog.setOnShowing(ev -> styleDialogPane(dialog.getDialogPane(), false));
             dialog.showAndWait();
         });
 
@@ -1532,18 +1544,12 @@ public class PineconeUI extends Application {
                     }
                 }
 
-                Alert success = new Alert(Alert.AlertType.INFORMATION);
-                success.setTitle("Download complete");
-                success.setHeaderText("Your data has been saved");
-                success.setContentText("File saved successfully.");
-                success.showAndWait();
+                styledAlert(Alert.AlertType.INFORMATION, "Download complete", "Your data has been saved",
+                        "File saved successfully.").showAndWait();
 
             } catch (IOException ex) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Download Failed");
-                alert.setHeaderText("Could not save file");
-                alert.setContentText(ex.getMessage());
-                alert.showAndWait();
+                styledAlert(Alert.AlertType.ERROR, "Download Failed", "Could not save file",
+                        ex.getMessage()).showAndWait();
             }
         });
 
@@ -1563,11 +1569,8 @@ public class PineconeUI extends Application {
             Long userId = tokenManager.getUserId();
             String email = tokenManager.getUserEmail();
             if (userId == null || email == null || email.isEmpty()) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Not signed in");
-                alert.setHeaderText("No user session found");
-                alert.setContentText("You need to be signed in to delete your stored data.");
-                alert.showAndWait();
+                styledAlert(Alert.AlertType.ERROR, "Not signed in", "No user session found",
+                        "You need to be signed in to delete your stored data.").showAndWait();
                 return;
             }
 
@@ -1592,6 +1595,7 @@ public class PineconeUI extends Application {
 
             passwordDialog.getDialogPane().setContent(dialogContent);
             passwordDialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+            passwordDialog.setOnShowing(ev -> styleDialogPane(passwordDialog.getDialogPane(), false));
 
             Button okButton = (Button) passwordDialog.getDialogPane().lookupButton(ButtonType.OK);
             okButton.setOnAction(event -> {
@@ -1621,31 +1625,24 @@ public class PineconeUI extends Application {
             });
 
             passwordDialog.showAndWait().ifPresent(pwd -> {
-                Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-                confirm.setTitle("Delete my data");
-                confirm.setHeaderText("Delete all stored data?");
-                confirm.setContentText("This will permanently delete your appointments and home test kit orders from Pinecone.");
-                confirm.showAndWait().ifPresent(response -> {
-                    if (response == ButtonType.OK) {
-                        try {
-                            authService.deleteUserData();
-                            currentUser.getAppointments().clear();
-                            currentUser.getBookingTestKits().clear();
-                            Alert success = new Alert(Alert.AlertType.INFORMATION);
-                            success.setTitle("Data deleted");
-                            success.setHeaderText("Your stored data has been deleted");
-                            success.setContentText("Any future bookings or orders will appear here as new data.");
-                            success.showAndWait();
-                            navigateTo(SETTINGS_PAGE);
-                        } catch (Exception ex) {
-                            Alert error = new Alert(Alert.AlertType.ERROR);
-                            error.setTitle("Error");
-                            error.setHeaderText("Could not delete your data");
-                            error.setContentText(ex.getMessage());
-                            error.showAndWait();
+                styledAlert(Alert.AlertType.CONFIRMATION, "Delete my data", "Delete all stored data?",
+                        "This will permanently delete your appointments and home test kit orders from Pinecone.")
+                    .showAndWait().ifPresent(response -> {
+                        if (response == ButtonType.OK) {
+                            try {
+                                authService.deleteUserData();
+                                currentUser.getAppointments().clear();
+                                currentUser.getBookingTestKits().clear();
+                                styledAlert(Alert.AlertType.INFORMATION, "Data deleted",
+                                        "Your stored data has been deleted",
+                                        "Any future bookings or orders will appear here as new data.").showAndWait();
+                                navigateTo(SETTINGS_PAGE);
+                            } catch (Exception ex) {
+                                styledAlert(Alert.AlertType.ERROR, "Error", "Could not delete your data",
+                                        ex.getMessage()).showAndWait();
+                            }
                         }
-                    }
-                });
+                    });
             });
         });
 
@@ -1822,19 +1819,13 @@ public class PineconeUI extends Application {
                         updated = true;
                         backendAge = age;
                     } else {
-                        Alert alert = new Alert(Alert.AlertType.ERROR);
-                        alert.setTitle("Invalid age");
-                        alert.setHeaderText(null);
-                        alert.setContentText("Please enter a valid age greater than 10 and less than 100.");
-                        alert.showAndWait();
+                        styledAlert(Alert.AlertType.ERROR, "Invalid age", null,
+                                "Please enter a valid age greater than 10 and less than 100.").showAndWait();
                         return;
                     }
                 } catch (NumberFormatException ex) {
-                    Alert alert = new Alert(Alert.AlertType.ERROR);
-                    alert.setTitle("Invalid age");
-                    alert.setHeaderText(null);
-                    alert.setContentText("Please enter a number for your age.");
-                    alert.showAndWait();
+                    styledAlert(Alert.AlertType.ERROR, "Invalid age", null,
+                            "Please enter a number for your age.").showAndWait();
                     return;
                 }
             }
@@ -1862,18 +1853,12 @@ public class PineconeUI extends Application {
                     try {
                         authService.updateCurrentUserProfile(backendAge, backendSex, backendOrientation);
                     } catch (Exception ex) {
-                        Alert error = new Alert(Alert.AlertType.ERROR);
-                        error.setTitle("Could not save to server");
-                        error.setHeaderText(null);
-                        error.setContentText("Your details are saved on this device, but we could not update them on the server right now.");
-                        error.showAndWait();
+                        styledAlert(Alert.AlertType.ERROR, "Could not save to server", null,
+                                "Your details are saved on this device, but we could not update them on the server right now.").showAndWait();
                     }
                 }
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setTitle("Details saved");
-                alert.setHeaderText(null);
-                alert.setContentText("Your details have been saved. Advice on the home screen will now be tailored to you.");
-                alert.showAndWait();
+                styledAlert(Alert.AlertType.INFORMATION, "Details saved", null,
+                        "Your details have been saved. Advice on the home screen will now be tailored to you.").showAndWait();
             }
         });
 
@@ -1940,11 +1925,9 @@ public class PineconeUI extends Application {
         if (pinManager.isPinSet()) {
             Button removePinBtn = createOutlineActionButton("Remove PIN", HOME_RED_HEX, true);
             removePinBtn.setOnAction(e -> {
-                Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
-                confirmAlert.setTitle("Remove PIN");
-                confirmAlert.setHeaderText("Are you sure?");
-                confirmAlert.setContentText("This will remove your PIN security. You can set it up again later.");
-                confirmAlert.showAndWait().ifPresent(response -> {
+                styledAlert(Alert.AlertType.CONFIRMATION, "Remove PIN", "Are you sure?",
+                        "This will remove your PIN security. You can set it up again later.")
+                    .showAndWait().ifPresent(response -> {
                     if (response == ButtonType.OK) {
                         pinManager.clearPin();
                         navigateTo(PIN_SECURITY_PAGE);
@@ -2122,11 +2105,8 @@ public class PineconeUI extends Application {
 
             store.save(settings);
 
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Saved");
-            alert.setHeaderText(null);
-            alert.setContentText("Notification settings saved.");
-            alert.showAndWait();
+            styledAlert(Alert.AlertType.INFORMATION, "Saved", null,
+                    "Notification settings saved.").showAndWait();
         });
 
         resetBtn.setOnAction(e -> {
@@ -2277,7 +2257,8 @@ public class PineconeUI extends Application {
         
         dialog.getDialogPane().setContent(dialogContent);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        
+        dialog.setOnShowing(ev -> styleDialogPane(dialog.getDialogPane(), false));
+
         // Handle OK button to validate before closing
         Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
         okButton.addEventFilter(ActionEvent.ACTION, event -> {
@@ -2306,11 +2287,8 @@ public class PineconeUI extends Application {
                 dialog.setResult(pin1);
                 dialog.close();
                 
-                Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
-                successAlert.setTitle("Success");
-                successAlert.setHeaderText("PIN Set Successfully");
-                successAlert.setContentText("Your PIN has been set. The app will ask for it when you start.");
-                successAlert.showAndWait();
+                styledAlert(Alert.AlertType.INFORMATION, "Success", "PIN Set Successfully",
+                        "Your PIN has been set. The app will ask for it when you start.").showAndWait();
                 navigateTo(PROFILE_PAGE); // Refresh the page
             } else {
                 errorLabel.setText("Failed to set PIN. Please try again.");
@@ -2327,12 +2305,9 @@ public class PineconeUI extends Application {
      * Clears authentication data and returns to login screen
      */
     private void handleLogout() {
-        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmAlert.setTitle("Logout");
-        confirmAlert.setHeaderText("Are you sure you want to logout?");
-        confirmAlert.setContentText("You'll need to sign in again to access the app.");
-        
-        confirmAlert.showAndWait().ifPresent(response -> {
+        styledAlert(Alert.AlertType.CONFIRMATION, "Logout", "Are you sure you want to logout?",
+                "You'll need to sign in again to access the app.")
+            .showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
                 // Clear authentication data
                 AuthenticationService authService = new AuthenticationService();
@@ -2506,11 +2481,6 @@ public class PineconeUI extends Application {
         backBtn.setOnAction(e -> goBack());
         header.getChildren().add(0, backBtn);
         
-        Button historyBtn = createIconButton(null, "🕒", 24);
-        historyBtn.setTooltip(new Tooltip("Order History"));
-        historyBtn.setOnAction(e -> navigateTo(HOME_KIT_HISTORY_PAGE));
-        header.getChildren().add(historyBtn);
-        
         page.setTop(header);
         
         VBox content = new VBox(22);
@@ -2538,11 +2508,8 @@ public class PineconeUI extends Application {
                 }
             }
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText("Could not load home test kits");
-            alert.setContentText("Please check your connection and try again.");
-            alert.showAndWait();
+            styledAlert(Alert.AlertType.ERROR, "Error", "Could not load home test kits",
+                    "Please check your connection and try again.").showAndWait();
         }
         kitCombo.setPromptText("Choose a kit...");
         kitCombo.setMaxWidth(Double.MAX_VALUE);
@@ -2576,21 +2543,15 @@ public class PineconeUI extends Application {
             String address = addressArea.getText();
 
             if (!OrderTestKits.validateOrder(selectedKit, address)) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Missing Information");
-                alert.setContentText("Please select a kit and enter your shipping address.");
-                alert.showAndWait();
+                styledAlert(Alert.AlertType.ERROR, "Error", "Missing Information",
+                        "Please select a kit and enter your shipping address.").showAndWait();
                 return;
             }
 
             Long userId = tokenManager.getUserId();
             if (userId == null) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Not signed in");
-                alert.setContentText("You must sign in before ordering a home test kit.");
-                alert.showAndWait();
+                styledAlert(Alert.AlertType.ERROR, "Error", "Not signed in",
+                        "You must sign in before ordering a home test kit.").showAndWait();
                 return;
             }
 
@@ -2605,11 +2566,8 @@ public class PineconeUI extends Application {
             }
 
             if (selectedHomeKit == null) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Kit not available");
-                alert.setContentText("The selected kit could not be matched to the clinic list.");
-                alert.showAndWait();
+                styledAlert(Alert.AlertType.ERROR, "Error", "Kit not available",
+                        "The selected kit could not be matched to the clinic list.").showAndWait();
                 return;
             }
 
@@ -2618,11 +2576,8 @@ public class PineconeUI extends Application {
                 HomeKitClient homeKitClient = new HomeKitClient();
                 backendOrder = homeKitClient.createOrder(userId, selectedHomeKit.getId(), address);
             } catch (Exception ex) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Order Failed");
-                alert.setContentText("Could not place order with the clinic. Please try again.");
-                alert.showAndWait();
+                styledAlert(Alert.AlertType.ERROR, "Error", "Order Failed",
+                        "Could not place order with the clinic. Please try again.").showAndWait();
                 return;
             }
 
@@ -2654,11 +2609,8 @@ public class PineconeUI extends Application {
                     "Just now"
             ));
 
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Success");
-            alert.setHeaderText("Order Placed");
-            alert.setContentText("Your test kit has been ordered successfully!");
-            alert.showAndWait();
+            styledAlert(Alert.AlertType.INFORMATION, "Success", "Order Placed",
+                    "Your test kit has been ordered successfully!").showAndWait();
 
             navigateTo(BOOKINGS_AND_RESULTS_PAGE);
         });
@@ -2841,6 +2793,7 @@ public class PineconeUI extends Application {
 
             passwordDialog.getDialogPane().setContent(dialogContent);
             passwordDialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+            passwordDialog.setOnShowing(ev -> styleDialogPane(passwordDialog.getDialogPane(), false));
             passwordDialog.setResultConverter(buttonType ->
                 buttonType == ButtonType.OK ? passwordField.getText() : null);
 
@@ -2909,10 +2862,8 @@ public class PineconeUI extends Application {
                         }
                     }
                 } catch (IOException ex) {
-                    Alert alert = new Alert(Alert.AlertType.ERROR);
-                    alert.setTitle("Download Failed");
-                    alert.setContentText("Could not save file: " + ex.getMessage());
-                    alert.showAndWait();
+                    styledAlert(Alert.AlertType.ERROR, "Download Failed", null,
+                            "Could not save file: " + ex.getMessage()).showAndWait();
                 }
             });
         });
@@ -4049,6 +4000,48 @@ public class PineconeUI extends Application {
         for (Appointment appt : currentUser.getAppointments()) {
             String content = "You have an appointment: " + appt.getTitle() + " at " + appt.getLocation() + " on " + appt.getDateTime().format(formatter);
             notifications.add(new Notification("Appointment Reminder", content, "Upcoming"));
+        }
+    }
+
+    // ==================== DIALOG STYLING ====================
+
+    private Alert styledAlert(Alert.AlertType type, String title, String header, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(content);
+        if (primaryStage != null) alert.initOwner(primaryStage);
+        boolean destructive = type == Alert.AlertType.ERROR || type == Alert.AlertType.WARNING;
+        alert.setOnShowing(e -> styleDialogPane(alert.getDialogPane(), destructive));
+        return alert;
+    }
+
+    private void styleDialogPane(javafx.scene.control.DialogPane pane, boolean destructive) {
+        pane.setStyle(
+            "-fx-background-color: " + HOME_BG_HEX + ";" +
+            "-fx-border-color: " + HOME_BORDER_HEX + ";"
+        );
+        Node headerPanel = pane.lookup(".header-panel");
+        if (headerPanel != null) {
+            headerPanel.setStyle("-fx-background-color: " + HOME_BG_HEX + ";");
+        }
+        pane.lookupAll(".label").forEach(node -> {
+            if (node instanceof Label lbl && lbl.getStyle().isEmpty()) {
+                lbl.setStyle("-fx-text-fill: " + HOME_TEXT_HEX + "; -fx-font-family: Arial;");
+            }
+        });
+        for (ButtonType bt : pane.getButtonTypes()) {
+            Button btn = (Button) pane.lookupButton(bt);
+            if (btn == null) continue;
+            boolean isPrimary = bt == ButtonType.OK || bt == ButtonType.YES
+                    || bt == ButtonType.APPLY || bt == ButtonType.FINISH;
+            if (isPrimary) {
+                btn.setStyle(destructive
+                        ? createOutlineActionButtonStyle(HOME_RED_HEX, true)
+                        : createGreenButtonStyle());
+            } else {
+                btn.setStyle(createOutlineActionButtonStyle(HOME_BORDER_HEX, false));
+            }
         }
     }
 }

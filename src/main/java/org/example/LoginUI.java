@@ -5,7 +5,6 @@ import org.example.dto.AuthResponse;
 import org.example.dto.LoginRequest;
 
 import javafx.application.Application;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -13,153 +12,176 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.text.TextAlignment;
 
 import javafx.stage.Stage;
 
-/**
- * Login screen for user authentication
- */
 public class LoginUI extends Application {
-    
+
+    private static final String BG      = "#F7F7F4";
+    private static final String TEXT    = "#111214";
+    private static final String MUTED   = "#707789";
+    private static final String GREEN   = "#1bb353";
+    private static final String BORDER  = "#E8E8E5";
+    private static final String RED     = "#E3342F";
+
     private final AuthenticationService authService;
     private Stage primaryStage;
     private TextField emailField;
     private PasswordField passwordField;
     private Label errorLabel;
     private Button loginButton;
-    
+
     public LoginUI() {
         this.authService = new AuthenticationService();
     }
-    
+
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
-        primaryStage.setTitle("Pinecone - Login");
-        
-        Scene scene = new Scene(createLoginView(), 400, 550);
+        primaryStage.setTitle("Pinecone");
+
+        Scene scene = new Scene(createLoginView(), 405, 800);
         primaryStage.setScene(scene);
+        primaryStage.setResizable(false);
+        primaryStage.setMinWidth(405);
+        primaryStage.setMinHeight(800);
+        primaryStage.setMaxWidth(405);
+        primaryStage.setMaxHeight(800);
+        primaryStage.centerOnScreen();
         primaryStage.show();
     }
-    
-    private VBox createLoginView() {
-        VBox root = new VBox(20);
-        root.setPadding(new Insets(40));
-        root.setAlignment(Pos.CENTER);
-        root.setStyle("-fx-background-color: " + Appearance.BACKGROUND_HEX + ";");
-        
-        // Logo/Title
-        Label titleLabel = new Label("Pinecone");
-        titleLabel.setFont(Appearance.boldFont(36));
-        titleLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
-        
-        Label subtitleLabel = new Label("Sexual Health Platform");
-        subtitleLabel.setFont(Appearance.font(14));
-        subtitleLabel.setTextFill(Color.web(Appearance.PRIMARY_HEX));
-        
-        VBox titleBox = new VBox(5, titleLabel, subtitleLabel);
-        titleBox.setAlignment(Pos.CENTER);
-        
-        // Login form container
-        VBox formContainer = new VBox(15);
-        formContainer.setPadding(new Insets(30, 40, 30, 40));
-        formContainer.setAlignment(Pos.CENTER);
-        formContainer.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);");
-        formContainer.setMaxWidth(350);
-        
-        // Form title
-        Label formTitle = new Label("Sign In");
-        formTitle.setFont(Appearance.boldFont(24));
-        formTitle.setTextFill(Color.web(Appearance.PRIMARY_HEX));
-        
-        // Email field
-        Label emailLabel = new Label("Email");
-        emailLabel.setFont(Appearance.semiBoldFont(12));
+
+    private StackPane createLoginView() {
+        // ── heading ──────────────────────────────────────────────
+        Label heading = new Label("Sign in");
+        heading.setFont(Appearance.boldFont(26));
+        heading.setTextFill(Color.web(TEXT));
+
+        Label subtitle = new Label("Your Sexual Health Platform");
+        subtitle.setFont(Appearance.font(14));
+        subtitle.setTextFill(Color.web(MUTED));
+        subtitle.setTextAlignment(TextAlignment.CENTER);
+
+        VBox titleSection = new VBox(4, heading, subtitle);
+        titleSection.setAlignment(Pos.CENTER);
+
+        // ── fields ───────────────────────────────────────────────
+        Label emailLabel = fieldLabel("Email");
         emailField = new TextField();
         emailField.setPromptText("Enter your email");
-        emailField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
-        emailField.setPrefWidth(270);
-        
-        VBox emailBox = new VBox(5, emailLabel, emailField);
-        
-        // Password field
-        Label passwordLabel = new Label("Password");
-        passwordLabel.setFont(Appearance.semiBoldFont(12));
+        emailField.setStyle(fieldStyle());
+        emailField.setMaxWidth(Double.MAX_VALUE);
+
+        Label passwordLabel = fieldLabel("Password");
         passwordField = new PasswordField();
         passwordField.setPromptText("Enter your password");
-        passwordField.setStyle("-fx-background-radius: 5; -fx-padding: 10; -fx-font-size: " + Appearance.scaledSize(14) + ";");
-        passwordField.setPrefWidth(270);
-        
-        VBox passwordBox = new VBox(5, passwordLabel, passwordField);
-        
-        // Error label
+        passwordField.setStyle(fieldStyle());
+        passwordField.setMaxWidth(Double.MAX_VALUE);
+        passwordField.setOnAction(e -> handleLogin());
+
+        // ── error ─────────────────────────────────────────────────
         errorLabel = new Label();
-        errorLabel.setTextFill(Color.RED);
-        errorLabel.setFont(Appearance.font(12));
+        errorLabel.setTextFill(Color.web(RED));
+        errorLabel.setFont(Appearance.font(13));
         errorLabel.setWrapText(true);
         errorLabel.setVisible(false);
-        errorLabel.setMaxWidth(270);
-        
-        // Login button
+        errorLabel.setManaged(false);
+
+        // ── primary button ────────────────────────────────────────
         loginButton = new Button("Sign In");
-        loginButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;");
-        loginButton.setPrefWidth(270);
+        loginButton.setMaxWidth(Double.MAX_VALUE);
+        loginButton.setMinHeight(50);
+        loginButton.setStyle(btnStyle());
         loginButton.setOnAction(e -> handleLogin());
-        
-        // Register link
-        Hyperlink registerLink = new Hyperlink("Don't have an account? Register here");
-        registerLink.setFont(Appearance.font(12));
+
+        // ── link ──────────────────────────────────────────────────
+        Hyperlink registerLink = new Hyperlink("Don't have an account? Register");
+        registerLink.setFont(Appearance.font(13));
+        registerLink.setTextFill(Color.web(MUTED));
+        registerLink.setBorder(null);
         registerLink.setOnAction(e -> openRegisterScreen());
-        
-        // Add hover effect to button
-        loginButton.setOnMouseEntered(e -> loginButton.setStyle(Appearance.accentButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;"));
-        loginButton.setOnMouseExited(e -> loginButton.setStyle(Appearance.primaryButtonStyle() + "-fx-font-size: " + Appearance.scaledSize(14) + "; -fx-padding: 12 20;"));
-        
-        // Allow Enter key to submit
-        passwordField.setOnAction(e -> handleLogin());
-        
-        formContainer.getChildren().addAll(formTitle, emailBox, passwordBox, errorLabel, loginButton, registerLink);
-        
-        root.getChildren().addAll(titleBox, formContainer);
-        
+
+        // ── layout ────────────────────────────────────────────────
+        VBox content = new VBox(16,
+                titleSection,
+                fieldGroup(emailLabel, emailField),
+                fieldGroup(passwordLabel, passwordField),
+                errorLabel,
+                loginButton,
+                registerLink);
+        content.setAlignment(Pos.CENTER);
+        content.setMaxWidth(300);
+
+        StackPane root = new StackPane(content);
+        root.setStyle("-fx-background-color: " + BG + ";");
         return root;
     }
-    
+
+    // ── helpers ───────────────────────────────────────────────────
+
+    private Label fieldLabel(String text) {
+        Label l = new Label(text);
+        l.setFont(Appearance.semiBoldFont(13));
+        l.setTextFill(Color.web(MUTED));
+        return l;
+    }
+
+    private VBox fieldGroup(Label label, javafx.scene.control.Control field) {
+        VBox box = new VBox(6, label, field);
+        box.setMaxWidth(Double.MAX_VALUE);
+        return box;
+    }
+
+    private String fieldStyle() {
+        return "-fx-background-color: white;" +
+               "-fx-border-color: " + BORDER + ";" +
+               "-fx-border-width: 1.2;" +
+               "-fx-background-radius: 14;" +
+               "-fx-border-radius: 14;" +
+               "-fx-padding: 12 16;" +
+               "-fx-font-size: " + Appearance.scaledSize(15) + "px;" +
+               "-fx-text-fill: " + TEXT + ";";
+    }
+
+    private String btnStyle() {
+        return "-fx-background-color: " + GREEN + ";" +
+               "-fx-text-fill: " + TEXT + ";" +
+               "-fx-font-size: " + Appearance.scaledSize(16) + "px;" +
+               "-fx-font-weight: bold;" +
+               "-fx-background-radius: 999;" +
+               "-fx-cursor: hand;";
+    }
+
+    // ── logic (unchanged) ─────────────────────────────────────────
+
     private void handleLogin() {
-        // Clear previous error
         errorLabel.setVisible(false);
-        
+        errorLabel.setManaged(false);
+
         String email = emailField.getText().trim();
         String password = passwordField.getText();
-        
-        // Validation
+
         if (email.isEmpty() || password.isEmpty()) {
             showError("Please fill in all fields");
             return;
         }
-        
         if (!email.contains("@")) {
             showError("Please enter a valid email address");
             return;
         }
-        
-        // Disable button during login
+
         loginButton.setDisable(true);
         loginButton.setText("Signing in...");
-        
-        // Perform login in background thread
+
         new Thread(() -> {
             try {
                 LoginRequest request = new LoginRequest(email, password);
                 AuthResponse response = authService.login(request);
-                
-                // Login successful - switch to main app
-                javafx.application.Platform.runLater(() -> {
-                    openMainApplication(response);
-                });
-                
+                javafx.application.Platform.runLater(() -> openMainApplication(response));
             } catch (Exception e) {
                 javafx.application.Platform.runLater(() -> {
                     showError(e.getMessage());
@@ -169,37 +191,33 @@ public class LoginUI extends Application {
             }
         }).start();
     }
-    
+
     private void showError(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
     }
-    
+
     private void openRegisterScreen() {
         RegistrationUI registrationUI = new RegistrationUI();
         Stage registerStage = new Stage();
         registrationUI.start(registerStage);
         primaryStage.close();
     }
-    
+
     private void openMainApplication(AuthResponse authResponse) {
-        // Create user object from auth response
         User user = new User(
             authResponse.getFirstName() + " " + authResponse.getLastName(),
             authResponse.getFirstName(),
             authResponse.getEmail(),
-            "", // password not needed
-            0,  // age - can be fetched separately if needed
-            "", // gender
-            ""  // orientation
+            "", 0, "", ""
         );
-        
         PineconeUI mainApp = new PineconeUI(user);
         Stage mainStage = new Stage();
         mainApp.start(mainStage);
         primaryStage.close();
     }
-    
+
     public static void main(String[] args) {
         launch(args);
     }
